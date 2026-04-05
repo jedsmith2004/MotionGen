@@ -1,0 +1,238 @@
+/* MotionGen – Reusable component styles */
+
+/* ── Composition timeline strip ── */
+
+.mg-timeline {
+    flex-direction: row;
+    align-items: stretch;
+    height: 36px;
+    margin: var(--mg-space-md) 0;
+    border-radius: var(--mg-radius-md);
+    overflow: hidden;
+    border-width: 1px;
+    border-color: var(--mg-border);
+}
+
+.mg-timeline__segment {
+    flex-grow: 0;
+    justify-content: center;
+    align-items: center;
+    padding: 0 var(--mg-space-sm);
+    cursor: link;
+    min-width: 30px;
+}
+
+.mg-timeline__segment:hover {
+    opacity: 0.85;
+}
+
+.mg-timeline__segment--selected {
+    border-bottom-width: 3px;
+    border-color: #FFFFFF;
+}
+
+.mg-timeline__segment-label {
+    font-size: 10px;
+    color: #FFFFFF;
+    -unity-text-align: middle-center;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.mg-timeline__transition {
+    width: 8px;
+    background-color: var(--mg-bg-panel);
+    justify-content: center;
+    align-items: center;
+}
+
+.mg-timeline__transition-dot {
+    width: 4px;
+    height: 4px;
+    border-radius: 2px;
+    background-color: var(--mg-text-muted);
+}
+
+/* Segment type colours */
+.mg-timeline__segment--locomotion {
+    background-color: #2E7D32;
+}
+
+.mg-timeline__segment--interaction {
+    background-color: #1565C0;
+}
+
+.mg-timeline__segment--idle {
+    background-color: #6A1B9A;
+}
+
+/* ── Contact window row ── */
+
+.mg-contact-row {
+    flex-direction: column;
+    padding: var(--mg-space-sm);
+    margin-bottom: var(--mg-space-xs);
+    background-color: var(--mg-bg-surface);
+    border-width: 1px;
+    border-color: var(--mg-border);
+    border-radius: var(--mg-radius-sm);
+}
+
+.mg-contact-row__header {
+    flex-direction: row;
+    align-items: center;
+}
+
+.mg-contact-row__label {
+    flex-grow: 1;
+    font-size: var(--mg-font-size-md);
+}
+
+/* ── Edit time window ── */
+
+.mg-edit-range {
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: var(--mg-space-xs);
+}
+
+.mg-edit-range > FloatField {
+    flex-grow: 1;
+    margin-right: var(--mg-space-sm);
+}
+
+.mg-edit-range__remove {
+    width: 22px;
+    height: 22px;
+    font-size: 14px;
+    -unity-text-align: middle-center;
+    padding: 0;
+}
+
+/* ── Progress spinner (simple rotating element) ── */
+
+.mg-spinner {
+    width: 16px;
+    height: 16px;
+    border-width: 2px;
+    border-color: var(--mg-accent);
+    border-top-color: transparent;
+    border-radius: 8px;
+    margin-right: var(--mg-space-sm);
+}
+
+/* ── Path key row ── */
+
+.mg-path-key {
+    flex-direction: row;
+    align-items: center;
+    padding: var(--mg-space-xs) var(--mg-space-sm);
+    margin-bottom: var(--mg-space-xs);
+    background-color: var(--mg-bg-surface);
+    border-width: 1px;
+    border-color: var(--mg-border);
+    border-radius: var(--mg-radius-sm);
+}
+
+.mg-path-key--selected {
+    border-color: var(--mg-accent);
+    background-color: rgba(44, 93, 135, 0.3);
+}
+
+.mg-path-key__index {
+    width: 44px;
+    -unity-font-style: bold;
+    font-size: var(--mg-font-size-sm);
+}
+
+.mg-path-key__time {
+    width: 52px;
+    font-size: var(--mg-font-size-sm);
+    color: var(--mg-text-secondary);
+}
+
+.mg-path-key__pos {
+    flex-grow: 1;
+    font-size: var(--mg-font-size-sm);
+    color: var(--mg-text-secondary);
+}
+
+/* ── Model install row ── */
+
+.mg-model-row {
+    flex-direction: row;
+    align-items: center;
+    padding: var(--mg-space-sm);
+    margin-bottom: var(--mg-space-xs);
+    background-color: var(--mg-bg-surface);
+    border-width: 1px;
+    border-color: var(--mg-border);
+    border-radius: var(--mg-radius-sm);
+}
+
+.mg-model-row__name {
+    flex-grow: 1;
+    -unity-font-style: bold;
+}
+
+.mg-model-row__status {
+    font-size: var(--mg-font-size-sm);
+    margin-right: var(--mg-space-md);
+}
+
+.mg-model-row__status--installed {
+    color: var(--mg-success);
+}
+
+.mg-model-row__status--missing {
+    color: var(--mg-error);
+}
+
+/* ── Foldout override ── */
+
+.mg-foldout > .unity-foldout__toggle {
+    margin: 0;
+    padding: var(--mg-space-sm) var(--mg-space-md);
+}
+
+/* ── Metadata row ── */
+
+.mg-meta-row {
+    flex-direction: row;
+    margin-bottom: var(--mg-space-xs);
+}
+
+.mg-meta-row__label {
+    min-width: 100px;
+    color: var(--mg-text-muted);
+    font-size: var(--mg-font-size-sm);
+}
+
+.mg-meta-row__value {
+    flex-grow: 1;
+    color: var(--mg-text-primary);
+    font-size: var(--mg-font-size-sm);
+}
+
+/* ── Anchor chip ── */
+
+.mg-anchor-chip {
+    flex-direction: row;
+    align-items: center;
+    padding: 2px 6px;
+    background-color: rgba(0, 188, 212, 0.15);
+    border-radius: var(--mg-radius-sm);
+    margin-right: var(--mg-space-sm);
+    margin-bottom: var(--mg-space-xs);
+}
+
+.mg-anchor-chip__name {
+    color: #4DD0E1;
+    font-size: var(--mg-font-size-sm);
+}
+
+.mg-anchor-chip__pos {
+    color: var(--mg-text-muted);
+    font-size: 10px;
+    margin-left: var(--mg-space-xs);
+}

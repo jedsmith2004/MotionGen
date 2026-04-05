@@ -1,0 +1,28 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements">
+    <ui:Style src="../USS/MotionGenCommon.uss" />
+    <ui:Style src="../USS/MotionGenPanels.uss" />
+    <ui:Style src="../USS/MotionGenComponents.uss" />
+
+    <ui:VisualElement class="mg-root">
+        <!-- Toolbar -->
+        <ui:VisualElement name="toolbar" class="mg-toolbar">
+            <ui:Label name="toolbar__title" text="MotionGen" class="mg-toolbar__title" />
+            <ui:VisualElement name="toolbar__status-dot" class="mg-status-dot mg-status-dot--unknown" />
+            <ui:Label name="toolbar__status" text="Idle" class="mg-toolbar__status" />
+            <ui:VisualElement class="mg-toolbar__spacer" />
+            <uie:ObjectField name="toolbar__animator" label="Character" />
+            <ui:Button name="toolbar__settings-btn" text="⚙ Settings" class="mg-btn" />
+        </ui:VisualElement>
+
+        <!-- Main split view: populated by C# using TwoPaneSplitView -->
+        <ui:VisualElement name="main-container" style="flex-grow: 1; flex-direction: row;">
+            <!-- Left pane: Library -->
+            <ui:VisualElement name="library-container" style="width: 280px; min-width: 200px;" />
+            <!-- Right pane: Workspace -->
+            <ui:VisualElement name="workspace-container" class="mg-workspace" />
+        </ui:VisualElement>
+
+        <!-- Settings flyout overlay (hidden by default) -->
+        <ui:VisualElement name="settings-overlay" class="mg-settings-overlay mg-hidden" />
+    </ui:VisualElement>
+</ui:UXML>

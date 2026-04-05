@@ -1,0 +1,44 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements">
+    <ui:VisualElement class="mg-inspector">
+        <!-- Header -->
+        <ui:VisualElement class="mg-inspector__header">
+            <ui:Label name="inspector__clip-name" text="clip_name" class="mg-inspector__clip-name" />
+            <ui:Button name="inspector__apply-btn" text="Apply to Character" class="mg-btn" />
+            <ui:Button name="inspector__deselect-btn" text="✕" class="mg-btn-small" style="margin-left: 4px;" />
+        </ui:VisualElement>
+
+        <!-- Preview -->
+        <ui:VisualElement class="mg-inspector__preview">
+            <ui:VisualElement class="mg-row">
+                <ui:Image name="inspector__thumbnail" style="width: 80px; height: 80px; margin-right: 8px;" />
+                <ui:VisualElement style="flex-grow: 1;">
+                    <ui:VisualElement name="inspector__badges" class="mg-inspector__badges" />
+                    <ui:Label name="inspector__prompt-preview" style="color: #999999; font-size: 11px; margin-top: 4px;" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <!-- Playback controls -->
+            <ui:VisualElement class="mg-inspector__preview-controls">
+                <ui:Button name="inspector__play-btn" text="Play" />
+                <ui:Button name="inspector__stop-btn" text="Stop" />
+                <ui:Label name="inspector__time-label" text="0.00s / 0.00s" style="min-width: 90px;" />
+                <ui:Slider name="inspector__time-slider" low-value="0" high-value="1" class="mg-inspector__preview-time" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- Metadata section (collapsible) -->
+        <ui:Foldout name="inspector__metadata" text="Metadata" value="false" class="mg-foldout" style="margin: 0 8px;">
+            <ui:VisualElement name="inspector__metadata-content" />
+        </ui:Foldout>
+
+        <!-- Tool tabs -->
+        <ui:VisualElement class="mg-tool-tabs">
+            <ui:Button name="tool-tab__edit" text="Edit" class="mg-tool-tab" />
+            <ui:Button name="tool-tab__path" text="Path" class="mg-tool-tab" />
+            <ui:Button name="tool-tab__post" text="Post-Process" class="mg-tool-tab" />
+        </ui:VisualElement>
+
+        <!-- Tool content area -->
+        <ui:ScrollView name="inspector__tool-content" class="mg-tool-content mg-scroll" />
+    </ui:VisualElement>
+</ui:UXML>

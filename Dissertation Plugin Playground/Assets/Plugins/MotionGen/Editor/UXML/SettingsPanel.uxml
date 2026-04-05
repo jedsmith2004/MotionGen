@@ -1,0 +1,66 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements">
+    <!-- Close header -->
+    <ui:VisualElement class="mg-row-spread" style="padding: 6px 8px; border-bottom-width: 1px; border-color: #232323;">
+        <ui:Label text="Settings" class="mg-section-header" style="margin: 0;" />
+        <ui:Button name="settings__close-btn" text="✕" class="mg-btn-small" />
+    </ui:VisualElement>
+    <ui:ScrollView style="padding: 8px;">
+        <!-- Connection -->
+        <ui:VisualElement class="mg-section">
+            <ui:Label text="Backend Connection" class="mg-section-header" />
+            <ui:TextField name="settings__host" label="Host" value="127.0.0.1" class="mg-field" />
+            <ui:IntegerField name="settings__port" label="Port" value="50051" class="mg-field" />
+            <ui:VisualElement class="mg-row" style="margin-top: 4px;">
+                <ui:Button name="settings__ping-btn" text="Ping" class="mg-btn" />
+                <ui:Button name="settings__start-btn" text="Start Backend" class="mg-btn" />
+                <ui:Button name="settings__stop-btn" text="Stop Backend" class="mg-btn" />
+            </ui:VisualElement>
+            <ui:Label name="settings__backend-status" text="Idle" class="mg-status" style="margin-top: 4px;" />
+        </ui:VisualElement>
+
+        <!-- Local backend config -->
+        <ui:VisualElement class="mg-section">
+            <ui:Label text="Local Backend (Windows)" class="mg-section-header" />
+            <ui:TextField name="settings__backend-root" label="Backend Root" class="mg-field" />
+            <ui:TextField name="settings__manifest-path" label="Manifest Path" class="mg-field" />
+            <ui:TextField name="settings__python-exe" label="Python Executable" class="mg-field" />
+            <ui:TextField name="settings__model-base-url" label="Model Base URL" class="mg-field" />
+        </ui:VisualElement>
+
+        <!-- Models -->
+        <ui:VisualElement class="mg-section">
+            <ui:VisualElement class="mg-row-spread">
+                <ui:Label text="Installed Models" class="mg-section-header" />
+                <ui:Button name="settings__refresh-models-btn" text="Refresh" class="mg-btn-small" />
+            </ui:VisualElement>
+            <ui:VisualElement name="settings__models-container" style="margin-top: 4px;" />
+            <ui:VisualElement class="mg-row" style="margin-top: 4px;">
+                <ui:Button name="settings__install-t2mgpt-btn" text="Install T2M-GPT" class="mg-btn" />
+                <ui:Button name="settings__install-momask-btn" text="Install MoMask" class="mg-btn" />
+                <ui:Button name="settings__install-mdm-btn" text="Install MDM" class="mg-btn" />
+            </ui:VisualElement>
+            <ui:Label name="settings__installer-status" text="" class="mg-status mg-hidden" />
+        </ui:VisualElement>
+
+        <!-- Generation defaults -->
+        <ui:VisualElement class="mg-section">
+            <ui:Label text="Generation Defaults" class="mg-section-header" />
+            <uie:EnumField name="settings__default-model" label="Default Model" class="mg-field" />
+            <ui:TextField name="settings__default-export" label="Export Path" class="mg-field" />
+            <ui:TextField name="settings__mirror-root" label="Mirror Asset Root" class="mg-field" />
+            <ui:TextField name="settings__name-prefix" label="Name Prefix" class="mg-field" />
+            <ui:IntegerField name="settings__default-versions" label="Default Versions" value="1" class="mg-field" />
+            <ui:Toggle name="settings__auto-apply" label="Auto-apply generated clip" value="true" />
+        </ui:VisualElement>
+
+        <!-- LLM -->
+        <ui:VisualElement class="mg-section">
+            <ui:Label text="Composition &amp; LLM" class="mg-section-header" />
+            <ui:TextField name="settings__llm-endpoint" label="LLM Endpoint" class="mg-field" />
+            <ui:TextField name="settings__llm-model" label="LLM Model" class="mg-field" />
+            <ui:TextField name="settings__llm-api-key" label="API Key" password="true" class="mg-field" />
+        </ui:VisualElement>
+
+        <ui:Button name="settings__save-btn" text="Save" class="mg-btn-primary" />
+    </ui:ScrollView>
+</ui:UXML>

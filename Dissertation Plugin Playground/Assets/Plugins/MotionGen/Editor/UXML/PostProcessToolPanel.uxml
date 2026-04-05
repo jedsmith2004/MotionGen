@@ -1,0 +1,54 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements">
+    <ui:VisualElement style="padding: 4px;">
+        <ui:Label text="Post-Processing" class="mg-section-header" />
+
+        <!-- Clip variants -->
+        <ui:VisualElement class="mg-section">
+            <ui:Label text="Clip Variants" class="mg-section-header" />
+            <uie:ObjectField name="post__source-clip" label="Source Clip" />
+            <uie:ObjectField name="post__reference-clip" label="Reference Clip" />
+            <uie:ObjectField name="post__processed-clip" label="Processed Clip" />
+            <ui:Label name="post__active-label" text="Active: Source" style="color: #999999; font-size: 11px; margin-top: 2px;" />
+        </ui:VisualElement>
+
+        <!-- Processing settings -->
+        <ui:VisualElement class="mg-section">
+            <ui:Toggle name="post__enabled" label="Enable Post-Processing" />
+
+            <!-- Root smoothing -->
+            <ui:Label text="Root Smoothing" class="mg-section-header" style="margin-top: 8px;" />
+            <ui:Toggle name="post__root-smooth-enable" label="Enable" value="true" />
+            <ui:SliderInt name="post__root-window" label="Window" low-value="1" high-value="8" value="2" show-input="true" />
+            <ui:Slider name="post__root-blend" label="Blend" low-value="0" high-value="1" value="0.45" show-input="true" />
+
+            <!-- Motion smoothing -->
+            <ui:Label text="Motion Smoothing" class="mg-section-header" style="margin-top: 8px;" />
+            <ui:Toggle name="post__motion-smooth-enable" label="Enable" value="true" />
+            <ui:SliderInt name="post__motion-window" label="Window" low-value="1" high-value="8" value="2" show-input="true" />
+            <ui:Slider name="post__motion-blend" label="Blend" low-value="0" high-value="1" value="0.25" show-input="true" />
+
+            <!-- Contact locking -->
+            <ui:Label text="Contact Locking" class="mg-section-header" style="margin-top: 8px;" />
+            <ui:Toggle name="post__contact-enable" label="Enable" value="true" />
+            <ui:Toggle name="post__contact-feet" label="Feet Eligible" value="true" />
+            <ui:Toggle name="post__contact-hands" label="Hands Eligible" value="false" />
+            <ui:Slider name="post__velocity-threshold" label="Velocity Threshold" low-value="0.005" high-value="0.15" value="0.04" show-input="true" />
+            <ui:Slider name="post__height-threshold" label="Height Threshold" low-value="0.01" high-value="0.3" value="0.08" show-input="true" />
+            <ui:Slider name="post__min-duration" label="Min Contact Duration" low-value="0.04" high-value="0.6" value="0.12" show-input="true" />
+            <ui:SliderInt name="post__ik-iterations" label="IK Iterations" low-value="1" high-value="12" value="6" show-input="true" />
+        </ui:VisualElement>
+
+        <!-- Contact review -->
+        <ui:VisualElement class="mg-section">
+            <ui:Label text="Contact Review" class="mg-section-header" />
+            <ui:Button name="post__detect-btn" text="Auto Detect / Refresh Contacts" class="mg-btn" />
+            <ui:VisualElement name="post__contacts-container" style="margin-top: 4px;" />
+            <ui:Label name="post__no-contacts" text="No contact windows detected yet." class="mg-status mg-status--info" />
+            <ui:Button name="post__clear-contacts-btn" text="Clear Contacts" class="mg-btn" style="margin-top: 4px;" />
+        </ui:VisualElement>
+
+        <ui:Button name="post__apply-btn" text="Apply Post-Processing" class="mg-btn-primary" />
+
+        <ui:Label name="post__status" class="mg-status mg-hidden" />
+    </ui:VisualElement>
+</ui:UXML>

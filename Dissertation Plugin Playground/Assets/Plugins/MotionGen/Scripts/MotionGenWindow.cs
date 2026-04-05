@@ -17,10 +17,13 @@ public partial class MotionGenWindow : EditorWindow
     private const string PlaybackStateName = "MotionGen";
     private const int DefaultPathKeyCount = 4;
     private const int PathSampleCount = 40;
+    private static readonly MotionModel[] EditModelOptions = { MotionModel.Momask, MotionModel.Mdm };
+    private static readonly string[] EditModelLabels = { "MoMask", "MDM" };
 
     private enum MotionGenTab
     {
         Generate,
+        Compose,
         Library,
         PathEdit,
         Post
@@ -32,6 +35,7 @@ public partial class MotionGenWindow : EditorWindow
         public string model;
         public string pipeline;
         public string prompt;
+        public string translated_prompt;
         public int seed;
         public int requested_fps;
         public int native_fps;
@@ -42,6 +46,16 @@ public partial class MotionGenWindow : EditorWindow
         public int batch_count;
         public int resolved_seed;
         public string seed_mode;
+        public string checkpoint;
+        public string checkpoint_name;
+        public string dataset_family;
+        public float guidance_param;
+        public string respacing;
+        public int rollout_primitives;
+        public bool use_predicted_joints;
+        public bool fix_floor;
+        public string runtime;
+        public string environment_identifier;
     }
 
     [Serializable]
@@ -74,10 +88,12 @@ public partial class MotionGenWindow : EditorWindow
     private List<Vector3> _generatedPathSamples = new List<Vector3>();
     private readonly HashSet<string> _expandedSessionIds = new HashSet<string>();
     private bool _isCapturingRootPathSamples;
+    private Vector2 _postTabScroll;
     private Vector2 _postContactsScroll;
     private string _editPrompt = string.Empty;
     private int _editVersionCount = 1;
     private string _editSeedText = string.Empty;
+    private MotionModel _editModel = MotionModel.Momask;
     private readonly List<EditRangeDraft> _editRangeDrafts = new List<EditRangeDraft>();
 
     [MenuItem("Window/MotionGen")]
@@ -146,6 +162,9 @@ public partial class MotionGenWindow : EditorWindow
             case MotionGenTab.Generate:
                 DrawGenerateTab();
                 break;
+            case MotionGenTab.Compose:
+                DrawComposeTab();
+                break;
             case MotionGenTab.Library:
                 DrawLibraryTab();
                 break;
@@ -181,7 +200,7 @@ public partial class MotionGenWindow : EditorWindow
 
     private void DrawTabs()
     {
-        _activeTab = (MotionGenTab)GUILayout.Toolbar((int)_activeTab, new[] { "Generate", "Library", "Path Edit", "Post" });
+        _activeTab = (MotionGenTab)GUILayout.Toolbar((int)_activeTab, new[] { "Generate", "Compose", "Library", "Path Edit", "Post" });
     }
 
     private void DrawGenerateTab()
@@ -297,10 +316,11 @@ public partial class MotionGenWindow : EditorWindow
 
         var clip = LoadPreferredClip(item);
         var meta = ParseMeta(item.metaJson);
+        var itemModelLabel = GetGenerationItemModelLabel(item, meta);
         SyncScenePreviewSelection(item);
         EditorGUILayout.ObjectField("Clip", clip, typeof(AnimationClip), false);
         EditorGUILayout.LabelField("Name", item.displayName);
-        EditorGUILayout.LabelField("Model", meta?.model ?? "Unknown");
+        EditorGUILayout.LabelField("Model", string.IsNullOrWhiteSpace(itemModelLabel) ? "Unknown" : itemModelLabel);
         EditorGUILayout.LabelField("Resolved Seed", item.resolvedSeed.ToString());
         EditorGUILayout.LabelField("External BVH", item.externalBvhPath);
         EditorGUILayout.LabelField("Active Variant", HasFreshProcessedClip(item) ? "Processed" : "Source");
@@ -316,6 +336,22 @@ public partial class MotionGenWindow : EditorWindow
                 var ranges = string.Join(", ", item.editRanges.Select(range => $"[{range.startSeconds:0.00}s-{range.endSeconds:0.00}s]"));
                 EditorGUILayout.LabelField("Edit Windows", ranges);
             }
+        }
+        else if (item.isCompositionResult)
+        {
+            EditorGUILayout.LabelField("Type", item.compositionRole == "segment" ? "Composition Segment" : "Composed Result");
+            if (item.compositionSegmentId >= 0)
+                EditorGUILayout.LabelField("Segment Id", item.compositionSegmentId.ToString());
+            if (!string.IsNullOrWhiteSpace(item.compositionSegmentType))
+                EditorGUILayout.LabelField("Segment Type", item.compositionSegmentType);
+            if (!string.IsNullOrWhiteSpace(item.compositionSegmentModel))
+                EditorGUILayout.LabelField("Segment Model", item.compositionSegmentModel);
+            if (!string.IsNullOrWhiteSpace(item.compositionAnchorStart))
+                EditorGUILayout.LabelField("Start Anchor", item.compositionAnchorStart);
+            if (!string.IsNullOrWhiteSpace(item.compositionAnchorEnd))
+                EditorGUILayout.LabelField("End Anchor", item.compositionAnchorEnd);
+            if (!string.IsNullOrWhiteSpace(item.compositionAnchorStay))
+                EditorGUILayout.LabelField("Stay Anchor", item.compositionAnchorStay);
         }
 
         _selectedPreviewTexture = clip != null
@@ -355,7 +391,9 @@ public partial class MotionGenWindow : EditorWindow
         EditorGUILayout.EndHorizontal();
 
         if (meta != null)
+        {
             EditorGUILayout.LabelField("Backend Meta", $"fps={meta.requested_fps}, nativeFps={meta.native_fps}, nativeFrames={meta.native_frame_count}, seedMode={meta.seed_mode}");
+        }
 
         DrawEditSection(item, clip);
 
@@ -444,9 +482,10 @@ public partial class MotionGenWindow : EditorWindow
             return;
 
         var isSelected = session.id == _selectedSessionId && item.id == _selectedGenerationItemId;
+        var itemLabel = BuildGenerationItemLabel(item);
         EditorGUILayout.BeginHorizontal();
 
-        if (GUILayout.Toggle(isSelected, item.displayName, "Button"))
+        if (GUILayout.Toggle(isSelected, itemLabel, "Button"))
         {
             _selectedSessionId = session.id;
             _selectedGenerationItemId = item.id;
@@ -478,19 +517,53 @@ public partial class MotionGenWindow : EditorWindow
         EditorGUILayout.EndHorizontal();
     }
 
+    private static string BuildGenerationItemLabel(MotionGenGenerationItem item)
+    {
+        if (item == null)
+            return string.Empty;
+
+        var modelLabel = GetGenerationItemModelLabel(item, ParseMeta(item.metaJson));
+        if (string.IsNullOrWhiteSpace(modelLabel))
+            return item.displayName;
+
+        return item.isCompositionResult && string.Equals(item.compositionRole, "segment", StringComparison.OrdinalIgnoreCase)
+            ? $"{item.displayName}  |  {modelLabel}"
+            : item.displayName;
+    }
+
+    private static string GetGenerationItemModelLabel(MotionGenGenerationItem item, MotionReplyMeta meta)
+    {
+        if (item == null)
+            return meta?.model;
+
+        if (item.isCompositionResult && string.Equals(item.compositionRole, "segment", StringComparison.OrdinalIgnoreCase))
+        {
+            if (!string.IsNullOrWhiteSpace(item.compositionSegmentModel))
+                return item.compositionSegmentModel;
+        }
+
+        return meta?.model;
+    }
+
     private void DrawEditSection(MotionGenGenerationItem sourceItem, AnimationClip sourceClip)
     {
         if (sourceItem == null || sourceClip == null)
             return;
 
         EnsureDefaultEditRanges(sourceClip);
+        var editModelIndex = Array.IndexOf(EditModelOptions, _editModel);
+        if (editModelIndex < 0)
+            editModelIndex = 0;
 
         EditorGUILayout.Space();
         EditorGUILayout.BeginVertical("box");
-        EditorGUILayout.LabelField("Edit Selected Clip (MoMask)", EditorStyles.boldLabel);
+        EditorGUILayout.LabelField("Edit Selected Clip", EditorStyles.boldLabel);
         EditorGUILayout.HelpBox(
             "Non-destructive edit: generate new clip variants for selected time windows without overwriting the source clip.",
             MessageType.Info);
+
+        editModelIndex = EditorGUILayout.Popup("Edit Model", editModelIndex, EditModelLabels);
+        _editModel = EditModelOptions[editModelIndex];
 
         _editPrompt = EditorGUILayout.TextField("Edit Prompt", _editPrompt);
         _editVersionCount = Mathf.Max(1, EditorGUILayout.IntField("Edited Versions", _editVersionCount));
@@ -515,6 +588,9 @@ public partial class MotionGenWindow : EditorWindow
             if (GUILayout.Button(_isGenerating ? "Editing..." : "Generate Edited Variants"))
                 _ = GenerateEditedBatchAsync(sourceItem, sourceClip);
         }
+
+        if (_editModel == MotionModel.Mdm)
+            EditorGUILayout.HelpBox("MDM currently supports in-between source-clip edits from the selected time windows. Upper-body masking is not exposed through the current RPC contract yet.", MessageType.Info);
 
         if (_selectedAnimator == null)
             EditorGUILayout.HelpBox("Select a humanoid Animator in the scene to sample source joints for editing.", MessageType.Warning);
@@ -607,7 +683,7 @@ public partial class MotionGenWindow : EditorWindow
                 _editVersionCount,
                 useRandomSeed,
                 baseSeed,
-                MotionModel.Momask,
+                _editModel,
                 sourceMotion,
                 editRanges);
 
@@ -1052,6 +1128,8 @@ public partial class MotionGenWindow : EditorWindow
 
     private void DrawPostTab()
     {
+        _postTabScroll = EditorGUILayout.BeginScrollView(_postTabScroll);
+
         var selectedItem = GetSelectedHistoryItem();
         var sourceClip = LoadSourceClip(selectedItem);
         SyncScenePreviewSelection(selectedItem);
@@ -1060,6 +1138,7 @@ public partial class MotionGenWindow : EditorWindow
         if (selectedItem == null || sourceClip == null)
         {
             EditorGUILayout.HelpBox("Select a generated version in the Library tab to review and apply post-processing.", MessageType.Info);
+            EditorGUILayout.EndScrollView();
             return;
         }
 
@@ -1108,13 +1187,13 @@ public partial class MotionGenWindow : EditorWindow
             "Auto-detect candidate support windows, review them here, then apply. You can enable feet, hands, or both for clips such as handstands.",
             MessageType.Info);
 
-        using (new EditorGUI.DisabledScope(true))
+        using (new EditorGUI.DisabledScope(_selectedAnimator == null))
         {
             if (GUILayout.Button("Auto Detect / Refresh Contacts"))
                 DetectPostProcessContacts(selectedItem, sourceClip);
         }
 
-        EditorGUILayout.HelpBox("Contact review is temporarily disabled while contact locking is being reworked.", MessageType.None);
+        EditorGUILayout.HelpBox("Contact locking is experimental. Review the detected support windows before applying, especially for unusual poses such as handstands.", MessageType.None);
 
         if (_selectedAnimator == null)
             EditorGUILayout.HelpBox("Select a humanoid animator in the scene to detect contacts and apply post-processing.", MessageType.Warning);
@@ -1131,7 +1210,7 @@ public partial class MotionGenWindow : EditorWindow
             EditorGUILayout.EndScrollView();
         }
 
-        using (new EditorGUI.DisabledScope(true))
+        using (new EditorGUI.DisabledScope(selectedItem.reviewedContactWindows == null || selectedItem.reviewedContactWindows.Count == 0))
         {
             if (GUILayout.Button("Clear Contacts"))
             {
@@ -1150,6 +1229,8 @@ public partial class MotionGenWindow : EditorWindow
                 ApplyPostProcessingToItem(selectedItem, sourceClip);
         }
         EditorGUILayout.EndVertical();
+
+        EditorGUILayout.EndScrollView();
     }
 
     private void DrawPostProcessSettings(MotionGenGenerationItem item)
@@ -1175,18 +1256,17 @@ public partial class MotionGenWindow : EditorWindow
             settings.motionSmoothingBlend = EditorGUILayout.Slider("Motion Blend", settings.motionSmoothingBlend, 0f, 1f);
         }
 
-        settings.enableContactLocking = false;
-        using (new EditorGUI.DisabledScope(true))
+        settings.enableContactLocking = EditorGUILayout.ToggleLeft("Contact Locking", settings.enableContactLocking);
+        using (new EditorGUI.DisabledScope(!settings.enableContactLocking))
         {
-            EditorGUILayout.ToggleLeft("Contact Locking (Work In Progress)", false);
-            EditorGUILayout.ToggleLeft("Feet Eligible", settings.contactLockFeet);
-            EditorGUILayout.ToggleLeft("Hands Eligible", settings.contactLockHands);
+            settings.contactLockFeet = EditorGUILayout.ToggleLeft("Feet Eligible", settings.contactLockFeet);
+            settings.contactLockHands = EditorGUILayout.ToggleLeft("Hands Eligible", settings.contactLockHands);
             settings.contactVelocityThreshold = EditorGUILayout.Slider("Velocity Threshold", settings.contactVelocityThreshold, 0.005f, 0.15f);
             settings.contactHeightThreshold = EditorGUILayout.Slider("Height Threshold", settings.contactHeightThreshold, 0.01f, 0.3f);
             settings.contactMinDuration = EditorGUILayout.Slider("Min Contact Duration", settings.contactMinDuration, 0.04f, 0.6f);
             settings.ikIterations = EditorGUILayout.IntSlider("IK Iterations", settings.ikIterations, 1, 12);
         }
-        EditorGUILayout.HelpBox("Contact locking is temporarily disabled until the support-driven trajectory workflow is stable.", MessageType.None);
+        EditorGUILayout.HelpBox("Support-driven contact locking keeps active support limbs fixed while the root is corrected. Enable hands for inversions or hand-supported motion.", MessageType.None);
 
         if (EditorGUI.EndChangeCheck())
         {
@@ -1206,9 +1286,17 @@ public partial class MotionGenWindow : EditorWindow
         window.limb = (MotionGenContactLimb)EditorGUILayout.EnumPopup("Limb", window.limb);
         window.startTime = Mathf.Max(0f, EditorGUILayout.FloatField("Start", window.startTime));
         window.endTime = Mathf.Max(window.startTime, EditorGUILayout.FloatField("End", window.endTime));
-        window.anchorPosition = EditorGUILayout.Vector3Field("Anchor", window.anchorPosition);
         if (EditorGUI.EndChangeCheck())
             PersistPostProcessState(item);
+
+        EditorGUI.BeginChangeCheck();
+        window.anchorPosition = EditorGUILayout.Vector3Field("Anchor", window.anchorPosition);
+        if (EditorGUI.EndChangeCheck())
+        {
+            window.anchorIsRootRelative = false;
+            window.anchorLocalPosition = Vector3.zero;
+            PersistPostProcessState(item);
+        }
 
         if (GUILayout.Button($"Remove Contact {index + 1}"))
         {
@@ -1666,7 +1754,6 @@ public partial class MotionGenWindow : EditorWindow
             return;
 
         EnsurePostProcessState(item);
-        item.postProcessSettings.enableContactLocking = false;
         if (!MotionGenPostProcessor.TryApplyPostProcessing(
                 sourceClip,
                 item.clipAssetPath,

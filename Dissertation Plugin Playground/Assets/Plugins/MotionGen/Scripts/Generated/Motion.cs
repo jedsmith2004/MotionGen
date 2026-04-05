@@ -98,6 +98,7 @@ namespace Motion {
   public enum MotionModel {
     [pbr::OriginalName("T2M_GPT")] T2MGpt = 0,
     [pbr::OriginalName("MOMASK")] Momask = 1,
+    [pbr::OriginalName("MDM")] Mdm = 2,
   }
 
   #endregion

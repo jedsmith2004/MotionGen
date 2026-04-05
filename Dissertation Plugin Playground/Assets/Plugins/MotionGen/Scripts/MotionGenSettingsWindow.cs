@@ -46,6 +46,16 @@ public class MotionGenSettingsWindow : EditorWindow
         EditorGUILayout.HelpBox("Mirror Asset Root must stay under Assets/ so Unity can import and preview generated clips.", MessageType.Info);
 
         EditorGUILayout.Space();
+        EditorGUILayout.LabelField("Composition & LLM", EditorStyles.boldLabel);
+        _settings.compositionPrompt = EditorGUILayout.TextField("Last Compose Prompt", _settings.compositionPrompt);
+        _settings.llmEndpoint = EditorGUILayout.TextField("LLM Endpoint", _settings.llmEndpoint);
+        _settings.llmModelName = EditorGUILayout.TextField("LLM Model", _settings.llmModelName);
+        _settings.llmApiKey = EditorGUILayout.PasswordField("LLM API Key", _settings.llmApiKey);
+        EditorGUILayout.HelpBox(
+            "Use an OpenAI-compatible chat completions endpoint. Leave the endpoint blank to use manual composition mode only.",
+            MessageType.Info);
+
+        EditorGUILayout.Space();
         if (GUILayout.Button("Save"))
         {
             _settings.EnsureDefaults();
@@ -94,6 +104,9 @@ public class MotionGenSettingsWindow : EditorWindow
 
             if (GUILayout.Button("Install MoMask"))
                 _ = InstallModelAsync("momask");
+
+            if (GUILayout.Button("Install MDM"))
+                _ = InstallModelAsync("mdm");
         }
         EditorGUILayout.EndHorizontal();
 
@@ -120,6 +133,9 @@ public class MotionGenSettingsWindow : EditorWindow
 
             if (model.corrupt_files != null && model.corrupt_files.Length > 0)
                 EditorGUILayout.LabelField("Corrupt", string.Join(", ", model.corrupt_files));
+
+            if (model.notes != null && model.notes.Length > 0)
+                EditorGUILayout.LabelField("Notes", string.Join(" | ", model.notes));
 
             EditorGUILayout.EndVertical();
         }
@@ -228,6 +244,10 @@ public class MotionGenEditorSettings : ScriptableObject
     public string backendManifestPath = "";
     public string backendPythonExecutable = "";
     public string modelDownloadBaseUrl = "";
+    public string compositionPrompt = "";
+    public string llmEndpoint = "";
+    public string llmApiKey = "";
+    public string llmModelName = "gpt-4o-mini";
 
     private const string AssetPath = "Assets/MotionGen/Editor/MotionGenEditorSettings.asset";
 
@@ -254,6 +274,12 @@ public class MotionGenEditorSettings : ScriptableObject
         if (string.IsNullOrWhiteSpace(prompt))
             prompt = "walk forward";
 
+        if (string.IsNullOrWhiteSpace(compositionPrompt))
+            compositionPrompt = prompt;
+
+        if (!Enum.IsDefined(typeof(MotionModel), model))
+            model = MotionModel.T2MGpt;
+
         fps = Mathf.Max(1, fps);
         durationSeconds = Mathf.Max(0.1f, durationSeconds);
         versionCount = Mathf.Max(1, versionCount);
@@ -278,6 +304,16 @@ public class MotionGenEditorSettings : ScriptableObject
 
         if (string.IsNullOrWhiteSpace(backendManifestPath))
             backendManifestPath = Path.Combine(backendRootPath, "packaging", "backend_manifest.json");
+
+        if (string.IsNullOrWhiteSpace(backendPythonExecutable))
+        {
+            var envVenvPython = Path.Combine(backendRootPath, "env", ".venv", "Scripts", "python.exe");
+            if (File.Exists(envVenvPython))
+                backendPythonExecutable = envVenvPython;
+        }
+
+        if (string.IsNullOrWhiteSpace(llmModelName))
+            llmModelName = "gpt-4o-mini";
     }
 
     public void Save()

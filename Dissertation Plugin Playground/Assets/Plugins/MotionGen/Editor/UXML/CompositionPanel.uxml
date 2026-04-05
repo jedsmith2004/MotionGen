@@ -1,0 +1,48 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements">
+    <ui:ScrollView class="mg-scroll">
+        <!-- Composition prompt -->
+        <ui:VisualElement style="padding: 8px;">
+            <ui:TextField name="compose__prompt" label="Composition Prompt" multiline="true" class="mg-prompt-field mg-field" />
+
+            <ui:VisualElement class="mg-row" style="margin-bottom: 8px;">
+                <ui:Button name="compose__decompose-btn" text="Decompose with AI" class="mg-btn" />
+                <ui:Button name="compose__auto-decompose-btn" text="Auto-Decompose (Local)" class="mg-btn" tooltip="Split prompt into segments without LLM" />
+                <ui:Button name="compose__add-segment-btn" text="Add Segment" class="mg-btn" />
+                <ui:Button name="compose__clear-btn" text="Clear Plan" class="mg-btn" />
+            </ui:VisualElement>
+
+            <!-- Status -->
+            <ui:Label name="compose__status" class="mg-status mg-hidden" />
+
+            <!-- LLM hint -->
+            <ui:Label name="compose__llm-hint" class="mg-status mg-status--info mg-hidden" text="Configure an LLM endpoint in Settings to enable prompt decomposition." />
+
+            <!-- Visual timeline strip -->
+            <ui:VisualElement name="compose__timeline" class="mg-timeline" />
+
+            <!-- Plan summary -->
+            <ui:VisualElement class="mg-section">
+                <ui:Label text="Plan Summary" class="mg-section-header" />
+                <ui:TextField name="compose__sequence-summary" label="Sequence" class="mg-field" />
+                <ui:TextField name="compose__style-context" label="Style" class="mg-field" />
+            </ui:VisualElement>
+
+            <!-- Scene anchors -->
+            <ui:VisualElement class="mg-section">
+                <ui:Label text="Scene Anchors" class="mg-section-header" />
+                <ui:VisualElement name="compose__anchors-container" />
+                <ui:Label name="compose__no-anchors" text="No MotionAnchor components found in scene." class="mg-status mg-status--info" />
+            </ui:VisualElement>
+
+            <!-- Segments list -->
+            <ui:Label text="Segments" class="mg-section-header" style="margin: 8px 8px 4px 8px;" />
+            <ui:VisualElement name="compose__segments-container" />
+
+            <!-- Validation -->
+            <ui:VisualElement name="compose__validation" class="mg-section" />
+
+            <!-- Generate button -->
+            <ui:Button name="compose__generate-btn" text="▶ Generate Composition" class="mg-btn-primary" />
+        </ui:VisualElement>
+    </ui:ScrollView>
+</ui:UXML>

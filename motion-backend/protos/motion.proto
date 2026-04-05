@@ -16,6 +16,7 @@ service MotionService {
   rpc GenerateBatch (BatchGenerateRequest) returns (BatchGenerateReply);
   rpc Edit (EditRequest) returns (EditReply);
   rpc EditBatch (BatchEditRequest) returns (BatchEditReply);
+  rpc Compose (ComposeRequest) returns (ComposeReply);
 }
 
 message Empty {}
@@ -34,6 +35,9 @@ enum MotionFormat {
 enum MotionModel {
   T2M_GPT = 0;
   MOMASK = 1;
+  MDM = 2;
+  reserved 3;
+  reserved "DART";
 }
 
 message GenerateRequest {
@@ -107,6 +111,35 @@ message BatchEditRequest {
 
 message BatchEditReply {
   repeated GenerateReply items = 1;
+}
+
+message CompositionSegment {
+  int32 id = 1;
+  string prompt = 2;
+  float duration_seconds = 3;
+  int32 seed = 4;
+}
+
+message CompositionTransition {
+  int32 after_segment_id = 1;
+  string prompt = 2;
+  float duration_seconds = 3;
+}
+
+message ComposeRequest {
+  repeated CompositionSegment segments = 1;
+  repeated CompositionTransition transitions = 2;
+  int32 fps = 3;
+  bool use_random_seed = 4;
+  int32 seed = 5;
+  MotionFormat format = 6;
+  MotionModel model = 7;
+}
+
+message ComposeReply {
+  GenerateReply composed = 1;
+  repeated GenerateReply segments = 2;
+  string meta = 3;
 }
 
 message MotionReply {

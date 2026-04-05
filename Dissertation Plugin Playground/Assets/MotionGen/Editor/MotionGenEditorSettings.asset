@@ -12,17 +12,25 @@ MonoBehaviour:
   m_Script: {fileID: 0}
   m_Name: MotionGenEditorSettings
   m_EditorClassIdentifier: Assembly-CSharp-firstpass::MotionGenEditorSettings
-  prompt: A person walks forward.
+  prompt: A person does a backflip.
   fps: 20
-  durationSeconds: 5
+  durationSeconds: 4
   seedText: 
-  generationName: MoMask walking
+  generationName: 
   versionCount: 1
-  model: 1
+  model: 2
   serverHost: 127.0.0.1
   serverPort: 50051
   autoApplyOnGenerate: 1
-  defaultExportDirectory: C:\Users\jack\OneDrive\Desktop\Coding\Dissertation\Dissertation
-    Plugin Playground\MotionGenExports
+  defaultExportDirectory: L:\Coding\University\Dissertation\Dissertation Plugin Playground\MotionGenExports
   defaultMirrorRootAssetPath: Assets/MotionGen/Generated/Mirrored
   defaultGenerationNamePrefix: motiongen
+  backendRootPath: L:\Coding\University\Dissertation\Dissertation Plugin Playground\motion-backend
+  backendManifestPath: L:\Coding\University\Dissertation\Dissertation Plugin Playground\motion-backend\packaging\backend_manifest.json
+  backendPythonExecutable: 
+  modelDownloadBaseUrl: 
+  compositionPrompt: A person walks up to a door, opens it with their right hand,
+    turns around, and walks backwards through the door.
+  llmEndpoint: https://api.openai.com/v1
+  llmApiKey: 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
+  llmModelName: gpt-4o-mini

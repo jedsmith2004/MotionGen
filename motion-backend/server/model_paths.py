@@ -1,10 +1,12 @@
 import sys
+from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
 
 BACKEND = Path(__file__).resolve().parents[1]
 T2MGPT_DIR = BACKEND / "models" / "T2M-GPT"
 MOMASK_DIR = BACKEND / "models" / "MoMask"
+MDM_DIR = BACKEND / "models" / "MDM"
 
 _CONFLICTING_MODULE_PREFIXES = (
     "models",
@@ -31,7 +33,7 @@ def purge_conflicting_modules() -> None:
 
 
 @contextmanager
-def isolated_model_path(model_dir: Path, blocked_dirs: tuple[Path, ...] = ()) -> None:
+def isolated_model_path(model_dir: Path, blocked_dirs: tuple[Path, ...] = ()) -> Iterator[None]:
     original_path = sys.path.copy()
     blocked_prefixes = tuple(str(path) for path in blocked_dirs)
     sys.path = [
@@ -48,12 +50,18 @@ def isolated_model_path(model_dir: Path, blocked_dirs: tuple[Path, ...] = ()) ->
 
 
 @contextmanager
-def t2mgpt_path() -> None:
+def t2mgpt_path() -> Iterator[None]:
     with isolated_model_path(T2MGPT_DIR, blocked_dirs=(MOMASK_DIR,)):
         yield
 
 
 @contextmanager
-def momask_path() -> None:
+def momask_path() -> Iterator[None]:
     with isolated_model_path(MOMASK_DIR, blocked_dirs=(T2MGPT_DIR,)):
+        yield
+
+
+@contextmanager
+def mdm_path() -> Iterator[None]:
+    with isolated_model_path(MDM_DIR, blocked_dirs=(T2MGPT_DIR, MOMASK_DIR)):
         yield

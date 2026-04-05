@@ -1,0 +1,43 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements">
+    <ui:ScrollView class="mg-generation mg-scroll">
+        <!-- Mode toggle -->
+        <ui:VisualElement class="mg-generation__mode-toggle">
+            <ui:Button name="gen__mode-simple" text="Simple Generation" class="mg-generation__mode-btn mg-generation__mode-btn--active" />
+            <ui:Button name="gen__mode-compose" text="Composition" class="mg-generation__mode-btn" />
+        </ui:VisualElement>
+
+        <!-- Simple generation form -->
+        <ui:VisualElement name="gen__simple-form">
+            <ui:TextField name="gen__prompt" label="Prompt" multiline="true" class="mg-prompt-field mg-field" />
+
+            <ui:VisualElement class="mg-generation__params">
+                <uie:EnumField name="gen__model" label="Model" class="mg-field" />
+                <ui:IntegerField name="gen__fps" label="FPS" value="20" class="mg-field" />
+                <ui:FloatField name="gen__duration" label="Duration (s)" value="2.0" class="mg-field" />
+                <ui:IntegerField name="gen__versions" label="Versions" value="1" class="mg-field" />
+                <ui:TextField name="gen__seed" label="Seed" class="mg-field" />
+            </ui:VisualElement>
+
+            <!-- Export path -->
+            <ui:VisualElement class="mg-row mg-field">
+                <ui:TextField name="gen__export-path" label="Export Path" style="flex-grow: 1;" />
+                <ui:Button name="gen__browse-btn" text="Browse" class="mg-btn" />
+            </ui:VisualElement>
+
+            <!-- Advanced section -->
+            <ui:Foldout name="gen__advanced" text="Advanced" value="false" class="mg-foldout">
+                <ui:Toggle name="gen__auto-apply" label="Auto-apply on generate" value="true" />
+                <ui:TextField name="gen__name" label="Generation Name" class="mg-field" />
+            </ui:Foldout>
+
+            <!-- Generate button -->
+            <ui:Button name="gen__generate-btn" text="▶ Generate" class="mg-btn-primary" />
+
+            <!-- Status / progress -->
+            <ui:Label name="gen__status" class="mg-status mg-hidden" />
+        </ui:VisualElement>
+
+        <!-- Composition form (hidden by default, shown when Composition mode active) -->
+        <ui:VisualElement name="gen__compose-form" class="mg-hidden" />
+    </ui:ScrollView>
+</ui:UXML>

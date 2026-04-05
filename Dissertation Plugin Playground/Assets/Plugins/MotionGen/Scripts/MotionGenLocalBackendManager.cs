@@ -22,6 +22,7 @@ public class MotionGenModelStatusItem
     public string install_root;
     public string[] missing_files;
     public string[] corrupt_files;
+    public string[] notes;
 }
 
 [Serializable]
@@ -67,6 +68,10 @@ public static class MotionGenLocalBackendManager
             return explicitPath;
 
         var backendRoot = ResolveBackendRoot(settings);
+        var envVenvPython = Path.Combine(backendRoot, "env", ".venv", "Scripts", "python.exe");
+        if (File.Exists(envVenvPython))
+            return envVenvPython;
+
         var venvPython = Path.Combine(backendRoot, "venv", "Scripts", "python.exe");
         if (File.Exists(venvPython))
             return venvPython;

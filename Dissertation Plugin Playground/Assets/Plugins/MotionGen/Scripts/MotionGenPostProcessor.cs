@@ -15,7 +15,23 @@ public static class MotionGenPostProcessor
         public Vector3 rootCurvePosition;
         public Quaternion rootCurveRotation;
         public Vector3 sampledRootWorldPosition;
+        public Quaternion sampledRootWorldRotation;
         public readonly Dictionary<MotionGenContactLimb, Vector3> effectors = new Dictionary<MotionGenContactLimb, Vector3>();
+    }
+
+    private sealed class ResolvedContact
+    {
+        public MotionGenContactWindow window;
+        public int startFrameIndex;
+        public int endFrameIndex;
+        public Vector3 worldAnchorPosition;
+    }
+
+    private sealed class StrideWaypoint
+    {
+        public int frameIndex;
+        public Vector3 rootXZOffset;
+        public ResolvedContact contact;
     }
 
     private static readonly MotionGenContactLimb[] AllLimbs =
@@ -54,7 +70,7 @@ public static class MotionGenPostProcessor
             .OrderBy(window => window.startTime)
             .ThenBy(window => window.limb)
             .ToList();
-        RebuildAutoDetectedAnchors(frames, contactWindows);
+        AssignDetectedAnchors(frames, contactWindows);
         return true;
     }
 
@@ -234,6 +250,10 @@ public static class MotionGenPostProcessor
         if (endIndex - startIndex + 1 < minFrameCount)
             return;
 
+        var anchorIndex = FindStableAnchorFrameIndex(positions, startIndex, endIndex);
+        var anchorFrame = frames[Mathf.Clamp(anchorIndex, 0, frames.Count - 1)];
+        var anchorPosition = positions[Mathf.Clamp(anchorIndex, 0, positions.Length - 1)];
+
         windows.Add(new MotionGenContactWindow
         {
             id = Guid.NewGuid().ToString("N"),
@@ -242,9 +262,9 @@ public static class MotionGenPostProcessor
             endTime = frames[endIndex].time,
             enabled = true,
             autoDetected = true,
-            // Lock to the support position at contact start rather than averaging the whole
-            // window, which can otherwise drag the target forward during a planted step.
-            anchorPosition = positions[startIndex]
+            anchorPosition = anchorPosition,
+            anchorIsRootRelative = true,
+            anchorLocalPosition = ToRootRelativePoint(anchorFrame, anchorPosition)
         });
     }
 
@@ -262,9 +282,8 @@ public static class MotionGenPostProcessor
         out string error)
     {
         error = null;
-        var supportOffsets = BuildSupportOffsetCurve(frames, contactWindows);
         finalRootPositions = rootPositions
-            .Select((position, index) => position + supportOffsets[index])
+            .Select(position => position)
             .ToArray();
         finalRootRotations = frames.Select(frame => frame.rootCurveRotation).ToArray();
         finalMuscles = muscles.Select(values => (float[])values.Clone()).ToArray();
@@ -272,6 +291,26 @@ public static class MotionGenPostProcessor
         if (!settings.enableContactLocking || contactWindows == null || contactWindows.Count == 0)
             return true;
 
+        var resolvedContacts = BuildResolvedContacts(frames, contactWindows);
+        if (resolvedContacts.Count == 0)
+            return true;
+
+        // ── Phase 1: Stride-constrained root XZ warping ──────────────
+        // Only foot contacts drive root trajectory correction;
+        // hand contacts are handled by IK alone.
+        var footContacts = resolvedContacts
+            .Where(contact => contact.window.limb == MotionGenContactLimb.LeftFoot
+                || contact.window.limb == MotionGenContactLimb.RightFoot)
+            .ToList();
+
+        if (footContacts.Count > 0)
+        {
+            var waypoints = BuildStrideWaypoints(frames, footContacts);
+            if (waypoints.Count > 0)
+                finalRootPositions = WarpRootToStrides(finalRootPositions, waypoints, frames.Count);
+        }
+
+        // ── Phase 2: Pose skeleton, correct root Y, IK solve ─────────
         if (!TryCreateClone(sourceAnimator, out var cloneRoot, out var cloneAnimator, out error))
             return false;
 
@@ -287,41 +326,122 @@ public static class MotionGenPostProcessor
 
             handler = new HumanPoseHandler(cloneAnimator.avatar, cloneAnimator.transform);
             var pose = new HumanPose();
+            var transitionBlendDuration = Mathf.Clamp(settings.contactMinDuration * 0.5f, 0.04f, 0.12f);
+
+            // Measure limb lengths from one reference pose.
+            AnimationMode.BeginSampling();
+            AnimationMode.SampleAnimationClip(cloneRoot, clip, frames[0].time);
+            AnimationMode.EndSampling();
+
+            var limbLengths = new Dictionary<MotionGenContactLimb, float>();
+            foreach (var limb in AllLimbs)
+                limbLengths[limb] = EstimateLimbLength(cloneAnimator, limb);
 
             for (var index = 0; index < frames.Count; index++)
             {
+                // 1. Sample the clip to establish base skeleton transforms.
                 AnimationMode.BeginSampling();
                 AnimationMode.SampleAnimationClip(cloneRoot, clip, frames[index].time);
                 AnimationMode.EndSampling();
 
-                var targetRootPosition = finalRootPositions[index];
-                var smoothedRootDelta = targetRootPosition - frames[index].rootCurvePosition;
-                var baseSampledWorldRoot = cloneRoot.transform.position;
+                // 2. Apply smoothed muscles so the IK starts from the
+                //    smoothed pose rather than the raw clip pose.
+                handler.GetHumanPose(ref pose);
+                var muscleCount = Mathf.Min(pose.muscles.Length, finalMuscles[index].Length);
+                Array.Copy(finalMuscles[index], pose.muscles, muscleCount);
+                handler.SetHumanPose(ref pose);
 
-                var activeContacts = contactWindows
-                    .Where(window => window != null && window.enabled && frames[index].time >= window.startTime && frames[index].time <= window.endTime)
+                // 3. Position the clone at the stride-warped root location.
+                var targetRootPosition = finalRootPositions[index];
+                var rootDelta = targetRootPosition - frames[index].rootCurvePosition;
+                cloneRoot.transform.position = frames[index].sampledRootWorldPosition + rootDelta;
+
+                var activeContacts = resolvedContacts
+                    .Where(contact => contact.window != null
+                        && contact.window.enabled
+                        && index >= contact.startFrameIndex
+                        && index <= contact.endFrameIndex)
                     .ToList();
 
-                cloneRoot.transform.position = baseSampledWorldRoot + smoothedRootDelta;
+                // 4. Root Y correction: if any foot anchor is beyond leg
+                //    reach, lower the root so the IK can converge.
+                if (activeContacts.Count > 0)
+                {
+                    var maxYDrop = 0f;
+                    foreach (var contact in activeContacts)
+                    {
+                        if (contact.window.limb != MotionGenContactLimb.LeftFoot
+                            && contact.window.limb != MotionGenContactLimb.RightFoot)
+                            continue;
 
+                        var chain = GetLimbChain(cloneAnimator, contact.window.limb);
+                        if (chain == null || chain.Length < 2)
+                            continue;
+
+                        var hipJoint = chain[0];
+                        var legLength = limbLengths.TryGetValue(contact.window.limb, out var ll) ? ll : 0.85f;
+                        var maxReach = legLength * 0.98f;
+                        var hipToAnchor = Vector3.Distance(hipJoint.position, contact.worldAnchorPosition);
+
+                        if (hipToAnchor <= maxReach)
+                            continue;
+
+                        // Compute how far we need to lower the root so the hip
+                        // comes within vertical reach of the anchor.
+                        var hipAboveAnchor = hipJoint.position.y - contact.worldAnchorPosition.y;
+                        if (hipAboveAnchor <= 0f)
+                            continue;
+
+                        var horizontalDist = new Vector2(
+                            hipJoint.position.x - contact.worldAnchorPosition.x,
+                            hipJoint.position.z - contact.worldAnchorPosition.z).magnitude;
+                        var verticalReach = Mathf.Sqrt(Mathf.Max(0f, maxReach * maxReach - horizontalDist * horizontalDist));
+                        var excessY = hipAboveAnchor - verticalReach;
+                        if (excessY > 0f)
+                            maxYDrop = Mathf.Max(maxYDrop, excessY);
+                    }
+
+                    if (maxYDrop > 0.001f)
+                    {
+                        var contactWeight = 0f;
+                        foreach (var contact in activeContacts)
+                            contactWeight = Mathf.Max(contactWeight,
+                                CalculateContactBlendWeight(contact.window, frames[index].time, transitionBlendDuration));
+
+                        targetRootPosition.y -= maxYDrop * contactWeight;
+                        finalRootPositions[index] = targetRootPosition;
+                        rootDelta = targetRootPosition - frames[index].rootCurvePosition;
+                        cloneRoot.transform.position = frames[index].sampledRootWorldPosition + rootDelta;
+                    }
+                }
+
+                // 5. IK solve on limbs — never move the root.
                 if (activeContacts.Count > 0)
                 {
                     for (var iteration = 0; iteration < settings.ikIterations; iteration++)
                     {
-                        var rootCorrection = CalculateAverageRootCorrection(cloneAnimator, activeContacts);
-                        cloneRoot.transform.position += rootCorrection;
-
-                        foreach (var window in activeContacts)
+                        foreach (var contact in activeContacts)
                         {
-                            SolveLimbTowardsTarget(cloneAnimator, window.limb, window.anchorPosition);
+                            var contactWeight = CalculateContactBlendWeight(
+                                contact.window, frames[index].time, transitionBlendDuration);
+                            var legLength = limbLengths.TryGetValue(contact.window.limb, out var l) ? l : 0.85f;
+                            SolveLimbTowardsTarget(cloneAnimator, contact.window.limb,
+                                contact.worldAnchorPosition, contactWeight, legLength);
                         }
                     }
                 }
 
+                // 6. Capture the solved muscles.
                 handler.GetHumanPose(ref pose);
-                finalRootPositions[index] = targetRootPosition;
                 finalMuscles[index] = (float[])pose.muscles.Clone();
             }
+
+            // ── Phase 3: Lightly smooth root Y to avoid sharp jumps
+            //    from per-frame height correction. ────────────────────
+            var rootYValues = finalRootPositions.Select(position => position.y).ToArray();
+            var smoothedY = SmoothFloats(rootYValues, 2, 0.35f);
+            for (var i = 0; i < finalRootPositions.Length; i++)
+                finalRootPositions[i] = new Vector3(finalRootPositions[i].x, smoothedY[i], finalRootPositions[i].z);
 
             return true;
         }
@@ -340,22 +460,48 @@ public static class MotionGenPostProcessor
         }
     }
 
-    private static void SolveLimbTowardsTarget(Animator animator, MotionGenContactLimb limb, Vector3 target)
+    private static void SolveLimbTowardsTarget(Animator animator, MotionGenContactLimb limb, Vector3 target, float weight, float limbLength = 0f)
     {
         var chain = GetLimbChain(animator, limb);
-        if (chain == null || chain.Length < 2 || chain.Any(transform => transform == null))
+        var effector = GetLimbEffector(animator, limb);
+        if (chain == null || chain.Length < 2 || effector == null || chain.Any(transform => transform == null))
             return;
 
-        var effector = chain[chain.Length - 1];
-        for (var jointIndex = chain.Length - 2; jointIndex >= 0; jointIndex--)
-        {
-            var joint = chain[jointIndex];
-            var toEffector = effector.position - joint.position;
-            var toTarget = target - joint.position;
-            if (toEffector.sqrMagnitude <= 0.000001f || toTarget.sqrMagnitude <= 0.000001f)
-                continue;
+        var clampedWeight = Mathf.Clamp01(weight);
+        if (clampedWeight <= 0.0001f)
+            return;
 
-            joint.rotation = Quaternion.FromToRotation(toEffector, toTarget) * joint.rotation;
+        // Reachability clamp: if the target is beyond the chain's reach,
+        // pull it back so the solver converges to a straight limb instead
+        // of thrashing with an unreachable goal.
+        var chainRoot = chain[0];
+        if (limbLength > 0.001f)
+        {
+            var maxReach = limbLength * 0.995f;
+            var toTarget = target - chainRoot.position;
+            if (toTarget.magnitude > maxReach)
+                target = chainRoot.position + toTarget.normalized * maxReach;
+        }
+
+        var passCount = limb == MotionGenContactLimb.LeftHand || limb == MotionGenContactLimb.RightHand ? 4 : 3;
+
+        for (var pass = 0; pass < passCount; pass++)
+        {
+            // Recompute the weighted target each pass so it tracks the
+            // effector's current position (which moves after each rotation).
+            var weightedTarget = Vector3.Lerp(effector.position, target, clampedWeight);
+
+            for (var jointIndex = chain.Length - 2; jointIndex >= 0; jointIndex--)
+            {
+                var joint = chain[jointIndex];
+                var toEffector = effector.position - joint.position;
+                var toTarget = weightedTarget - joint.position;
+                if (toEffector.sqrMagnitude <= 0.000001f || toTarget.sqrMagnitude <= 0.000001f)
+                    continue;
+
+                var deltaRotation = Quaternion.FromToRotation(toEffector, toTarget);
+                joint.rotation = Quaternion.Slerp(Quaternion.identity, deltaRotation, 0.9f) * joint.rotation;
+            }
         }
     }
 
@@ -363,32 +509,34 @@ public static class MotionGenPostProcessor
     {
         return limb switch
         {
-            MotionGenContactLimb.LeftFoot => new[]
-            {
+            MotionGenContactLimb.LeftFoot => CompactTransforms(
                 animator.GetBoneTransform(HumanBodyBones.LeftUpperLeg),
                 animator.GetBoneTransform(HumanBodyBones.LeftLowerLeg),
-                animator.GetBoneTransform(HumanBodyBones.LeftFoot)
-            },
-            MotionGenContactLimb.RightFoot => new[]
-            {
+                animator.GetBoneTransform(HumanBodyBones.LeftFoot)),
+            MotionGenContactLimb.RightFoot => CompactTransforms(
                 animator.GetBoneTransform(HumanBodyBones.RightUpperLeg),
                 animator.GetBoneTransform(HumanBodyBones.RightLowerLeg),
-                animator.GetBoneTransform(HumanBodyBones.RightFoot)
-            },
-            MotionGenContactLimb.LeftHand => new[]
-            {
+                animator.GetBoneTransform(HumanBodyBones.RightFoot)),
+            MotionGenContactLimb.LeftHand => CompactTransforms(
+                animator.GetBoneTransform(HumanBodyBones.LeftShoulder),
                 animator.GetBoneTransform(HumanBodyBones.LeftUpperArm),
                 animator.GetBoneTransform(HumanBodyBones.LeftLowerArm),
-                animator.GetBoneTransform(HumanBodyBones.LeftHand)
-            },
-            MotionGenContactLimb.RightHand => new[]
-            {
+                animator.GetBoneTransform(HumanBodyBones.LeftHand)),
+            MotionGenContactLimb.RightHand => CompactTransforms(
+                animator.GetBoneTransform(HumanBodyBones.RightShoulder),
                 animator.GetBoneTransform(HumanBodyBones.RightUpperArm),
                 animator.GetBoneTransform(HumanBodyBones.RightLowerArm),
-                animator.GetBoneTransform(HumanBodyBones.RightHand)
-            },
+                animator.GetBoneTransform(HumanBodyBones.RightHand)),
             _ => null
         };
+    }
+
+    private static Transform[] CompactTransforms(params Transform[] transforms)
+    {
+        return transforms
+            .Where(transform => transform != null)
+            .Distinct()
+            .ToArray();
     }
 
     private static bool TrySampleFrames(AnimationClip clip, Animator sourceAnimator, out List<SampleFrame> frames, out string error)
@@ -433,7 +581,8 @@ public static class MotionGenPostProcessor
                     muscles = (float[])pose.muscles.Clone(),
                     rootCurvePosition = ReadRootCurvePosition(clip, times[index]),
                     rootCurveRotation = ReadRootCurveRotation(clip, times[index]),
-                    sampledRootWorldPosition = cloneRoot.transform.position
+                    sampledRootWorldPosition = cloneRoot.transform.position,
+                    sampledRootWorldRotation = cloneRoot.transform.rotation
                 };
 
                 foreach (var limb in AllLimbs)
@@ -486,81 +635,6 @@ public static class MotionGenPostProcessor
 
         position = effector.position;
         return true;
-    }
-
-    private static Vector3 CalculateAverageRootCorrection(Animator animator, List<MotionGenContactWindow> activeContacts)
-    {
-        if (animator == null || activeContacts == null || activeContacts.Count == 0)
-            return Vector3.zero;
-
-        var totalCorrection = Vector3.zero;
-        var count = 0;
-        foreach (var window in activeContacts)
-        {
-            if (window == null || !window.enabled)
-                continue;
-
-            if (!TryGetLimbEffectorPosition(animator, window.limb, out var effectorPosition))
-                continue;
-
-            totalCorrection += window.anchorPosition - effectorPosition;
-            count++;
-        }
-
-        return count > 0 ? totalCorrection / count : Vector3.zero;
-    }
-
-    private static Vector3[] BuildSupportOffsetCurve(List<SampleFrame> frames, List<MotionGenContactWindow> contactWindows)
-    {
-        var offsets = new Vector3[frames.Count];
-        var hasKey = new bool[frames.Count];
-        if (frames == null || frames.Count == 0 || contactWindows == null || contactWindows.Count == 0)
-            return offsets;
-
-        foreach (var window in contactWindows.Where(window => window != null && window.enabled).OrderBy(window => window.startTime))
-        {
-            var startIndex = FindClosestFrameIndex(frames, window.startTime);
-            var endIndex = FindClosestFrameIndex(frames, window.endTime);
-            if (startIndex < 0 || endIndex < 0)
-                continue;
-
-            if (!frames[startIndex].effectors.TryGetValue(window.limb, out var startEffectorPosition))
-                continue;
-
-            var offset = window.anchorPosition - startEffectorPosition;
-            offsets[startIndex] = offset;
-            hasKey[startIndex] = true;
-            offsets[endIndex] = offset;
-            hasKey[endIndex] = true;
-        }
-
-        var firstKey = Array.FindIndex(hasKey, value => value);
-        if (firstKey < 0)
-            return offsets;
-
-        for (var index = 0; index < firstKey; index++)
-            offsets[index] = offsets[firstKey];
-
-        var previousKey = firstKey;
-        for (var index = firstKey + 1; index < offsets.Length; index++)
-        {
-            if (!hasKey[index])
-                continue;
-
-            var nextKey = index;
-            for (var gapIndex = previousKey + 1; gapIndex < nextKey; gapIndex++)
-            {
-                var t = (gapIndex - previousKey) / (float)(nextKey - previousKey);
-                offsets[gapIndex] = Vector3.Lerp(offsets[previousKey], offsets[nextKey], t);
-            }
-
-            previousKey = nextKey;
-        }
-
-        for (var index = previousKey + 1; index < offsets.Length; index++)
-            offsets[index] = offsets[previousKey];
-
-        return offsets;
     }
 
     private static int FindClosestFrameIndex(List<SampleFrame> frames, float time)
@@ -943,40 +1017,60 @@ public static class MotionGenPostProcessor
                     endTime = window.endTime,
                     enabled = window.enabled,
                     autoDetected = window.autoDetected,
-                    anchorPosition = window.anchorPosition
+                    anchorPosition = window.anchorPosition,
+                    anchorIsRootRelative = window.anchorIsRootRelative,
+                    anchorLocalPosition = window.anchorLocalPosition
                 })
                 .ToList();
     }
 
-    private static void RebuildAutoDetectedAnchors(List<SampleFrame> frames, List<MotionGenContactWindow> contactWindows)
+    private static void AssignDetectedAnchors(List<SampleFrame> frames, List<MotionGenContactWindow> contactWindows)
     {
         if (frames == null || frames.Count == 0 || contactWindows == null || contactWindows.Count == 0)
             return;
 
-        var ordered = contactWindows
-            .Where(window => window != null)
-            .OrderBy(window => window.startTime)
-            .ThenBy(window => window.limb)
-            .ToList();
-
-        MotionGenContactWindow previousWindow = null;
-        foreach (var window in ordered)
+        foreach (var window in contactWindows.Where(window => window != null))
         {
-            if (!window.autoDetected)
+            var startIndex = FindClosestFrameIndex(frames, window.startTime);
+            if (startIndex < 0 || startIndex >= frames.Count)
                 continue;
 
-            var currentPosition = EvaluateEffectorPositionAtTime(frames, window.limb, window.startTime);
-            if (previousWindow == null)
-            {
-                window.anchorPosition = currentPosition;
-                previousWindow = window;
-                continue;
-            }
+            var startFrame = frames[startIndex];
+            var worldAnchor = window.anchorPosition;
+            if (worldAnchor == Vector3.zero && startFrame.effectors.TryGetValue(window.limb, out var sampledAnchor))
+                worldAnchor = sampledAnchor;
 
-            var previousPositionAtCurrentTime = EvaluateEffectorPositionAtTime(frames, previousWindow.limb, window.startTime);
-            window.anchorPosition = previousWindow.anchorPosition + (currentPosition - previousPositionAtCurrentTime);
-            previousWindow = window;
+            window.anchorPosition = worldAnchor;
+            window.anchorIsRootRelative = true;
+            window.anchorLocalPosition = ToRootRelativePoint(startFrame, worldAnchor);
         }
+    }
+
+    private static List<ResolvedContact> BuildResolvedContacts(List<SampleFrame> frames, List<MotionGenContactWindow> contactWindows)
+    {
+        var resolved = new List<ResolvedContact>();
+        if (frames == null || frames.Count == 0 || contactWindows == null || contactWindows.Count == 0)
+            return resolved;
+
+        foreach (var window in contactWindows.Where(window => window != null && window.enabled))
+        {
+            var startIndex = FindClosestFrameIndex(frames, window.startTime);
+            var endIndex = FindClosestFrameIndex(frames, window.endTime);
+            if (startIndex < 0 || endIndex < startIndex)
+                continue;
+
+            var startFrame = frames[startIndex];
+            var worldAnchor = ResolveWorldAnchor(window, startFrame);
+            resolved.Add(new ResolvedContact
+            {
+                window = window,
+                startFrameIndex = startIndex,
+                endFrameIndex = endIndex,
+                worldAnchorPosition = worldAnchor
+            });
+        }
+
+        return resolved;
     }
 
     private static Vector3 EvaluateEffectorPositionAtTime(List<SampleFrame> frames, MotionGenContactLimb limb, float time)
@@ -1005,6 +1099,252 @@ public static class MotionGenPostProcessor
     private static Vector3 GetEffectorPosition(SampleFrame frame, MotionGenContactLimb limb)
     {
         return frame != null && frame.effectors.TryGetValue(limb, out var position) ? position : Vector3.zero;
+    }
+
+    private static int FindStableAnchorFrameIndex(Vector3[] positions, int startIndex, int endIndex)
+    {
+        var clampedStart = Mathf.Max(0, startIndex);
+        var clampedEnd = Mathf.Max(clampedStart, endIndex);
+        var bestIndex = clampedStart;
+        var bestScore = float.PositiveInfinity;
+
+        for (var index = clampedStart; index <= clampedEnd; index++)
+        {
+            var previous = positions[Mathf.Max(clampedStart, index - 1)];
+            var current = positions[index];
+            var next = positions[Mathf.Min(clampedEnd, index + 1)];
+            var velocityScore = (current - previous).sqrMagnitude + (next - current).sqrMagnitude;
+            var stabilityScore = velocityScore + current.y * 0.05f;
+            if (stabilityScore >= bestScore)
+                continue;
+
+            bestScore = stabilityScore;
+            bestIndex = index;
+        }
+
+        return bestIndex;
+    }
+
+    private static Vector3 ToRootRelativePoint(SampleFrame frame, Vector3 worldPoint)
+    {
+        if (frame == null)
+            return worldPoint;
+
+        return Quaternion.Inverse(frame.sampledRootWorldRotation) * (worldPoint - frame.sampledRootWorldPosition);
+    }
+
+    private static Vector3 ResolveWorldAnchor(MotionGenContactWindow window, SampleFrame startFrame)
+    {
+        if (window == null)
+            return Vector3.zero;
+
+        if (!window.anchorIsRootRelative)
+            return window.anchorPosition;
+
+        if (startFrame == null)
+            return window.anchorPosition;
+
+        return startFrame.sampledRootWorldPosition + (startFrame.sampledRootWorldRotation * window.anchorLocalPosition);
+    }
+
+    /// <summary>
+    /// Builds stride waypoints from resolved foot contacts. Each waypoint
+    /// represents the mid-stance frame of a contact window together with the
+    /// XZ offset the root must be shifted by so the foot naturally lands on
+    /// the anchor without IK having to bridge a large gap.
+    /// </summary>
+    private static List<StrideWaypoint> BuildStrideWaypoints(
+        List<SampleFrame> frames,
+        List<ResolvedContact> footContacts)
+    {
+        var waypoints = new List<StrideWaypoint>();
+
+        foreach (var contact in footContacts)
+        {
+            if (contact.window == null || !contact.window.enabled)
+                continue;
+
+            // Mid-stance: the middle frame of the contact window gives the
+            // most representative snapshot of the intended foot placement.
+            var midIndex = (contact.startFrameIndex + contact.endFrameIndex) / 2;
+            midIndex = Mathf.Clamp(midIndex, 0, frames.Count - 1);
+
+            var midFrame = frames[midIndex];
+            if (!midFrame.effectors.TryGetValue(contact.window.limb, out var originalFootPos))
+                continue;
+
+            // The XZ error between where the foot currently is and where the
+            // anchor says it should be. Shifting the root by this amount in
+            // XZ shifts the foot by approximately the same amount (valid for
+            // flat ground-plane locomotion). IK cleans up the residual.
+            var xzOffset = new Vector3(
+                contact.worldAnchorPosition.x - originalFootPos.x,
+                0f,
+                contact.worldAnchorPosition.z - originalFootPos.z);
+
+            waypoints.Add(new StrideWaypoint
+            {
+                frameIndex = midIndex,
+                rootXZOffset = xzOffset,
+                contact = contact
+            });
+        }
+
+        waypoints.Sort((a, b) => a.frameIndex.CompareTo(b.frameIndex));
+        return waypoints;
+    }
+
+    /// <summary>
+    /// Warps the root XZ trajectory by interpolating stride-waypoint offsets
+    /// across the clip. Between waypoints the offset is linearly blended;
+    /// before the first and after the last it fades to zero.
+    /// </summary>
+    private static Vector3[] WarpRootToStrides(
+        Vector3[] rootPositions,
+        List<StrideWaypoint> waypoints,
+        int frameCount)
+    {
+        if (frameCount == 0 || waypoints.Count == 0)
+            return rootPositions;
+
+        var warped = new Vector3[frameCount];
+        Array.Copy(rootPositions, warped, frameCount);
+
+        var offsets = new Vector3[frameCount];
+
+        if (waypoints.Count == 1)
+        {
+            var wp = waypoints[0];
+            var halfWindow = Mathf.Max(1, (wp.contact.endFrameIndex - wp.contact.startFrameIndex) / 2);
+            var fadeFrames = Mathf.Max(1, halfWindow * 3);
+
+            for (var i = 0; i < frameCount; i++)
+            {
+                float weight;
+                if (i >= wp.contact.startFrameIndex && i <= wp.contact.endFrameIndex)
+                {
+                    weight = 1f;
+                }
+                else
+                {
+                    var outsideDist = i < wp.contact.startFrameIndex
+                        ? wp.contact.startFrameIndex - i
+                        : i - wp.contact.endFrameIndex;
+                    weight = Mathf.Clamp01(1f - (float)outsideDist / fadeFrames);
+                }
+
+                offsets[i] = wp.rootXZOffset * weight;
+            }
+        }
+        else
+        {
+            for (var i = 0; i < frameCount; i++)
+            {
+                if (i <= waypoints[0].frameIndex)
+                {
+                    // Before first waypoint: fade in from zero.
+                    var dist = waypoints[0].frameIndex - i;
+                    var fadeRange = Mathf.Max(1, waypoints[0].frameIndex);
+                    var weight = Mathf.Clamp01(1f - (float)dist / fadeRange);
+                    offsets[i] = waypoints[0].rootXZOffset * weight;
+                }
+                else if (i >= waypoints[waypoints.Count - 1].frameIndex)
+                {
+                    // After last waypoint: fade out to zero.
+                    var lastWp = waypoints[waypoints.Count - 1];
+                    var dist = i - lastWp.frameIndex;
+                    var remaining = Mathf.Max(1, frameCount - 1 - lastWp.frameIndex);
+                    var weight = Mathf.Clamp01(1f - (float)dist / remaining);
+                    offsets[i] = lastWp.rootXZOffset * weight;
+                }
+                else
+                {
+                    // Between waypoints: linearly interpolate offsets.
+                    for (var w = 0; w < waypoints.Count - 1; w++)
+                    {
+                        if (i < waypoints[w].frameIndex || i > waypoints[w + 1].frameIndex)
+                            continue;
+
+                        var span = Mathf.Max(1, waypoints[w + 1].frameIndex - waypoints[w].frameIndex);
+                        var t = (float)(i - waypoints[w].frameIndex) / span;
+                        offsets[i] = Vector3.Lerp(waypoints[w].rootXZOffset, waypoints[w + 1].rootXZOffset, t);
+                        break;
+                    }
+                }
+            }
+        }
+
+        // Smooth the offset curve to avoid sharp transitions at waypoint boundaries.
+        offsets = SmoothVectors(offsets, 3, 0.5f);
+
+        for (var i = 0; i < frameCount; i++)
+        {
+            warped[i] = new Vector3(
+                warped[i].x + offsets[i].x,
+                warped[i].y,
+                warped[i].z + offsets[i].z);
+        }
+
+        return warped;
+    }
+
+    /// <summary>
+    /// Sums the bone-to-bone distances along a limb chain to estimate the
+    /// maximum straight-line reach (hip→knee→ankle or shoulder→elbow→wrist).
+    /// </summary>
+    private static float EstimateLimbLength(Animator animator, MotionGenContactLimb limb)
+    {
+        var chain = GetLimbChain(animator, limb);
+        if (chain == null || chain.Length < 2)
+            return 0f;
+
+        var totalLength = 0f;
+        for (var i = 0; i < chain.Length - 1; i++)
+            totalLength += Vector3.Distance(chain[i].position, chain[i + 1].position);
+
+        return totalLength;
+    }
+
+    private static float[] SmoothFloats(float[] values, int window, float blend)
+    {
+        var smoothed = new float[values.Length];
+        for (var index = 0; index < values.Length; index++)
+        {
+            var average = 0f;
+            var count = 0;
+            for (var offset = -window; offset <= window; offset++)
+            {
+                var sampleIndex = Mathf.Clamp(index + offset, 0, values.Length - 1);
+                average += values[sampleIndex];
+                count++;
+            }
+
+            average /= Mathf.Max(1, count);
+            smoothed[index] = Mathf.Lerp(values[index], average, blend);
+        }
+
+        if (smoothed.Length > 0)
+        {
+            smoothed[0] = values[0];
+            smoothed[smoothed.Length - 1] = values[values.Length - 1];
+        }
+
+        return smoothed;
+    }
+
+    private static float CalculateContactBlendWeight(MotionGenContactWindow window, float time, float transitionBlendDuration)
+    {
+        if (window == null || !window.enabled)
+            return 0f;
+
+        var duration = Mathf.Max(0.0001f, window.endTime - window.startTime);
+        var blendDuration = Mathf.Min(duration * 0.5f, Mathf.Max(0.0001f, transitionBlendDuration));
+        if (blendDuration <= 0.0001f)
+            return time >= window.startTime && time <= window.endTime ? 1f : 0f;
+
+        var enterWeight = Mathf.Clamp01((time - window.startTime) / blendDuration);
+        var exitWeight = Mathf.Clamp01((window.endTime - time) / blendDuration);
+        return Mathf.SmoothStep(0f, 1f, Mathf.Min(enterWeight, exitWeight));
     }
 }
 #endif

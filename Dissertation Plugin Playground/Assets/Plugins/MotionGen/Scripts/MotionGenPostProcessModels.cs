@@ -22,6 +22,8 @@ public class MotionGenContactWindow
     public bool enabled = true;
     public bool autoDetected = true;
     public Vector3 anchorPosition;
+    public bool anchorIsRootRelative = true;
+    public Vector3 anchorLocalPosition;
 }
 
 [Serializable]

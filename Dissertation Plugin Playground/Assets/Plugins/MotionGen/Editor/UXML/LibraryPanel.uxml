@@ -1,0 +1,18 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements">
+    <ui:VisualElement class="mg-library">
+        <!-- Search bar -->
+        <ui:TextField name="library__search" class="mg-library__search" />
+
+        <!-- Scrollable session/item list -->
+        <ui:ScrollView name="library__list" class="mg-library__list" />
+
+        <!-- Footer -->
+        <ui:VisualElement class="mg-library__footer">
+            <ui:VisualElement class="mg-library__footer-status">
+                <ui:VisualElement name="library__status-dot" class="mg-status-dot mg-status-dot--unknown" />
+            </ui:VisualElement>
+            <ui:VisualElement style="flex-grow: 1;" />
+            <ui:Button name="library__new-generation-btn" text="+ New Generation" class="mg-btn" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

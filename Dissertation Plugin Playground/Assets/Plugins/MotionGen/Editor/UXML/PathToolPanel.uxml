@@ -1,0 +1,34 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements">
+    <ui:VisualElement style="padding: 4px;">
+        <ui:Label text="Root Path Editor" class="mg-section-header" />
+
+        <!-- Overlay controls -->
+        <ui:VisualElement class="mg-section">
+            <ui:Toggle name="path__show-overlay" label="Show root path overlay" value="true" />
+            <ui:Toggle name="path__lock-y" label="Lock Y while moving keys" value="true" />
+            <ui:VisualElement class="mg-row" style="margin-top: 4px;">
+                <ui:Button name="path__refresh-btn" text="Refresh Path" class="mg-btn" />
+                <ui:Button name="path__auto-keys-btn" text="Auto Generate Keys" class="mg-btn" />
+                <ui:Button name="path__reset-btn" text="Reset" class="mg-btn" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- Key management -->
+        <ui:VisualElement class="mg-section">
+            <ui:Label text="Path Keys" class="mg-section-header" />
+            <ui:VisualElement class="mg-row" style="margin-bottom: 4px;">
+                <ui:Button name="path__add-key-btn" text="Add Key At Current Time" class="mg-btn" />
+                <ui:Button name="path__set-key-btn" text="Set To Root" class="mg-btn" />
+                <ui:Button name="path__delete-key-btn" text="Delete Key" class="mg-btn" />
+            </ui:VisualElement>
+
+            <ui:VisualElement name="path__keys-container" />
+            <ui:Label name="path__no-keys" text="No path keys. Auto-generate keys or add one at the current preview time." class="mg-status mg-status--info" />
+        </ui:VisualElement>
+
+        <ui:Button name="path__bake-btn" text="Bake Corrected Clip" class="mg-btn-primary" />
+        <ui:Button name="path__open-anim-btn" text="Open in Animation Window" class="mg-btn" style="margin-top: 4px;" />
+
+        <ui:Label name="path__status" class="mg-status mg-hidden" />
+    </ui:VisualElement>
+</ui:UXML>

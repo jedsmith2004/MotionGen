@@ -1,0 +1,241 @@
+/* MotionGen UI Toolkit – shared variables & base styles */
+
+:root {
+    /* spacing */
+    --mg-space-xs: 2px;
+    --mg-space-sm: 4px;
+    --mg-space-md: 8px;
+    --mg-space-lg: 12px;
+    --mg-space-xl: 16px;
+
+    /* colours – dark-theme friendly */
+    --mg-bg-panel: #383838;
+    --mg-bg-surface: #3E3E3E;
+    --mg-bg-hover: #505050;
+    --mg-bg-selected: #2C5D87;
+    --mg-border: #232323;
+    --mg-border-light: #555555;
+    --mg-text-primary: #D2D2D2;
+    --mg-text-secondary: #999999;
+    --mg-text-muted: #707070;
+    --mg-accent: #3A72B0;
+    --mg-accent-hover: #4A8AD0;
+    --mg-error: #CF6679;
+    --mg-warning: #E8A317;
+    --mg-success: #4CAF50;
+    --mg-info: #64B5F6;
+
+    /* typography */
+    --mg-font-size-sm: 11px;
+    --mg-font-size-md: 12px;
+    --mg-font-size-lg: 14px;
+    --mg-font-size-xl: 16px;
+
+    /* border radius */
+    --mg-radius-sm: 2px;
+    --mg-radius-md: 4px;
+    --mg-radius-lg: 6px;
+}
+
+/* ── Base resets ── */
+
+.mg-root {
+    flex-grow: 1;
+    flex-direction: column;
+    background-color: var(--mg-bg-panel);
+}
+
+.mg-scroll {
+    flex-grow: 1;
+}
+
+.mg-hidden {
+    display: none;
+}
+
+/* ── Section containers ── */
+
+.mg-section {
+    margin: var(--mg-space-sm) var(--mg-space-md);
+    padding: var(--mg-space-md);
+    background-color: var(--mg-bg-surface);
+    border-width: 1px;
+    border-color: var(--mg-border);
+    border-radius: var(--mg-radius-md);
+}
+
+.mg-section-header {
+    -unity-font-style: bold;
+    font-size: var(--mg-font-size-lg);
+    color: var(--mg-text-primary);
+    margin-bottom: var(--mg-space-sm);
+}
+
+/* ── Rows ── */
+
+.mg-row {
+    flex-direction: row;
+    align-items: center;
+}
+
+.mg-row > * {
+    margin-right: var(--mg-space-sm);
+}
+
+.mg-row-spread {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.mg-col {
+    flex-direction: column;
+}
+
+/* ── Form fields ── */
+
+.mg-field {
+    margin-bottom: var(--mg-space-sm);
+}
+
+.mg-field > Label {
+    min-width: 110px;
+    color: var(--mg-text-secondary);
+}
+
+.mg-prompt-field {
+    margin-bottom: var(--mg-space-md);
+}
+
+.mg-prompt-field > .unity-text-field__input {
+    min-height: 56px;
+    white-space: normal;
+    -unity-text-align: upper-left;
+    padding: var(--mg-space-sm);
+}
+
+/* ── Buttons ── */
+
+.mg-btn {
+    height: 24px;
+    border-radius: var(--mg-radius-sm);
+    padding-left: var(--mg-space-md);
+    padding-right: var(--mg-space-md);
+}
+
+.mg-btn-primary {
+    height: 30px;
+    background-color: var(--mg-accent);
+    color: #FFFFFF;
+    border-width: 0;
+    border-radius: var(--mg-radius-md);
+    -unity-font-style: bold;
+    font-size: var(--mg-font-size-md);
+    margin-top: var(--mg-space-md);
+    margin-bottom: var(--mg-space-sm);
+}
+
+.mg-btn-primary:hover {
+    background-color: var(--mg-accent-hover);
+}
+
+.mg-btn-primary:disabled {
+    opacity: 0.5;
+}
+
+.mg-btn-danger {
+    background-color: var(--mg-error);
+    color: #FFFFFF;
+    border-width: 0;
+    border-radius: var(--mg-radius-sm);
+}
+
+.mg-btn-small {
+    height: 20px;
+    font-size: var(--mg-font-size-sm);
+    padding-left: var(--mg-space-sm);
+    padding-right: var(--mg-space-sm);
+}
+
+/* ── Status messages ── */
+
+.mg-status {
+    padding: var(--mg-space-sm) var(--mg-space-md);
+    border-radius: var(--mg-radius-sm);
+    margin-top: var(--mg-space-sm);
+    margin-bottom: var(--mg-space-sm);
+}
+
+.mg-status--info {
+    background-color: rgba(100, 181, 246, 0.12);
+    color: var(--mg-info);
+}
+
+.mg-status--warning {
+    background-color: rgba(232, 163, 23, 0.12);
+    color: var(--mg-warning);
+}
+
+.mg-status--error {
+    background-color: rgba(207, 102, 121, 0.12);
+    color: var(--mg-error);
+}
+
+.mg-status--success {
+    background-color: rgba(76, 175, 80, 0.12);
+    color: var(--mg-success);
+}
+
+/* ── Toolbar ── */
+
+.mg-toolbar {
+    flex-direction: row;
+    align-items: center;
+    height: 28px;
+    padding-left: var(--mg-space-md);
+    padding-right: var(--mg-space-md);
+    background-color: #2D2D2D;
+    border-bottom-width: 1px;
+    border-color: var(--mg-border);
+}
+
+.mg-toolbar__title {
+    -unity-font-style: bold;
+    font-size: var(--mg-font-size-lg);
+    color: var(--mg-text-primary);
+    margin-right: var(--mg-space-md);
+}
+
+.mg-toolbar__spacer {
+    flex-grow: 1;
+}
+
+.mg-toolbar__status {
+    font-size: var(--mg-font-size-sm);
+    color: var(--mg-text-muted);
+    margin-right: var(--mg-space-md);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 300px;
+}
+
+/* ── Status dot ── */
+
+.mg-status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 4px;
+    margin-right: var(--mg-space-sm);
+}
+
+.mg-status-dot--connected {
+    background-color: var(--mg-success);
+}
+
+.mg-status-dot--disconnected {
+    background-color: var(--mg-error);
+}
+
+.mg-status-dot--unknown {
+    background-color: var(--mg-text-muted);
+}

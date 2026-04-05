@@ -384,6 +384,12 @@ namespace MotionGen
         {
             var handler = new HumanPoseHandler(avatar, skeletonRoot);
             var pose = new HumanPose();
+            if (!boneMap.TryGetValue(bvh.Root.Name, out var rootTransform))
+            {
+                Debug.LogError($"[BvhImporter] Could not resolve BVH root bone '{bvh.Root.Name}'.");
+                handler.Dispose();
+                return null;
+            }
 
             try
             {
@@ -398,7 +404,7 @@ namespace MotionGen
                     handler.GetHumanPose(ref pose);
 
                     muscleData[frame] = (float[])pose.muscles.Clone();
-                    bodyPositions[frame] = pose.bodyPosition;
+                    bodyPositions[frame] = rootTransform.localPosition;
                     bodyRotations[frame] = pose.bodyRotation;
                 }
 

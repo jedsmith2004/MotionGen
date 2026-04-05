@@ -44,6 +44,14 @@ public class MotionGenGenerationItem
     public string sourceClipAssetPath;
     public string editPrompt;
     public List<MotionGenEditRangeRecord> editRanges = new List<MotionGenEditRangeRecord>();
+    public bool isCompositionResult;
+    public string compositionRole;
+    public int compositionSegmentId = -1;
+    public string compositionSegmentType;
+    public string compositionSegmentModel;
+    public string compositionAnchorStart;
+    public string compositionAnchorEnd;
+    public string compositionAnchorStay;
 }
 
 [Serializable]
@@ -65,6 +73,10 @@ public class MotionGenGenerationSession
     public int versionCount;
     public bool usedRandomSeed;
     public int baseSeed;
+    public bool isCompositionSession;
+    public string compositionSequenceSummary;
+    public string compositionStyleContext;
+    public string compositionPlanJson;
     public List<MotionGenGenerationItem> items = new List<MotionGenGenerationItem>();
 }
 
