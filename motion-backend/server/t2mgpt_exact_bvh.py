@@ -32,10 +32,47 @@ class T2MGPTExactBvhGenerator:
         self._std: Optional[np.ndarray] = None
         self._clip_module = None
         self._recover_from_ric = None
+        self._vq_checkpoint_path = self._resolve_configured_path(
+            os.getenv("T2MGPT_VQ_CKPT", str(T2MGPT_DIR / "pretrained" / "VQVAE" / "net_last.pth"))
+        )
+        self._transformer_checkpoint_path = self._resolve_configured_path(
+            os.getenv(
+                "T2MGPT_TRANS_CKPT",
+                str(T2MGPT_DIR / "pretrained" / "VQTransformer_corruption05" / "net_best_fid.pth"),
+            )
+        )
+        self._mean_path = T2MGPT_DIR / "dataset" / "HumanML3D" / "Mean.npy"
+        self._std_path = T2MGPT_DIR / "dataset" / "HumanML3D" / "Std.npy"
+
+    def _resolve_configured_path(self, configured_path: str) -> Path:
+        candidate = Path(configured_path)
+        if candidate.is_absolute():
+            return candidate
+        return T2MGPT_DIR.parents[1] / candidate
+
+    def _relative_backend_path(self, path: Path) -> str:
+        return os.path.relpath(path, T2MGPT_DIR.parents[1]).replace("\\", "/")
+
+    def _validate_runtime_layout(self) -> None:
+        required_paths = [
+            self._vq_checkpoint_path,
+            self._transformer_checkpoint_path,
+            self._mean_path,
+            self._std_path,
+        ]
+        missing = [self._relative_backend_path(path) for path in required_paths if not path.exists()]
+        if missing:
+            raise RuntimeError(
+                "T2M-GPT runtime assets are incomplete. Missing: "
+                + ", ".join(missing)
+                + ". Install T2M-GPT from Unity Settings or run scripts/model_manager.py install --manifest packaging/backend_manifest.json --model t2m_gpt."
+            )
 
     def _ensure_loaded(self, device: torch.device) -> None:
         if self._loaded:
             return
+
+        self._validate_runtime_layout()
 
         import clip  # type: ignore[reportMissingImports]
         from types import SimpleNamespace
@@ -73,7 +110,7 @@ class T2MGPTExactBvhGenerator:
         )
 
         vq_model = vqvae.HumanVQVAE(args, 512, 512, 512, 2, 2, 512, 3, 3)
-        vq_ckpt = torch.load(T2MGPT_DIR / "pretrained" / "VQVAE" / "net_last.pth", map_location="cpu")
+        vq_ckpt = torch.load(self._vq_checkpoint_path, map_location="cpu")
         vq_model.load_state_dict(vq_ckpt["net"], strict=True)
         vq_model.eval().to(device)
 
@@ -87,7 +124,7 @@ class T2MGPTExactBvhGenerator:
             drop_out_rate=0.1,
             fc_rate=4,
         )
-        trans_ckpt = torch.load(T2MGPT_DIR / "pretrained" / "VQTransformer_corruption05" / "net_best_fid.pth", map_location="cpu")
+        trans_ckpt = torch.load(self._transformer_checkpoint_path, map_location="cpu")
         trans_encoder.load_state_dict(trans_ckpt["trans"], strict=True)
         trans_encoder.eval().to(device)
 
@@ -95,8 +132,8 @@ class T2MGPTExactBvhGenerator:
         self._clip_model = clip_model
         self._vq_model = vq_model
         self._trans_encoder = trans_encoder
-        self._mean = np.load(T2MGPT_DIR / "dataset" / "HumanML3D" / "Mean.npy")
-        self._std = np.load(T2MGPT_DIR / "dataset" / "HumanML3D" / "Std.npy")
+        self._mean = np.load(self._mean_path)
+        self._std = np.load(self._std_path)
         self._recover_from_ric = recover_from_ric
         self._loaded = True
 
@@ -129,12 +166,11 @@ class T2MGPTExactBvhGenerator:
         joints[:, 0, 1] = (joints[:, 1, 1] + joints[:, 2, 1]) / 2.0
         return joints
 
-    def generate_bvh(self, prompt: str, fps: int, duration_seconds: float, seed: int) -> Tuple[bytes, str, str]:
-        joints = self.generate_exact_joints(prompt=prompt, seed=seed)
+    def joints_to_bvh(self, joints: np.ndarray, fps: int, filename: str) -> bytes:
         requested_fps = max(1, int(fps or 20))
 
         with tempfile.TemporaryDirectory(prefix="motiongen_exact_bvh_") as temp_dir:
-            output_path = Path(temp_dir) / "t2mgpt_generated_exact.bvh"
+            output_path = Path(temp_dir) / filename
 
             old_cwd = Path.cwd()
             try:
@@ -151,7 +187,12 @@ class T2MGPTExactBvhGenerator:
                 bvh_text,
                 count=1,
             )
-            data = bvh_text.encode("utf-8")
+            return bvh_text.encode("utf-8")
+
+    def generate_bvh(self, prompt: str, fps: int, duration_seconds: float, seed: int) -> Tuple[bytes, str, str]:
+        joints = self.generate_exact_joints(prompt=prompt, seed=seed)
+        requested_fps = max(1, int(fps or 20))
+        data = self.joints_to_bvh(joints, fps=requested_fps, filename="t2mgpt_generated_exact.bvh")
 
         meta = json.dumps(
             {

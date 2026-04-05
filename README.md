@@ -24,13 +24,14 @@ The implemented pipeline today is:
 5. **Root path editing** by placing path keys in the Scene view and baking corrected root translation back into the clip.
 6. **Optional post-processing** from the `Post` tab, producing a preserved reference clip plus a separate processed clip.
 7. **Windows-first local backend management** from Settings, including health checks and model install status.
+8. **Multi-prompt composition** from the `Compose` tab, including scene anchors, optional LLM decomposition, editable segment plans, and spatial clip assembly in Unity.
 
-The current system is **BVH-only** and supports both `T2M_GPT` and `MOMASK`.
+The current system is **BVH-only** and supports `T2M_GPT`, `MOMASK`, and `MDM` for generation/composition. Text-guided clip editing works through MoMask and now supports MDM for in-between time-window edits; upper-body MDM editing still needs a contract refresh.
 
 Phase 2 status:
 
 - Windows-first local backend packaging/startup flow is implemented.
-- Manifest-driven model status/install tooling for `T2M-GPT` and `MoMask` is implemented.
+- Manifest-driven model status/install tooling for `T2M-GPT`, `MoMask`, and `MDM` is implemented.
 
 ---
 
@@ -48,7 +49,7 @@ This is the implemented click-to-animation flow in the current codebase:
    - `use_random_seed`
    - `seed`
    - `format = BVH`
-  - `model = selected in the MotionGen UI (`T2M_GPT` or `MOMASK`)`
+  - `model = selected in the MotionGen UI (`T2M_GPT`, `MOMASK`, or `MDM`)`
 4. `motion-backend/server/app.py` validates that the request is `BVH`, resolves seeds for each requested version, selects the requested model generator, and calls its `generate_bvh(...)` implementation.
 5. The backend returns a `BatchGenerateReply` containing one `GenerateReply` per version, including BVH bytes plus metadata such as resolved seed and batch index.
 6. Unity writes each BVH to:
@@ -78,6 +79,8 @@ Phase 1 edit flow (implemented):
 │  MotionGenWindow                                             │
 │    ├─ Generate tab                                           │
 │    │   └─ BatchGenerateRequest (BVH, T2M_GPT)                │
+│    ├─ Compose tab                                            │
+│    │   └─ segment generation + spatial clip assembly         │
 │    ├─ Library tab                                            │
 │    │   ├─ preview / inspect / apply generated clips          │
 │    │   └─ BatchEditRequest (source clip + edit windows)      │
@@ -115,7 +118,7 @@ Phase 1 edit flow (implemented):
 
 ## Motion Backend (`motion-backend/`)
 
-The backend is a small gRPC service that currently exposes **BVH-only generation/editing** for `T2M-GPT` and `MoMask`.
+The backend is a small gRPC service that currently exposes **BVH-only generation/editing** for `T2M-GPT`, `MoMask`, and `MDM`.
 
 ### Key Files
 
@@ -145,6 +148,7 @@ Defined in `motion-backend/protos/motion.proto`:
 | `GenerateBatch` | `BatchGenerateRequest` → `BatchGenerateReply` | Implemented and used by Unity |
 | `Edit` | `EditRequest` → `EditReply` | Implemented (MoMask edit path) |
 | `EditBatch` | `BatchEditRequest` → `BatchEditReply` | Implemented and used by Unity Edit section |
+| `Compose` | `ComposeRequest` → `ComposeReply` | Implemented in backend for segment generation + stitched preview |
 
 Important current limitations:
 
@@ -159,8 +163,9 @@ The backend selects a generator based on the request model:
 
 1. `T2M_GPT` via `server/t2mgpt_exact_bvh.py`
 2. `MOMASK` via `server/momask_bvh.py`
+3. `MDM` via `server/mdm_bvh.py`
 
-Both paths end by converting recovered joints into BVH bytes and returning metadata for Unity.
+Both generators end by converting recovered joints into BVH bytes and returning metadata for Unity.
 
 ### Models
 
@@ -168,6 +173,7 @@ Both paths end by converting recovered joints into BVH bytes and returning metad
 |-----------|--------|
 | `models/T2M-GPT/` | Supported backend model source |
 | `models/MoMask/` | Supported backend model source |
+| `models/MDM/` | Supported backend model source for generation/composition |
 
 ---
 
@@ -196,6 +202,11 @@ Accessed via **Window → MotionGen**, the current tabs are:
 - `Generate`
   - Enter prompt, export path, generation name, FPS, duration, version count, and seed settings.
   - Optionally auto-apply the first generated clip to the selected humanoid.
+- `Compose`
+  - Discover `MotionAnchor` scene markers and reference them in prompts using `[anchor_name]`.
+  - Optionally decompose a natural-language sequence with an OpenAI-compatible LLM endpoint.
+  - Review and edit segment prompts, segment types, durations, anchors, and transition prompts.
+  - Generate per-segment motions and assemble the final spatially placed clip directly in Unity.
 - `Library`
   - View generation sessions and versions stored in `MotionGenGenerationHistory`.
   - Preview, inspect, apply, reveal, and enter path-edit mode for a selected clip.
@@ -349,12 +360,34 @@ cd motion-backend
 python scripts/model_manager.py status --manifest packaging/backend_manifest.json
 python scripts/model_manager.py install --manifest packaging/backend_manifest.json --model t2m_gpt --base-url <optional_base_url>
 python scripts/model_manager.py install --manifest packaging/backend_manifest.json --model momask --base-url <optional_base_url>
+python scripts/model_manager.py install --manifest packaging/backend_manifest.json --model mdm --base-url <optional_base_url>
 ```
 
 Notes:
 
-- If artifact URLs in `packaging/backend_manifest.json` are blank, provide `--base-url` or populate manifest URLs.
-- Checksum validation runs when `sha256` is provided in the manifest.
+- Manifest artifacts can be either single files or archives. Archive artifacts extract into their configured `output_path` and are intended for shipping heavyweight runtime assets separately from the vendored model source trees.
+- If artifact URLs in `packaging/backend_manifest.json` are blank, provide `--base-url` and populate `download_name`, or set the artifact URL directly.
+- Checksum validation runs when `sha256` is provided in the manifest. For archive artifacts, the checksum applies to the downloaded archive file.
+
+### 4.2 Publish Model Archives
+
+Build release ZIPs and compute their checksums from the manifest:
+
+```powershell
+cd motion-backend
+python scripts/build_model_archives.py --manifest packaging/backend_manifest.json --output-dir packaging/releases --base-url https://github.com/<owner>/<repo>/releases/download/<tag>
+```
+
+That command writes the archive files into `packaging/releases/` and prints JSON containing each archive path, SHA-256, and the final release asset URL.
+
+Typical GitHub Releases flow:
+
+1. Create a tag and a release in the GitHub web UI for this repository.
+2. Upload the generated ZIPs from `motion-backend/packaging/releases/` as release assets.
+3. Re-run the archive builder with `--update-manifest --base-url .../releases/download/<tag>` to write the archive `url` and `sha256` values back into `packaging/backend_manifest.json`.
+4. Commit the updated manifest so Unity and the backend installer can download the published assets.
+
+If you only want to inspect the release metadata before building, add `--dry-run`. If you also want the full archive member list in the JSON output, add `--include-files`.
 
 ### 5. Use the Unity Tool
 

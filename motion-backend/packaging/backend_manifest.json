@@ -7,7 +7,10 @@
     {
       "id": "t2m_gpt",
       "display_name": "T2M-GPT",
-      "install_root": "models/T2M-GPT/pretrained",
+      "install_root": "models/T2M-GPT",
+      "notes": [
+        "Install only runtime assets. The vendored T2M-GPT source tree must already ship with the backend package."
+      ],
       "required_files": [
         {
           "path": "models/T2M-GPT/pretrained/VQVAE/net_last.pth",
@@ -16,20 +19,25 @@
         {
           "path": "models/T2M-GPT/pretrained/VQTransformer_corruption05/net_best_fid.pth",
           "sha256": ""
+        },
+        {
+          "path": "models/T2M-GPT/dataset/HumanML3D/Mean.npy",
+          "sha256": ""
+        },
+        {
+          "path": "models/T2M-GPT/dataset/HumanML3D/Std.npy",
+          "sha256": ""
         }
       ],
       "artifacts": [
         {
-          "name": "vqvae_checkpoint",
-          "url": "",
-          "output_path": "models/T2M-GPT/pretrained/VQVAE/net_last.pth",
-          "sha256": ""
-        },
-        {
-          "name": "transformer_checkpoint",
-          "url": "",
-          "output_path": "models/T2M-GPT/pretrained/VQTransformer_corruption05/net_best_fid.pth",
-          "sha256": ""
+          "name": "t2m_gpt_runtime_assets",
+          "kind": "archive",
+          "url": "https://github.com/jedsmith2004/Dissertation/releases/download/motion-backend-models-v0.2.0/t2m_gpt-runtime-assets.zip",
+          "download_name": "t2m_gpt-runtime-assets.zip",
+          "output_path": "models/T2M-GPT",
+          "archive_format": "zip",
+          "sha256": "60aeb4330c0aaa8ed2447134817e26ac10cd965b62bc0991b8508b5783a9df4d"
         }
       ]
     },
@@ -37,9 +45,36 @@
       "id": "momask",
       "display_name": "MoMask",
       "install_root": "models/MoMask/checkpoints",
+      "notes": [
+        "Install only runtime assets. The vendored MoMask source tree must already ship with the backend package."
+      ],
       "required_files": [
         {
+          "path": "models/MoMask/checkpoints/t2m/t2m_nlayer8_nhead6_ld384_ff1024_cdp0.1_rvq6ns/opt.txt",
+          "sha256": ""
+        },
+        {
           "path": "models/MoMask/checkpoints/t2m/t2m_nlayer8_nhead6_ld384_ff1024_cdp0.1_rvq6ns/model/latest.tar",
+          "sha256": ""
+        },
+        {
+          "path": "models/MoMask/checkpoints/t2m/rvq_nq6_dc512_nc512_noshare_qdp0.2/opt.txt",
+          "sha256": ""
+        },
+        {
+          "path": "models/MoMask/checkpoints/t2m/rvq_nq6_dc512_nc512_noshare_qdp0.2/model/net_best_fid.tar",
+          "sha256": ""
+        },
+        {
+          "path": "models/MoMask/checkpoints/t2m/rvq_nq6_dc512_nc512_noshare_qdp0.2/meta/mean.npy",
+          "sha256": ""
+        },
+        {
+          "path": "models/MoMask/checkpoints/t2m/rvq_nq6_dc512_nc512_noshare_qdp0.2/meta/std.npy",
+          "sha256": ""
+        },
+        {
+          "path": "models/MoMask/checkpoints/t2m/tres_nlayer8_ld384_ff1024_rvq6ns_cdp0.2_sw/opt.txt",
           "sha256": ""
         },
         {
@@ -49,16 +84,68 @@
       ],
       "artifacts": [
         {
-          "name": "momask_mask_transformer",
-          "url": "",
-          "output_path": "models/MoMask/checkpoints/t2m/t2m_nlayer8_nhead6_ld384_ff1024_cdp0.1_rvq6ns/model/latest.tar",
+          "name": "momask_runtime_assets",
+          "kind": "archive",
+          "url": "https://github.com/jedsmith2004/Dissertation/releases/download/motion-backend-models-v0.2.0/momask-runtime-assets.zip",
+          "download_name": "momask-runtime-assets.zip",
+          "output_path": "models/MoMask",
+          "archive_format": "zip",
+          "sha256": "5ed2163fe14588d194f9f0447d3852fc23be1522abc737c66391f5b4c6bdd62f"
+        }
+      ]
+    },
+    {
+      "id": "mdm",
+      "display_name": "MDM",
+      "install_root": "models/MDM",
+      "notes": [
+        "Install only runtime assets. The vendored MDM source tree must already ship with the backend package.",
+        "MDM generation requires HumanML3D test metadata and prompt text files under models/MDM/dataset/HumanML3D/texts/.",
+        "MDM also requires SMPL assets under models/MDM/body_models/smpl/. Source-clip editing currently supports in-between time-window edits; upper-body editing is not exposed through the current RPC contract yet.",
+        "The default runtime expects the faster 50-step checkpoint under models/MDM/save/humanml_enc_512_50steps/."
+      ],
+      "required_files": [
+        {
+          "path": "models/MDM/save/humanml_enc_512_50steps/model000750000.pt",
           "sha256": ""
         },
         {
-          "name": "momask_residual_transformer",
-          "url": "",
-          "output_path": "models/MoMask/checkpoints/t2m/tres_nlayer8_ld384_ff1024_rvq6ns_cdp0.2_sw/model/net_best_fid.tar",
+          "path": "models/MDM/save/humanml_enc_512_50steps/args.json",
           "sha256": ""
+        },
+        {
+          "path": "models/MDM/dataset/HumanML3D/test.txt",
+          "sha256": ""
+        },
+        {
+          "path": "models/MDM/dataset/HumanML3D/Mean.npy",
+          "sha256": ""
+        },
+        {
+          "path": "models/MDM/dataset/HumanML3D/Std.npy",
+          "sha256": ""
+        },
+        {
+          "glob": "models/MDM/dataset/HumanML3D/texts/*.txt"
+        },
+        {
+          "path": "models/MDM/body_models/smpl/SMPL_NEUTRAL.pkl",
+          "sha256": ""
+        },
+        {
+          "path": "models/MDM/body_models/smpl/J_regressor_extra.npy",
+          "sha256": ""
+        }
+      ],
+      "artifacts": [
+        {
+          "name": "mdm_runtime_assets",
+          "kind": "archive",
+          "url": "https://github.com/jedsmith2004/Dissertation/releases/download/motion-backend-models-v0.2.0/mdm-runtime-assets.zip",
+          "download_name": "mdm-runtime-assets.zip",
+          "output_path": "models/MDM",
+          "archive_format": "zip",
+          "sha256": "5694dd84e8a62276cd8e560894071f5e7379224766575530c3308bca11ba5fcc"
         }
       ]
     }

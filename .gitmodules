@@ -4,3 +4,6 @@
 [submodule "motion-backend/models/MoMask"]
 	path = motion-backend/models/MoMask
 	url = https://github.com/EricGuo5513/momask-codes.git
+[submodule "motion-backend/models/MDM"]
+	path = motion-backend/models/MDM
+	url = https://github.com/GuyTevet/motion-diffusion-model.git

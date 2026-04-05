@@ -20,7 +20,10 @@ class MoMaskBvhGenerator:
         self._model_name = os.getenv("MOMASK_MODEL_NAME", "t2m_nlayer8_nhead6_ld384_ff1024_cdp0.1_rvq6ns")
         self._res_name = os.getenv("MOMASK_RES_NAME", "tres_nlayer8_ld384_ff1024_rvq6ns_cdp0.2_sw")
         self._dataset_name = os.getenv("MOMASK_DATASET_NAME", "t2m")
-        self._checkpoints_dir = Path(os.getenv("MOMASK_CHECKPOINTS_DIR", str(MOMASK_DIR / "checkpoints")))
+        checkpoints_dir = Path(os.getenv("MOMASK_CHECKPOINTS_DIR", str(MOMASK_DIR / "checkpoints")))
+        if not checkpoints_dir.is_absolute():
+            checkpoints_dir = MOMASK_DIR.parents[1] / checkpoints_dir
+        self._checkpoints_dir = checkpoints_dir
         self._time_steps = int(os.getenv("MOMASK_TIME_STEPS", "18"))
         self._cond_scale = float(os.getenv("MOMASK_COND_SCALE", "4"))
         self._res_cond_scale = float(os.getenv("MOMASK_RES_COND_SCALE", "5"))
@@ -38,6 +41,28 @@ class MoMaskBvhGenerator:
         self._motion_process = None
         self._param_util = None
         self._skeleton_cls = None
+
+    def _relative_backend_path(self, path: Path) -> str:
+        return os.path.relpath(path, MOMASK_DIR.parents[1]).replace("\\", "/")
+
+    def _validate_runtime_layout(self, model_root: Path, vq_name: str) -> None:
+        required_paths = [
+            model_root / "opt.txt",
+            model_root / "model" / "latest.tar",
+            self._checkpoints_dir / self._dataset_name / vq_name / "opt.txt",
+            self._checkpoints_dir / self._dataset_name / vq_name / "model" / "net_best_fid.tar",
+            self._checkpoints_dir / self._dataset_name / vq_name / "meta" / "mean.npy",
+            self._checkpoints_dir / self._dataset_name / vq_name / "meta" / "std.npy",
+            self._checkpoints_dir / self._dataset_name / self._res_name / "opt.txt",
+            self._checkpoints_dir / self._dataset_name / self._res_name / "model" / "net_best_fid.tar",
+        ]
+        missing = [self._relative_backend_path(path) for path in required_paths if not path.exists()]
+        if missing:
+            raise RuntimeError(
+                "MoMask runtime assets are incomplete. Missing: "
+                + ", ".join(missing)
+                + ". Install MoMask from Unity Settings or run scripts/model_manager.py install --manifest packaging/backend_manifest.json --model momask."
+            )
 
     def _ensure_loaded(self, device: torch.device) -> None:
         if self._loaded:
@@ -59,13 +84,14 @@ class MoMaskBvhGenerator:
         if not model_opt_path.exists():
             raise RuntimeError(
                 f"MoMask checkpoint config not found at {model_opt_path}. "
-                "Download the MoMask checkpoints and set MOMASK_CHECKPOINTS_DIR if needed."
+                "Install MoMask from Unity Settings or run scripts/model_manager.py install --manifest packaging/backend_manifest.json --model momask."
             )
 
         old_cwd = Path.cwd()
         try:
             os.chdir(MOMASK_DIR)
             model_opt = get_opt(str(model_opt_path), device=device)
+            self._validate_runtime_layout(root_dir, model_opt.vq_name)
             vq_opt = get_opt(
                 str(self._checkpoints_dir / self._dataset_name / model_opt.vq_name / "opt.txt"),
                 device=device,
@@ -270,15 +296,14 @@ class MoMaskBvhGenerator:
         return edit_mask
 
     @torch.no_grad()
-    def edit_bvh(
+    def edit_joints(
         self,
         prompt: str,
-        fps: int,
         seed: int,
         source_joints: np.ndarray,
         source_fps: int,
         edit_ranges: List[Tuple[float, float]],
-    ) -> Tuple[bytes, str, str]:
+    ) -> np.ndarray:
         device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
         self._ensure_loaded(device)
 
@@ -338,10 +363,13 @@ class MoMaskBvhGenerator:
         joint_data = pred_denorm[:motion_length]
         joints = self._recover_from_ric(torch.from_numpy(joint_data).float(), 22).numpy().astype(np.float32)
 
+        return joints
+
+    def joints_to_bvh(self, joints: np.ndarray, fps: int, filename: str) -> bytes:
         requested_fps = max(1, int(fps or self._native_fps))
 
-        with tempfile.TemporaryDirectory(prefix="motiongen_momask_edit_bvh_") as temp_dir:
-            output_path = Path(temp_dir) / "momask_edited.bvh"
+        with tempfile.TemporaryDirectory(prefix="motiongen_momask_bvh_") as temp_dir:
+            output_path = Path(temp_dir) / filename
 
             old_cwd = Path.cwd()
             try:
@@ -358,7 +386,27 @@ class MoMaskBvhGenerator:
                 bvh_text,
                 count=1,
             )
-            data = bvh_text.encode("utf-8")
+            return bvh_text.encode("utf-8")
+
+    @torch.no_grad()
+    def edit_bvh(
+        self,
+        prompt: str,
+        fps: int,
+        seed: int,
+        source_joints: np.ndarray,
+        source_fps: int,
+        edit_ranges: List[Tuple[float, float]],
+    ) -> Tuple[bytes, str, str]:
+        joints = self.edit_joints(
+            prompt=prompt,
+            seed=seed,
+            source_joints=source_joints,
+            source_fps=source_fps,
+            edit_ranges=edit_ranges,
+        )
+        requested_fps = max(1, int(fps or self._native_fps))
+        data = self.joints_to_bvh(joints, fps=requested_fps, filename="momask_edited.bvh")
 
         meta = json.dumps(
             {
@@ -382,26 +430,7 @@ class MoMaskBvhGenerator:
     def generate_bvh(self, prompt: str, fps: int, duration_seconds: float, seed: int) -> Tuple[bytes, str, str]:
         joints = self.generate_exact_joints(prompt=prompt, duration_seconds=duration_seconds, seed=seed)
         requested_fps = max(1, int(fps or self._native_fps))
-
-        with tempfile.TemporaryDirectory(prefix="motiongen_momask_bvh_") as temp_dir:
-            output_path = Path(temp_dir) / "momask_generated.bvh"
-
-            old_cwd = Path.cwd()
-            try:
-                os.chdir(MOMASK_DIR)
-                converter = Joint2BVHConvertor()
-                converter.convert(joints, filename=str(output_path), iterations=100, foot_ik=False)
-            finally:
-                os.chdir(old_cwd)
-
-            bvh_text = output_path.read_text(encoding="utf-8")
-            bvh_text = re.sub(
-                r"(Frame Time:\s+)([\d\.]+)",
-                lambda match: f"{match.group(1)}{1.0 / requested_fps:.8f}",
-                bvh_text,
-                count=1,
-            )
-            data = bvh_text.encode("utf-8")
+        data = self.joints_to_bvh(joints, fps=requested_fps, filename="momask_generated.bvh")
 
         meta = json.dumps(
             {
