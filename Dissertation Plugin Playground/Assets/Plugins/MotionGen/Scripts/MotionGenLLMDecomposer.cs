@@ -67,6 +67,7 @@ public static class MotionGenLLMDecomposer
         public string styleContext;
         public MotionCompositionSegmentWire[] segments;
         public MotionCompositionTransitionWire[] transitions;
+        public MotionCompositionCreatedAnchorWire[] createdAnchors;
     }
 
     [Serializable]
@@ -88,6 +89,14 @@ public static class MotionGenLLMDecomposer
         public int afterSegmentId;
         public string prompt;
         public float durationHintSeconds;
+    }
+
+    [Serializable]
+    private sealed class MotionCompositionCreatedAnchorWire
+    {
+        public string name;
+        public float[] position;
+        public float[] approachDirection;
     }
 
     public static async Task<(bool ok, MotionCompositionPlan plan, string error)> TryDecomposeAsync(
@@ -204,7 +213,10 @@ public static class MotionGenLLMDecomposer
                 segments = wirePlan.segments.Select(segment => MapSegment(segment, settings.model, availableModels)).ToList(),
                 transitions = wirePlan.transitions != null
                     ? wirePlan.transitions.Select(MapTransition).ToList()
-                    : new List<MotionCompositionTransition>()
+                    : new List<MotionCompositionTransition>(),
+                createdAnchors = wirePlan.createdAnchors != null
+                    ? wirePlan.createdAnchors.Select(MapCreatedAnchor).Where(a => a != null).ToList()
+                    : new List<MotionCompositionCreatedAnchor>()
             };
 
             PropagateAnchors(plan);
@@ -396,7 +408,7 @@ public static class MotionGenLLMDecomposer
         builder.Append('{');
         AppendJsonStringProperty(builder, "type", "object", true);
         AppendJsonRawProperty(builder, "properties", BuildTopLevelSchemaPropertiesJson(allowedModels));
-        AppendJsonRawProperty(builder, "required", BuildJsonStringArray("sequenceSummary", "styleContext", "segments", "transitions"));
+        AppendJsonRawProperty(builder, "required", BuildJsonStringArray("sequenceSummary", "styleContext", "segments", "transitions", "createdAnchors"));
         builder.Append('}');
         return builder.ToString();
     }
@@ -409,6 +421,7 @@ public static class MotionGenLLMDecomposer
         AppendJsonRawProperty(builder, "styleContext", BuildSimpleTypeSchemaJson("string"));
         AppendJsonRawProperty(builder, "segments", BuildSegmentsSchemaJson(allowedModels));
         AppendJsonRawProperty(builder, "transitions", BuildTransitionsSchemaJson());
+        AppendJsonRawProperty(builder, "createdAnchors", BuildCreatedAnchorsSchemaJson());
         builder.Append('}');
         return builder.ToString();
     }
@@ -480,6 +493,43 @@ public static class MotionGenLLMDecomposer
         AppendJsonRawProperty(builder, "durationHintSeconds", BuildSimpleTypeSchemaJson("number"));
         builder.Append('}');
         return builder.ToString();
+    }
+
+    private static string BuildCreatedAnchorsSchemaJson()
+    {
+        var builder = new StringBuilder();
+        builder.Append('{');
+        AppendJsonStringProperty(builder, "type", "array", true);
+        AppendJsonRawProperty(builder, "items", BuildCreatedAnchorSchemaItemJson());
+        builder.Append('}');
+        return builder.ToString();
+    }
+
+    private static string BuildCreatedAnchorSchemaItemJson()
+    {
+        var builder = new StringBuilder();
+        builder.Append('{');
+        AppendJsonStringProperty(builder, "type", "object", true);
+        AppendJsonRawProperty(builder, "properties", BuildCreatedAnchorSchemaPropertiesJson());
+        AppendJsonRawProperty(builder, "required", BuildJsonStringArray("name", "position", "approachDirection"));
+        builder.Append('}');
+        return builder.ToString();
+    }
+
+    private static string BuildCreatedAnchorSchemaPropertiesJson()
+    {
+        var builder = new StringBuilder();
+        builder.Append('{');
+        AppendJsonRawProperty(builder, "name", BuildSimpleTypeSchemaJson("string"), true);
+        AppendJsonRawProperty(builder, "position", BuildNumberArraySchemaJson());
+        AppendJsonRawProperty(builder, "approachDirection", BuildNumberArraySchemaJson());
+        builder.Append('}');
+        return builder.ToString();
+    }
+
+    private static string BuildNumberArraySchemaJson()
+    {
+        return "{\"type\":\"array\",\"items\":{\"type\":\"number\"}}";
     }
 
     private static string BuildSimpleTypeSchemaJson(string type)
@@ -611,14 +661,14 @@ public static class MotionGenLLMDecomposer
         if (isLocalPlanner)
         {
             prompt += "\n\nLOCAL RUNTIME CONSTRAINTS:\n"
-                + "17. Be concise to keep local inference fast, but do not collapse distinct beats.\n"
-                + "18. Keep sequenceSummary under 18 words and styleContext under 12 words.\n"
-                + "19. Keep each segment prompt under 12 words using compact model-friendly phrasing.\n"
-                + "20. Keep each transition prompt under 8 words.\n"
-                + "21. Do not omit required segments or transitions just to save tokens.\n"
-                + "22. Preserve each major beat from the user prompt as its own segment unless two beats are truly the same body action.\n"
-                + "23. Prefer null for unused anchors and avoid repeating anchors inside locomotion prompts.\n"
-                + "24. Emit minified JSON on a single line without indentation or extra whitespace.";
+                + "28. Be concise to keep local inference fast, but do not collapse distinct beats.\n"
+                + "29. Keep sequenceSummary under 18 words and styleContext under 12 words.\n"
+                + "30. Keep each segment prompt under 12 words using compact model-friendly phrasing.\n"
+                + "31. Keep each transition prompt under 8 words.\n"
+                + "32. Do not omit required segments or transitions just to save tokens.\n"
+                + "33. Preserve each major beat from the user prompt as its own segment unless two beats are truly the same body action.\n"
+                + "34. Prefer null for unused anchors and avoid repeating anchors inside locomotion prompts.\n"
+                + "35. Emit minified JSON on a single line without indentation or extra whitespace.";
         }
 
         return prompt;
@@ -1173,6 +1223,30 @@ public static class MotionGenLLMDecomposer
         };
     }
 
+    private static MotionCompositionCreatedAnchor MapCreatedAnchor(MotionCompositionCreatedAnchorWire wire)
+    {
+        if (wire == null || string.IsNullOrWhiteSpace(wire.name))
+            return null;
+
+        var position = wire.position != null && wire.position.Length >= 3
+            ? new Vector3(wire.position[0], wire.position[1], wire.position[2])
+            : Vector3.zero;
+
+        var approach = wire.approachDirection != null && wire.approachDirection.Length >= 3
+            ? new Vector3(wire.approachDirection[0], wire.approachDirection[1], wire.approachDirection[2])
+            : Vector3.forward;
+
+        if (approach.sqrMagnitude < 0.0001f)
+            approach = Vector3.forward;
+
+        return new MotionCompositionCreatedAnchor
+        {
+            name = wire.name.Trim(),
+            position = position,
+            approachDirection = approach.normalized,
+        };
+    }
+
     private static MotionCompositionSegmentKind MapSegmentType(string value)
     {
         return (value ?? string.Empty).Trim().ToUpperInvariant() switch
@@ -1340,6 +1414,8 @@ public static class MotionGenLLMDecomposer
         normalized = ReplaceJsonKey(normalized, "model_name", "model");
         normalized = ReplaceJsonKey(normalized, "backend", "model");
         normalized = ReplaceJsonKey(normalized, "generator", "model");
+        normalized = ReplaceJsonKey(normalized, "created_anchors", "createdAnchors");
+        normalized = ReplaceJsonKey(normalized, "approach_direction", "approachDirection");
         return normalized;
     }
 

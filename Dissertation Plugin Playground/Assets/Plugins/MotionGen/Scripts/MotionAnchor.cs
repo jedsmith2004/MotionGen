@@ -5,6 +5,7 @@ public class MotionAnchor : MonoBehaviour
 {
     public string anchorName;
     public Vector3 approachDirection = Vector3.back;
+    [HideInInspector] public bool isLlmCreated;
 
     public Vector3 GetApproachDirectionWorld()
     {
@@ -24,7 +25,7 @@ public class MotionAnchor : MonoBehaviour
 
     private void OnDrawGizmos()
     {
-        Gizmos.color = Color.cyan;
+        Gizmos.color = isLlmCreated ? Color.magenta : Color.cyan;
         Gizmos.DrawWireSphere(transform.position, 0.15f);
         Gizmos.DrawRay(transform.position, GetApproachDirectionWorld() * 0.6f);
     }

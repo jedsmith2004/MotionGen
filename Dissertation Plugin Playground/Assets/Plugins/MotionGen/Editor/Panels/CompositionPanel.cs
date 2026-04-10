@@ -230,6 +230,8 @@ public class CompositionPanel
 
         _composePlan = plan;
         MotionCompositionPlanUtility.EnsureIds(_composePlan);
+        MaterializeLlmAnchors(_composePlan);
+        anchors = DiscoverAnchors();
 
         // Validate
         var validation = MotionCompositionPlanUtility.Validate(_composePlan, anchors);
@@ -589,6 +591,7 @@ public class CompositionPanel
 
             _composePlan = result.plan ?? MotionCompositionPlanUtility.CreateDefault(prompt, settings.model);
             MotionCompositionPlanUtility.EnsureIds(_composePlan);
+            MaterializeLlmAnchors(_composePlan);
             SetStatus($"Decomposed into {_composePlan.segments.Count} segment(s).", "success");
             _window.Status = $"Decomposed into {_composePlan.segments.Count} segment(s).";
             Refresh();
@@ -883,6 +886,72 @@ public class CompositionPanel
         var options = new List<string> { "None" };
         if (anchors != null) options.AddRange(anchors.Keys.OrderBy(n => n, StringComparer.OrdinalIgnoreCase));
         return options;
+    }
+
+    private static void MaterializeLlmAnchors(MotionCompositionPlan plan)
+    {
+        if (plan?.createdAnchors == null || plan.createdAnchors.Count == 0)
+            return;
+
+        DestroyLlmCreatedAnchors();
+
+        var existingNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var anchor in UnityEngine.Object.FindObjectsByType<MotionAnchor>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        {
+            if (anchor != null && !string.IsNullOrWhiteSpace(anchor.anchorName))
+                existingNames.Add(anchor.anchorName.Trim());
+        }
+
+        foreach (var created in plan.createdAnchors)
+        {
+            if (created == null || string.IsNullOrWhiteSpace(created.name))
+                continue;
+
+            var resolvedName = created.name.Trim();
+            if (existingNames.Contains(resolvedName))
+            {
+                var counter = 1;
+                while (existingNames.Contains($"{resolvedName}_wp{counter}"))
+                    counter++;
+                resolvedName = $"{resolvedName}_wp{counter}";
+            }
+
+            var go = new GameObject($"MotionAnchor_{resolvedName}");
+            Undo.RegisterCreatedObjectUndo(go, $"Create LLM waypoint anchor '{resolvedName}'");
+            go.transform.position = created.position;
+
+            var anchorComponent = go.AddComponent<MotionAnchor>();
+            anchorComponent.anchorName = resolvedName;
+            anchorComponent.approachDirection = created.approachDirection;
+            anchorComponent.isLlmCreated = true;
+
+            existingNames.Add(resolvedName);
+
+            // If the LLM used the original name in segments but we renamed it, update segment references
+            if (!string.Equals(resolvedName, created.name.Trim(), StringComparison.Ordinal))
+            {
+                foreach (var segment in plan.segments)
+                {
+                    if (segment == null) continue;
+                    if (string.Equals(segment.anchorStart, created.name.Trim(), StringComparison.OrdinalIgnoreCase))
+                        segment.anchorStart = resolvedName;
+                    if (string.Equals(segment.anchorEnd, created.name.Trim(), StringComparison.OrdinalIgnoreCase))
+                        segment.anchorEnd = resolvedName;
+                    if (string.Equals(segment.anchorStay, created.name.Trim(), StringComparison.OrdinalIgnoreCase))
+                        segment.anchorStay = resolvedName;
+                }
+            }
+        }
+    }
+
+    private static void DestroyLlmCreatedAnchors()
+    {
+        var toDestroy = UnityEngine.Object.FindObjectsByType<MotionAnchor>(FindObjectsInactive.Include, FindObjectsSortMode.None)
+            .Where(a => a != null && a.isLlmCreated)
+            .ToArray();
+
+        foreach (var anchor in toDestroy)
+            Undo.DestroyObjectImmediate(anchor.gameObject);
     }
 
     private static string BuildModelSummary(MotionCompositionPlan plan)

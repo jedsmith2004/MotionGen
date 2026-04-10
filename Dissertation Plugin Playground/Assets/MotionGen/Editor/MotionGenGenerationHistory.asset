@@ -13,6 +13,1181 @@ MonoBehaviour:
   m_Name: MotionGenGenerationHistory
   m_EditorClassIdentifier: 
   sessions:
+  - id: 20260410_215027_174_9eea
+    generationName: motiongen_20260410_224953
+    prompt: 'A person starts at the door, walks around the box, turns around and
+      leans down to put their hand on the box. '
+    exportDirectory: L:\Coding\University\Dissertation\Dissertation Plugin Playground\MotionGenExports
+    mirrorDirectoryAssetPath: Assets/MotionGen/Generated/Mirrored/motiongen_20260410_224953_20260410_215027_174_9eea
+    createdAtUtc: 2026-04-10T21:50:27.2595373Z
+    versionCount: 5
+    usedRandomSeed: 1
+    baseSeed: 0
+    isCompositionSession: 1
+    compositionSequenceSummary: A person walks around a box and then leans down to
+      touch it.
+    compositionStyleContext: The motion is cautious and deliberate, reflecting a
+      careful approach to the box.
+    compositionPlanJson: "{\n    \"sequenceSummary\": \"A person walks around a box
+      and then leans down to touch it.\",\n    \"styleContext\": \"The motion is
+      cautious and deliberate, reflecting a careful approach to the box.\",\n   
+      \"segments\": [\n        {\n            \"id\": 0,\n            \"type\": 0,\n           
+      \"model\": 0,\n            \"prompt\": \"a person walks forward cautiously\",\n           
+      \"durationHintSeconds\": 3.0,\n            \"anchorStart\": \"door\",\n           
+      \"anchorEnd\": \"box_wp1\",\n            \"anchorStay\": \"\"\n        },\n       
+      {\n            \"id\": 1,\n            \"type\": 0,\n            \"model\":
+      0,\n            \"prompt\": \"a person walks forward cautiously\",\n           
+      \"durationHintSeconds\": 2.0,\n            \"anchorStart\": \"box_wp1\",\n           
+      \"anchorEnd\": \"box_wp2\",\n            \"anchorStay\": \"\"\n        },\n       
+      {\n            \"id\": 2,\n            \"type\": 1,\n            \"model\":
+      1,\n            \"prompt\": \"a person turns around\",\n            \"durationHintSeconds\":
+      1.0,\n            \"anchorStart\": \"box_wp2\",\n            \"anchorEnd\":
+      \"\",\n            \"anchorStay\": \"box_wp2\"\n        },\n        {\n           
+      \"id\": 3,\n            \"type\": 1,\n            \"model\": 1,\n           
+      \"prompt\": \"a person leans down to put their hand on the box\",\n           
+      \"durationHintSeconds\": 2.0,\n            \"anchorStart\": \"box_wp2\",\n           
+      \"anchorEnd\": \"\",\n            \"anchorStay\": \"box_wp2\"\n        }\n   
+      ],\n    \"transitions\": [\n        {\n            \"afterSegmentId\": 0,\n           
+      \"prompt\": \"a person shifts weight\",\n            \"durationHintSeconds\":
+      0.6000000238418579\n        },\n        {\n            \"afterSegmentId\":
+      1,\n            \"prompt\": \"a person pauses briefly\",\n            \"durationHintSeconds\":
+      0.5\n        },\n        {\n            \"afterSegmentId\": 2,\n           
+      \"prompt\": \"a person steadies themselves\",\n            \"durationHintSeconds\":
+      0.4000000059604645\n        }\n    ],\n    \"createdAnchors\": [\n        {\n           
+      \"name\": \"box_wp1\",\n            \"position\": {\n                \"x\":
+      2.5,\n                \"y\": -0.8999999761581421,\n                \"z\": 11.15999984741211\n           
+      },\n            \"approachDirection\": {\n                \"x\": 1.0,\n               
+      \"y\": 0.0,\n                \"z\": 0.0\n            }\n        },\n       
+      {\n            \"name\": \"box_wp2\",\n            \"position\": {\n               
+      \"x\": 1.5,\n                \"y\": -0.8999999761581421,\n                \"z\":
+      11.15999984741211\n            },\n            \"approachDirection\": {\n               
+      \"x\": 1.0,\n                \"y\": 0.0,\n                \"z\": 0.0\n           
+      }\n        }\n    ]\n}"
+    items:
+    - id: 448771db6fd64bc7ae2d7825b2825ed4
+      displayName: motiongen_20260410_224953_composed
+      clipName: motiongen_20260410_224953_composed
+      externalBvhPath: 
+      mirroredBvhAssetPath: 
+      clipAssetPath: Assets/MotionGen/Generated/Mirrored/motiongen_20260410_224953_20260410_215027_174_9eea/motiongen_20260410_224953_composed.anim
+      backendFilename: spatial_composed.anim
+      metaJson: '{"model":"Mixed: T2M-GPT, MoMask","pipeline":"unity_spatial_composition","prompt":"A
+        person starts at the door, walks around the box, turns around and leans down
+        to put their hand on the box. ","requested_fps":20,"native_frame_count":266,"native_joint_count":22,"composition_role":"composed","segment_count":4,"style_context":"The
+        motion is cautious and deliberate, reflecting a careful approach to the box."}'
+      resolvedSeed: 0
+      qualityReport:
+        analysed: 0
+        analysedAtUtc: 
+        promptIntent: 0
+        sampledFrameCount: 0
+        footSkatingDistance: 0
+        motionJerk: 0
+        rootDrift: 0
+        groundPenetration: 0
+        normalizedFootSkatingDistance: 0
+        normalizedMotionJerk: 0
+        normalizedRootDrift: 0
+        normalizedGroundPenetration: 0
+        compositeScore: 0
+        qualityRank: 0
+      pathEditLockY: 1
+      pathEditKeys: []
+      postProcessingEnabled: 0
+      referenceClipAssetPath: 
+      referenceSourceClipAssetPath: 
+      referenceSourceLastWriteTicks: 0
+      processedClipAssetPath: 
+      postProcessedSourceLastWriteTicks: 0
+      postProcessedAtUtc: 
+      postProcessSettings:
+        enableRootSmoothing: 1
+        rootSmoothingWindow: 2
+        rootSmoothingBlend: 0.45
+        useGaussianSmoothing: 1
+        enableMotionSmoothing: 1
+        motionSmoothingWindow: 2
+        motionSmoothingBlend: 0.25
+        enableContactLocking: 1
+        contactLockFeet: 1
+        contactLockHands: 0
+        contactVelocityThreshold: 0.04
+        contactHeightThreshold: 0.08
+        contactMinDuration: 0.12
+        ikIterations: 6
+        enableGroundEnforcement: 1
+        groundPlaneY: 0
+        maxRootYDropFraction: 0.15
+      reviewedContactWindows: []
+      isEditResult: 0
+      sourceSessionId: 
+      sourceItemId: 
+      sourceClipAssetPath: 
+      editPrompt: 
+      editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
+      isCompositionResult: 1
+      compositionRole: composed
+      compositionSegmentId: -1
+      compositionSegmentType: 
+      compositionSegmentModel: 
+      compositionAnchorStart: 
+      compositionAnchorEnd: 
+      compositionAnchorStay: 
+    - id: 2789e863b5374c42abb1c2b1a2f9862c
+      displayName: motiongen_20260410_224953_seg01
+      clipName: motiongen_20260410_224953_seg01
+      externalBvhPath: L:\Coding\University\Dissertation\Dissertation Plugin Playground\MotionGenExports\motiongen_20260410_224953_seg01.bvh
+      mirroredBvhAssetPath: Assets/MotionGen/Generated/Mirrored/motiongen_20260410_224953_20260410_215027_174_9eea/motiongen_20260410_224953_seg01.bvh
+      clipAssetPath: Assets\MotionGen\Generated\Mirrored\motiongen_20260410_224953_20260410_215027_174_9eea\motiongen_20260410_224953_seg01.anim
+      backendFilename: t2mgpt_generated_exact.bvh
+      metaJson: '{"model": "T2M-GPT", "pipeline": "exact_recover_from_ric_to_momask_bvh",
+        "prompt": "a person walks forward cautiously", "seed": 914520493, "requested_fps":
+        20, "native_frame_count": 100, "native_joint_count": 22, "duration_seconds_request":
+        3.0}'
+      resolvedSeed: 914520493
+      qualityReport:
+        analysed: 0
+        analysedAtUtc: 
+        promptIntent: 0
+        sampledFrameCount: 0
+        footSkatingDistance: 0
+        motionJerk: 0
+        rootDrift: 0
+        groundPenetration: 0
+        normalizedFootSkatingDistance: 0
+        normalizedMotionJerk: 0
+        normalizedRootDrift: 0
+        normalizedGroundPenetration: 0
+        compositeScore: 0
+        qualityRank: 0
+      pathEditLockY: 1
+      pathEditKeys: []
+      postProcessingEnabled: 0
+      referenceClipAssetPath: 
+      referenceSourceClipAssetPath: 
+      referenceSourceLastWriteTicks: 0
+      processedClipAssetPath: 
+      postProcessedSourceLastWriteTicks: 0
+      postProcessedAtUtc: 
+      postProcessSettings:
+        enableRootSmoothing: 1
+        rootSmoothingWindow: 2
+        rootSmoothingBlend: 0.45
+        useGaussianSmoothing: 1
+        enableMotionSmoothing: 1
+        motionSmoothingWindow: 2
+        motionSmoothingBlend: 0.25
+        enableContactLocking: 1
+        contactLockFeet: 1
+        contactLockHands: 0
+        contactVelocityThreshold: 0.04
+        contactHeightThreshold: 0.08
+        contactMinDuration: 0.12
+        ikIterations: 6
+        enableGroundEnforcement: 1
+        groundPlaneY: 0
+        maxRootYDropFraction: 0.15
+      reviewedContactWindows: []
+      isEditResult: 0
+      sourceSessionId: 
+      sourceItemId: 
+      sourceClipAssetPath: 
+      editPrompt: 
+      editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
+      isCompositionResult: 1
+      compositionRole: segment
+      compositionSegmentId: 0
+      compositionSegmentType: Locomotion
+      compositionSegmentModel: T2M-GPT
+      compositionAnchorStart: door
+      compositionAnchorEnd: box_wp1
+      compositionAnchorStay: 
+    - id: 6a2838aa9981483ebce1975b20838d90
+      displayName: motiongen_20260410_224953_seg02
+      clipName: motiongen_20260410_224953_seg02
+      externalBvhPath: L:\Coding\University\Dissertation\Dissertation Plugin Playground\MotionGenExports\motiongen_20260410_224953_seg02.bvh
+      mirroredBvhAssetPath: Assets/MotionGen/Generated/Mirrored/motiongen_20260410_224953_20260410_215027_174_9eea/motiongen_20260410_224953_seg02.bvh
+      clipAssetPath: Assets\MotionGen\Generated\Mirrored\motiongen_20260410_224953_20260410_215027_174_9eea\motiongen_20260410_224953_seg02.anim
+      backendFilename: t2mgpt_generated_exact.bvh
+      metaJson: '{"model": "T2M-GPT", "pipeline": "exact_recover_from_ric_to_momask_bvh",
+        "prompt": "a person walks forward cautiously", "seed": 2010202636, "requested_fps":
+        20, "native_frame_count": 76, "native_joint_count": 22, "duration_seconds_request":
+        2.0}'
+      resolvedSeed: 2010202636
+      qualityReport:
+        analysed: 0
+        analysedAtUtc: 
+        promptIntent: 0
+        sampledFrameCount: 0
+        footSkatingDistance: 0
+        motionJerk: 0
+        rootDrift: 0
+        groundPenetration: 0
+        normalizedFootSkatingDistance: 0
+        normalizedMotionJerk: 0
+        normalizedRootDrift: 0
+        normalizedGroundPenetration: 0
+        compositeScore: 0
+        qualityRank: 0
+      pathEditLockY: 1
+      pathEditKeys: []
+      postProcessingEnabled: 0
+      referenceClipAssetPath: 
+      referenceSourceClipAssetPath: 
+      referenceSourceLastWriteTicks: 0
+      processedClipAssetPath: 
+      postProcessedSourceLastWriteTicks: 0
+      postProcessedAtUtc: 
+      postProcessSettings:
+        enableRootSmoothing: 1
+        rootSmoothingWindow: 2
+        rootSmoothingBlend: 0.45
+        useGaussianSmoothing: 1
+        enableMotionSmoothing: 1
+        motionSmoothingWindow: 2
+        motionSmoothingBlend: 0.25
+        enableContactLocking: 1
+        contactLockFeet: 1
+        contactLockHands: 0
+        contactVelocityThreshold: 0.04
+        contactHeightThreshold: 0.08
+        contactMinDuration: 0.12
+        ikIterations: 6
+        enableGroundEnforcement: 1
+        groundPlaneY: 0
+        maxRootYDropFraction: 0.15
+      reviewedContactWindows: []
+      isEditResult: 0
+      sourceSessionId: 
+      sourceItemId: 
+      sourceClipAssetPath: 
+      editPrompt: 
+      editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
+      isCompositionResult: 1
+      compositionRole: segment
+      compositionSegmentId: 1
+      compositionSegmentType: Locomotion
+      compositionSegmentModel: T2M-GPT
+      compositionAnchorStart: box_wp1
+      compositionAnchorEnd: box_wp2
+      compositionAnchorStay: 
+    - id: 21563717e32d461f8e8a7b557f098e95
+      displayName: motiongen_20260410_224953_seg03
+      clipName: motiongen_20260410_224953_seg03
+      externalBvhPath: L:\Coding\University\Dissertation\Dissertation Plugin Playground\MotionGenExports\motiongen_20260410_224953_seg03.bvh
+      mirroredBvhAssetPath: Assets/MotionGen/Generated/Mirrored/motiongen_20260410_224953_20260410_215027_174_9eea/motiongen_20260410_224953_seg03.bvh
+      clipAssetPath: Assets\MotionGen\Generated\Mirrored\motiongen_20260410_224953_20260410_215027_174_9eea\motiongen_20260410_224953_seg03.anim
+      backendFilename: momask_generated.bvh
+      metaJson: '{"model": "MoMask", "pipeline": "momask_text_to_bvh", "prompt":
+        "a person turns around", "seed": 1526155913, "requested_fps": 20, "native_fps":
+        20, "native_frame_count": 20, "native_joint_count": 22, "duration_seconds_request":
+        1.0, "checkpoints_dir": "L:\\Coding\\University\\Dissertation\\motion-backend\\models\\MoMask\\checkpoints",
+        "checkpoint_name": "t2m_nlayer8_nhead6_ld384_ff1024_cdp0.1_rvq6ns", "residual_checkpoint_name":
+        "tres_nlayer8_ld384_ff1024_rvq6ns_cdp0.2_sw"}'
+      resolvedSeed: 1526155913
+      qualityReport:
+        analysed: 0
+        analysedAtUtc: 
+        promptIntent: 0
+        sampledFrameCount: 0
+        footSkatingDistance: 0
+        motionJerk: 0
+        rootDrift: 0
+        groundPenetration: 0
+        normalizedFootSkatingDistance: 0
+        normalizedMotionJerk: 0
+        normalizedRootDrift: 0
+        normalizedGroundPenetration: 0
+        compositeScore: 0
+        qualityRank: 0
+      pathEditLockY: 1
+      pathEditKeys: []
+      postProcessingEnabled: 0
+      referenceClipAssetPath: 
+      referenceSourceClipAssetPath: 
+      referenceSourceLastWriteTicks: 0
+      processedClipAssetPath: 
+      postProcessedSourceLastWriteTicks: 0
+      postProcessedAtUtc: 
+      postProcessSettings:
+        enableRootSmoothing: 1
+        rootSmoothingWindow: 2
+        rootSmoothingBlend: 0.45
+        useGaussianSmoothing: 1
+        enableMotionSmoothing: 1
+        motionSmoothingWindow: 2
+        motionSmoothingBlend: 0.25
+        enableContactLocking: 1
+        contactLockFeet: 1
+        contactLockHands: 0
+        contactVelocityThreshold: 0.04
+        contactHeightThreshold: 0.08
+        contactMinDuration: 0.12
+        ikIterations: 6
+        enableGroundEnforcement: 1
+        groundPlaneY: 0
+        maxRootYDropFraction: 0.15
+      reviewedContactWindows: []
+      isEditResult: 0
+      sourceSessionId: 
+      sourceItemId: 
+      sourceClipAssetPath: 
+      editPrompt: 
+      editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
+      isCompositionResult: 1
+      compositionRole: segment
+      compositionSegmentId: 2
+      compositionSegmentType: Interaction
+      compositionSegmentModel: MoMask
+      compositionAnchorStart: box_wp2
+      compositionAnchorEnd: 
+      compositionAnchorStay: box_wp2
+    - id: c4121387aca14ce4868cffec82ccc31c
+      displayName: motiongen_20260410_224953_seg04
+      clipName: motiongen_20260410_224953_seg04
+      externalBvhPath: L:\Coding\University\Dissertation\Dissertation Plugin Playground\MotionGenExports\motiongen_20260410_224953_seg04.bvh
+      mirroredBvhAssetPath: Assets/MotionGen/Generated/Mirrored/motiongen_20260410_224953_20260410_215027_174_9eea/motiongen_20260410_224953_seg04.bvh
+      clipAssetPath: Assets\MotionGen\Generated\Mirrored\motiongen_20260410_224953_20260410_215027_174_9eea\motiongen_20260410_224953_seg04.anim
+      backendFilename: momask_generated.bvh
+      metaJson: '{"model": "MoMask", "pipeline": "momask_text_to_bvh", "prompt":
+        "a person leans down to put their hand on the box", "seed": 643738668, "requested_fps":
+        20, "native_fps": 20, "native_frame_count": 40, "native_joint_count": 22,
+        "duration_seconds_request": 2.0, "checkpoints_dir": "L:\\Coding\\University\\Dissertation\\motion-backend\\models\\MoMask\\checkpoints",
+        "checkpoint_name": "t2m_nlayer8_nhead6_ld384_ff1024_cdp0.1_rvq6ns", "residual_checkpoint_name":
+        "tres_nlayer8_ld384_ff1024_rvq6ns_cdp0.2_sw"}'
+      resolvedSeed: 643738668
+      qualityReport:
+        analysed: 0
+        analysedAtUtc: 
+        promptIntent: 0
+        sampledFrameCount: 0
+        footSkatingDistance: 0
+        motionJerk: 0
+        rootDrift: 0
+        groundPenetration: 0
+        normalizedFootSkatingDistance: 0
+        normalizedMotionJerk: 0
+        normalizedRootDrift: 0
+        normalizedGroundPenetration: 0
+        compositeScore: 0
+        qualityRank: 0
+      pathEditLockY: 1
+      pathEditKeys: []
+      postProcessingEnabled: 0
+      referenceClipAssetPath: 
+      referenceSourceClipAssetPath: 
+      referenceSourceLastWriteTicks: 0
+      processedClipAssetPath: 
+      postProcessedSourceLastWriteTicks: 0
+      postProcessedAtUtc: 
+      postProcessSettings:
+        enableRootSmoothing: 1
+        rootSmoothingWindow: 2
+        rootSmoothingBlend: 0.45
+        useGaussianSmoothing: 1
+        enableMotionSmoothing: 1
+        motionSmoothingWindow: 2
+        motionSmoothingBlend: 0.25
+        enableContactLocking: 1
+        contactLockFeet: 1
+        contactLockHands: 0
+        contactVelocityThreshold: 0.04
+        contactHeightThreshold: 0.08
+        contactMinDuration: 0.12
+        ikIterations: 6
+        enableGroundEnforcement: 1
+        groundPlaneY: 0
+        maxRootYDropFraction: 0.15
+      reviewedContactWindows: []
+      isEditResult: 0
+      sourceSessionId: 
+      sourceItemId: 
+      sourceClipAssetPath: 
+      editPrompt: 
+      editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
+      isCompositionResult: 1
+      compositionRole: segment
+      compositionSegmentId: 3
+      compositionSegmentType: Interaction
+      compositionSegmentModel: MoMask
+      compositionAnchorStart: box_wp2
+      compositionAnchorEnd: 
+      compositionAnchorStay: box_wp2
+  - id: 20260410_210937_951_b132
+    generationName: motiongen_20260410_220908
+    prompt: 'A person starts at the door, walks around the box, and once past it,
+      turns around and leans down to put it''s hand on it '
+    exportDirectory: L:\Coding\University\Dissertation\Dissertation Plugin Playground\MotionGenExports
+    mirrorDirectoryAssetPath: Assets/MotionGen/Generated/Mirrored/motiongen_20260410_220908_20260410_210937_951_b132
+    createdAtUtc: 2026-04-10T21:09:38.0296111Z
+    versionCount: 4
+    usedRandomSeed: 1
+    baseSeed: 0
+    isCompositionSession: 1
+    compositionSequenceSummary: A person walks around a box and then interacts with
+      it.
+    compositionStyleContext: The motion is cautious and deliberate, reflecting a
+      careful approach to the box.
+    compositionPlanJson: "{\n    \"sequenceSummary\": \"A person walks around a box
+      and then interacts with it.\",\n    \"styleContext\": \"The motion is cautious
+      and deliberate, reflecting a careful approach to the box.\",\n    \"segments\":
+      [\n        {\n            \"id\": 0,\n            \"type\": 0,\n           
+      \"model\": 0,\n            \"prompt\": \"a person walks forward cautiously\",\n           
+      \"durationHintSeconds\": 3.0,\n            \"anchorStart\": \"door\",\n           
+      \"anchorEnd\": \"box_wp1\",\n            \"anchorStay\": \"\"\n        },\n       
+      {\n            \"id\": 1,\n            \"type\": 0,\n            \"model\":
+      0,\n            \"prompt\": \"a person walks forward to the side\",\n           
+      \"durationHintSeconds\": 2.0,\n            \"anchorStart\": \"box_wp1\",\n           
+      \"anchorEnd\": \"box_wp2\",\n            \"anchorStay\": \"\"\n        },\n       
+      {\n            \"id\": 2,\n            \"type\": 1,\n            \"model\":
+      1,\n            \"prompt\": \"a person leans down to put their hand on the
+      box\",\n            \"durationHintSeconds\": 2.0,\n            \"anchorStart\":
+      \"box_wp2\",\n            \"anchorEnd\": \"\",\n            \"anchorStay\":
+      \"box\"\n        }\n    ],\n    \"transitions\": [\n        {\n           
+      \"afterSegmentId\": 0,\n            \"prompt\": \"a person shifts weight slightly\",\n           
+      \"durationHintSeconds\": 0.5\n        },\n        {\n            \"afterSegmentId\":
+      1,\n            \"prompt\": \"a person pauses briefly\",\n            \"durationHintSeconds\":
+      0.5\n        }\n    ],\n    \"createdAnchors\": [\n        {\n            \"name\":
+      \"box_wp1\",\n            \"position\": {\n                \"x\": 2.0,\n               
+      \"y\": -0.8999999761581421,\n                \"z\": 10.0\n            },\n           
+      \"approachDirection\": {\n                \"x\": 1.0,\n                \"y\":
+      0.0,\n                \"z\": 0.0\n            }\n        },\n        {\n           
+      \"name\": \"box_wp2\",\n            \"position\": {\n                \"x\":
+      2.0,\n                \"y\": -0.8999999761581421,\n                \"z\": 9.0\n           
+      },\n            \"approachDirection\": {\n                \"x\": 1.0,\n               
+      \"y\": 0.0,\n                \"z\": 0.0\n            }\n        }\n    ]\n}"
+    items:
+    - id: 610a779360e04f18a9c5d6b590dab1e2
+      displayName: motiongen_20260410_220908_composed
+      clipName: motiongen_20260410_220908_composed
+      externalBvhPath: 
+      mirroredBvhAssetPath: 
+      clipAssetPath: Assets/MotionGen/Generated/Mirrored/motiongen_20260410_220908_20260410_210937_951_b132/motiongen_20260410_220908_composed.anim
+      backendFilename: spatial_composed.anim
+      metaJson: '{"model":"Mixed: T2M-GPT, MoMask","pipeline":"unity_spatial_composition","prompt":"A
+        person starts at the door, walks around the box, and once past it, turns
+        around and leans down to put it''s hand on it ","requested_fps":20,"native_frame_count":220,"native_joint_count":22,"composition_role":"composed","segment_count":3,"style_context":"The
+        motion is cautious and deliberate, reflecting a careful approach to the box."}'
+      resolvedSeed: 0
+      qualityReport:
+        analysed: 0
+        analysedAtUtc: 
+        promptIntent: 0
+        sampledFrameCount: 0
+        footSkatingDistance: 0
+        motionJerk: 0
+        rootDrift: 0
+        groundPenetration: 0
+        normalizedFootSkatingDistance: 0
+        normalizedMotionJerk: 0
+        normalizedRootDrift: 0
+        normalizedGroundPenetration: 0
+        compositeScore: 0
+        qualityRank: 0
+      pathEditLockY: 1
+      pathEditKeys: []
+      postProcessingEnabled: 0
+      referenceClipAssetPath: 
+      referenceSourceClipAssetPath: 
+      referenceSourceLastWriteTicks: 0
+      processedClipAssetPath: 
+      postProcessedSourceLastWriteTicks: 0
+      postProcessedAtUtc: 
+      postProcessSettings:
+        enableRootSmoothing: 1
+        rootSmoothingWindow: 2
+        rootSmoothingBlend: 0.45
+        useGaussianSmoothing: 1
+        enableMotionSmoothing: 1
+        motionSmoothingWindow: 2
+        motionSmoothingBlend: 0.25
+        enableContactLocking: 1
+        contactLockFeet: 1
+        contactLockHands: 0
+        contactVelocityThreshold: 0.04
+        contactHeightThreshold: 0.08
+        contactMinDuration: 0.12
+        ikIterations: 6
+        enableGroundEnforcement: 1
+        groundPlaneY: 0
+        maxRootYDropFraction: 0.15
+      reviewedContactWindows: []
+      isEditResult: 0
+      sourceSessionId: 
+      sourceItemId: 
+      sourceClipAssetPath: 
+      editPrompt: 
+      editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
+      isCompositionResult: 1
+      compositionRole: composed
+      compositionSegmentId: -1
+      compositionSegmentType: 
+      compositionSegmentModel: 
+      compositionAnchorStart: 
+      compositionAnchorEnd: 
+      compositionAnchorStay: 
+    - id: 84daee127c274fa287fb97c15b513371
+      displayName: motiongen_20260410_220908_seg01
+      clipName: motiongen_20260410_220908_seg01
+      externalBvhPath: L:\Coding\University\Dissertation\Dissertation Plugin Playground\MotionGenExports\motiongen_20260410_220908_seg01.bvh
+      mirroredBvhAssetPath: Assets/MotionGen/Generated/Mirrored/motiongen_20260410_220908_20260410_210937_951_b132/motiongen_20260410_220908_seg01.bvh
+      clipAssetPath: Assets\MotionGen\Generated\Mirrored\motiongen_20260410_220908_20260410_210937_951_b132\motiongen_20260410_220908_seg01.anim
+      backendFilename: t2mgpt_generated_exact.bvh
+      metaJson: '{"model": "T2M-GPT", "pipeline": "exact_recover_from_ric_to_momask_bvh",
+        "prompt": "a person walks forward cautiously", "seed": 392630057, "requested_fps":
+        20, "native_frame_count": 88, "native_joint_count": 22, "duration_seconds_request":
+        3.0}'
+      resolvedSeed: 392630057
+      qualityReport:
+        analysed: 0
+        analysedAtUtc: 
+        promptIntent: 0
+        sampledFrameCount: 0
+        footSkatingDistance: 0
+        motionJerk: 0
+        rootDrift: 0
+        groundPenetration: 0
+        normalizedFootSkatingDistance: 0
+        normalizedMotionJerk: 0
+        normalizedRootDrift: 0
+        normalizedGroundPenetration: 0
+        compositeScore: 0
+        qualityRank: 0
+      pathEditLockY: 1
+      pathEditKeys: []
+      postProcessingEnabled: 0
+      referenceClipAssetPath: 
+      referenceSourceClipAssetPath: 
+      referenceSourceLastWriteTicks: 0
+      processedClipAssetPath: 
+      postProcessedSourceLastWriteTicks: 0
+      postProcessedAtUtc: 
+      postProcessSettings:
+        enableRootSmoothing: 1
+        rootSmoothingWindow: 2
+        rootSmoothingBlend: 0.45
+        useGaussianSmoothing: 1
+        enableMotionSmoothing: 1
+        motionSmoothingWindow: 2
+        motionSmoothingBlend: 0.25
+        enableContactLocking: 1
+        contactLockFeet: 1
+        contactLockHands: 0
+        contactVelocityThreshold: 0.04
+        contactHeightThreshold: 0.08
+        contactMinDuration: 0.12
+        ikIterations: 6
+        enableGroundEnforcement: 1
+        groundPlaneY: 0
+        maxRootYDropFraction: 0.15
+      reviewedContactWindows: []
+      isEditResult: 0
+      sourceSessionId: 
+      sourceItemId: 
+      sourceClipAssetPath: 
+      editPrompt: 
+      editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
+      isCompositionResult: 1
+      compositionRole: segment
+      compositionSegmentId: 0
+      compositionSegmentType: Locomotion
+      compositionSegmentModel: T2M-GPT
+      compositionAnchorStart: door
+      compositionAnchorEnd: box_wp1
+      compositionAnchorStay: 
+    - id: 6bd4354db3124372885fa8d1b1231c3e
+      displayName: motiongen_20260410_220908_seg02
+      clipName: motiongen_20260410_220908_seg02
+      externalBvhPath: L:\Coding\University\Dissertation\Dissertation Plugin Playground\MotionGenExports\motiongen_20260410_220908_seg02.bvh
+      mirroredBvhAssetPath: Assets/MotionGen/Generated/Mirrored/motiongen_20260410_220908_20260410_210937_951_b132/motiongen_20260410_220908_seg02.bvh
+      clipAssetPath: Assets\MotionGen\Generated\Mirrored\motiongen_20260410_220908_20260410_210937_951_b132\motiongen_20260410_220908_seg02.anim
+      backendFilename: t2mgpt_generated_exact.bvh
+      metaJson: '{"model": "T2M-GPT", "pipeline": "exact_recover_from_ric_to_momask_bvh",
+        "prompt": "a person walks forward to the side", "seed": 1215968869, "requested_fps":
+        20, "native_frame_count": 72, "native_joint_count": 22, "duration_seconds_request":
+        2.0}'
+      resolvedSeed: 1215968869
+      qualityReport:
+        analysed: 0
+        analysedAtUtc: 
+        promptIntent: 0
+        sampledFrameCount: 0
+        footSkatingDistance: 0
+        motionJerk: 0
+        rootDrift: 0
+        groundPenetration: 0
+        normalizedFootSkatingDistance: 0
+        normalizedMotionJerk: 0
+        normalizedRootDrift: 0
+        normalizedGroundPenetration: 0
+        compositeScore: 0
+        qualityRank: 0
+      pathEditLockY: 1
+      pathEditKeys: []
+      postProcessingEnabled: 0
+      referenceClipAssetPath: 
+      referenceSourceClipAssetPath: 
+      referenceSourceLastWriteTicks: 0
+      processedClipAssetPath: 
+      postProcessedSourceLastWriteTicks: 0
+      postProcessedAtUtc: 
+      postProcessSettings:
+        enableRootSmoothing: 1
+        rootSmoothingWindow: 2
+        rootSmoothingBlend: 0.45
+        useGaussianSmoothing: 1
+        enableMotionSmoothing: 1
+        motionSmoothingWindow: 2
+        motionSmoothingBlend: 0.25
+        enableContactLocking: 1
+        contactLockFeet: 1
+        contactLockHands: 0
+        contactVelocityThreshold: 0.04
+        contactHeightThreshold: 0.08
+        contactMinDuration: 0.12
+        ikIterations: 6
+        enableGroundEnforcement: 1
+        groundPlaneY: 0
+        maxRootYDropFraction: 0.15
+      reviewedContactWindows: []
+      isEditResult: 0
+      sourceSessionId: 
+      sourceItemId: 
+      sourceClipAssetPath: 
+      editPrompt: 
+      editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
+      isCompositionResult: 1
+      compositionRole: segment
+      compositionSegmentId: 1
+      compositionSegmentType: Locomotion
+      compositionSegmentModel: T2M-GPT
+      compositionAnchorStart: box_wp1
+      compositionAnchorEnd: box_wp2
+      compositionAnchorStay: 
+    - id: 1f47273bf019462d9b4fc36a624335d9
+      displayName: motiongen_20260410_220908_seg03
+      clipName: motiongen_20260410_220908_seg03
+      externalBvhPath: L:\Coding\University\Dissertation\Dissertation Plugin Playground\MotionGenExports\motiongen_20260410_220908_seg03.bvh
+      mirroredBvhAssetPath: Assets/MotionGen/Generated/Mirrored/motiongen_20260410_220908_20260410_210937_951_b132/motiongen_20260410_220908_seg03.bvh
+      clipAssetPath: Assets\MotionGen\Generated\Mirrored\motiongen_20260410_220908_20260410_210937_951_b132\motiongen_20260410_220908_seg03.anim
+      backendFilename: momask_generated.bvh
+      metaJson: '{"model": "MoMask", "pipeline": "momask_text_to_bvh", "prompt":
+        "a person leans down to put their hand on the box", "seed": 522698596, "requested_fps":
+        20, "native_fps": 20, "native_frame_count": 40, "native_joint_count": 22,
+        "duration_seconds_request": 2.0, "checkpoints_dir": "L:\\Coding\\University\\Dissertation\\motion-backend\\models\\MoMask\\checkpoints",
+        "checkpoint_name": "t2m_nlayer8_nhead6_ld384_ff1024_cdp0.1_rvq6ns", "residual_checkpoint_name":
+        "tres_nlayer8_ld384_ff1024_rvq6ns_cdp0.2_sw"}'
+      resolvedSeed: 522698596
+      qualityReport:
+        analysed: 0
+        analysedAtUtc: 
+        promptIntent: 0
+        sampledFrameCount: 0
+        footSkatingDistance: 0
+        motionJerk: 0
+        rootDrift: 0
+        groundPenetration: 0
+        normalizedFootSkatingDistance: 0
+        normalizedMotionJerk: 0
+        normalizedRootDrift: 0
+        normalizedGroundPenetration: 0
+        compositeScore: 0
+        qualityRank: 0
+      pathEditLockY: 1
+      pathEditKeys: []
+      postProcessingEnabled: 0
+      referenceClipAssetPath: 
+      referenceSourceClipAssetPath: 
+      referenceSourceLastWriteTicks: 0
+      processedClipAssetPath: 
+      postProcessedSourceLastWriteTicks: 0
+      postProcessedAtUtc: 
+      postProcessSettings:
+        enableRootSmoothing: 1
+        rootSmoothingWindow: 2
+        rootSmoothingBlend: 0.45
+        useGaussianSmoothing: 1
+        enableMotionSmoothing: 1
+        motionSmoothingWindow: 2
+        motionSmoothingBlend: 0.25
+        enableContactLocking: 1
+        contactLockFeet: 1
+        contactLockHands: 0
+        contactVelocityThreshold: 0.04
+        contactHeightThreshold: 0.08
+        contactMinDuration: 0.12
+        ikIterations: 6
+        enableGroundEnforcement: 1
+        groundPlaneY: 0
+        maxRootYDropFraction: 0.15
+      reviewedContactWindows: []
+      isEditResult: 0
+      sourceSessionId: 
+      sourceItemId: 
+      sourceClipAssetPath: 
+      editPrompt: 
+      editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
+      isCompositionResult: 1
+      compositionRole: segment
+      compositionSegmentId: 2
+      compositionSegmentType: Interaction
+      compositionSegmentModel: MoMask
+      compositionAnchorStart: box_wp2
+      compositionAnchorEnd: 
+      compositionAnchorStay: box
+  - id: 20260410_210007_909_bdb0
+    generationName: motiongen_20260410_215935
+    prompt: 'A person starts at the door, walks around the box, and once past it,
+      turns around and leans down to put it''s hand on it '
+    exportDirectory: L:\Coding\University\Dissertation\Dissertation Plugin Playground\MotionGenExports
+    mirrorDirectoryAssetPath: Assets/MotionGen/Generated/Mirrored/motiongen_20260410_215935_20260410_210007_909_bdb0
+    createdAtUtc: 2026-04-10T21:00:07.9806645Z
+    versionCount: 4
+    usedRandomSeed: 1
+    baseSeed: 0
+    isCompositionSession: 1
+    compositionSequenceSummary: A person walks around a box and then leans down to
+      touch it.
+    compositionStyleContext: The motion is cautious and deliberate, reflecting a
+      sense of curiosity.
+    compositionPlanJson: "{\n    \"sequenceSummary\": \"A person walks around a box
+      and then leans down to touch it.\",\n    \"styleContext\": \"The motion is
+      cautious and deliberate, reflecting a sense of curiosity.\",\n    \"segments\":
+      [\n        {\n            \"id\": 0,\n            \"type\": 0,\n           
+      \"model\": 0,\n            \"prompt\": \"a person walks forward cautiously\",\n           
+      \"durationHintSeconds\": 3.0,\n            \"anchorStart\": \"door\",\n           
+      \"anchorEnd\": \"box_wp1\",\n            \"anchorStay\": \"\"\n        },\n       
+      {\n            \"id\": 1,\n            \"type\": 0,\n            \"model\":
+      0,\n            \"prompt\": \"a person walks forward\",\n            \"durationHintSeconds\":
+      2.5,\n            \"anchorStart\": \"box_wp1\",\n            \"anchorEnd\":
+      \"box_wp2\",\n            \"anchorStay\": \"\"\n        },\n        {\n           
+      \"id\": 2,\n            \"type\": 1,\n            \"model\": 1,\n           
+      \"prompt\": \"a person leans down to put their hand on the box\",\n           
+      \"durationHintSeconds\": 2.0,\n            \"anchorStart\": \"\",\n           
+      \"anchorEnd\": \"\",\n            \"anchorStay\": \"box\"\n        }\n    ],\n   
+      \"transitions\": [\n        {\n            \"afterSegmentId\": 0,\n           
+      \"prompt\": \"a person slows to a stop\",\n            \"durationHintSeconds\":
+      0.6000000238418579\n        },\n        {\n            \"afterSegmentId\":
+      1,\n            \"prompt\": \"a person turns around\",\n            \"durationHintSeconds\":
+      0.800000011920929\n        }\n    ],\n    \"createdAnchors\": [\n        {\n           
+      \"name\": \"box_wp1\",\n            \"position\": {\n                \"x\":
+      2.5,\n                \"y\": -0.8999999761581421,\n                \"z\": 10.15999984741211\n           
+      },\n            \"approachDirection\": {\n                \"x\": 1.0,\n               
+      \"y\": 0.0,\n                \"z\": 0.0\n            }\n        },\n       
+      {\n            \"name\": \"box_wp2\",\n            \"position\": {\n               
+      \"x\": 0.5,\n                \"y\": -0.8999999761581421,\n                \"z\":
+      10.15999984741211\n            },\n            \"approachDirection\": {\n               
+      \"x\": -1.0,\n                \"y\": 0.0,\n                \"z\": 0.0\n           
+      }\n        }\n    ]\n}"
+    items:
+    - id: 2dbd6a92faa94868ba30d4ae4774e13f
+      displayName: motiongen_20260410_215935_composed
+      clipName: motiongen_20260410_215935_composed
+      externalBvhPath: 
+      mirroredBvhAssetPath: 
+      clipAssetPath: Assets/MotionGen/Generated/Mirrored/motiongen_20260410_215935_20260410_210007_909_bdb0/motiongen_20260410_215935_composed.anim
+      backendFilename: spatial_composed.anim
+      metaJson: '{"model":"Mixed: T2M-GPT, MoMask","pipeline":"unity_spatial_composition","prompt":"A
+        person starts at the door, walks around the box, and once past it, turns
+        around and leans down to put it''s hand on it ","requested_fps":20,"native_frame_count":216,"native_joint_count":22,"composition_role":"composed","segment_count":3,"style_context":"The
+        motion is cautious and deliberate, reflecting a sense of curiosity."}'
+      resolvedSeed: 0
+      qualityReport:
+        analysed: 0
+        analysedAtUtc: 
+        promptIntent: 0
+        sampledFrameCount: 0
+        footSkatingDistance: 0
+        motionJerk: 0
+        rootDrift: 0
+        groundPenetration: 0
+        normalizedFootSkatingDistance: 0
+        normalizedMotionJerk: 0
+        normalizedRootDrift: 0
+        normalizedGroundPenetration: 0
+        compositeScore: 0
+        qualityRank: 0
+      pathEditLockY: 1
+      pathEditKeys: []
+      postProcessingEnabled: 0
+      referenceClipAssetPath: 
+      referenceSourceClipAssetPath: 
+      referenceSourceLastWriteTicks: 0
+      processedClipAssetPath: 
+      postProcessedSourceLastWriteTicks: 0
+      postProcessedAtUtc: 
+      postProcessSettings:
+        enableRootSmoothing: 1
+        rootSmoothingWindow: 2
+        rootSmoothingBlend: 0.45
+        useGaussianSmoothing: 1
+        enableMotionSmoothing: 1
+        motionSmoothingWindow: 2
+        motionSmoothingBlend: 0.25
+        enableContactLocking: 1
+        contactLockFeet: 1
+        contactLockHands: 0
+        contactVelocityThreshold: 0.04
+        contactHeightThreshold: 0.08
+        contactMinDuration: 0.12
+        ikIterations: 6
+        enableGroundEnforcement: 1
+        groundPlaneY: 0
+        maxRootYDropFraction: 0.15
+      reviewedContactWindows: []
+      isEditResult: 0
+      sourceSessionId: 
+      sourceItemId: 
+      sourceClipAssetPath: 
+      editPrompt: 
+      editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
+      isCompositionResult: 1
+      compositionRole: composed
+      compositionSegmentId: -1
+      compositionSegmentType: 
+      compositionSegmentModel: 
+      compositionAnchorStart: 
+      compositionAnchorEnd: 
+      compositionAnchorStay: 
+    - id: a338b0288b1d4dc69d8c982b602e3a49
+      displayName: motiongen_20260410_215935_seg01
+      clipName: motiongen_20260410_215935_seg01
+      externalBvhPath: L:\Coding\University\Dissertation\Dissertation Plugin Playground\MotionGenExports\motiongen_20260410_215935_seg01.bvh
+      mirroredBvhAssetPath: Assets/MotionGen/Generated/Mirrored/motiongen_20260410_215935_20260410_210007_909_bdb0/motiongen_20260410_215935_seg01.bvh
+      clipAssetPath: Assets\MotionGen\Generated\Mirrored\motiongen_20260410_215935_20260410_210007_909_bdb0\motiongen_20260410_215935_seg01.anim
+      backendFilename: t2mgpt_generated_exact.bvh
+      metaJson: '{"model": "T2M-GPT", "pipeline": "exact_recover_from_ric_to_momask_bvh",
+        "prompt": "a person walks forward cautiously", "seed": 798075434, "requested_fps":
+        20, "native_frame_count": 100, "native_joint_count": 22, "duration_seconds_request":
+        3.0}'
+      resolvedSeed: 798075434
+      qualityReport:
+        analysed: 0
+        analysedAtUtc: 
+        promptIntent: 0
+        sampledFrameCount: 0
+        footSkatingDistance: 0
+        motionJerk: 0
+        rootDrift: 0
+        groundPenetration: 0
+        normalizedFootSkatingDistance: 0
+        normalizedMotionJerk: 0
+        normalizedRootDrift: 0
+        normalizedGroundPenetration: 0
+        compositeScore: 0
+        qualityRank: 0
+      pathEditLockY: 1
+      pathEditKeys: []
+      postProcessingEnabled: 0
+      referenceClipAssetPath: 
+      referenceSourceClipAssetPath: 
+      referenceSourceLastWriteTicks: 0
+      processedClipAssetPath: 
+      postProcessedSourceLastWriteTicks: 0
+      postProcessedAtUtc: 
+      postProcessSettings:
+        enableRootSmoothing: 1
+        rootSmoothingWindow: 2
+        rootSmoothingBlend: 0.45
+        useGaussianSmoothing: 1
+        enableMotionSmoothing: 1
+        motionSmoothingWindow: 2
+        motionSmoothingBlend: 0.25
+        enableContactLocking: 1
+        contactLockFeet: 1
+        contactLockHands: 0
+        contactVelocityThreshold: 0.04
+        contactHeightThreshold: 0.08
+        contactMinDuration: 0.12
+        ikIterations: 6
+        enableGroundEnforcement: 1
+        groundPlaneY: 0
+        maxRootYDropFraction: 0.15
+      reviewedContactWindows: []
+      isEditResult: 0
+      sourceSessionId: 
+      sourceItemId: 
+      sourceClipAssetPath: 
+      editPrompt: 
+      editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
+      isCompositionResult: 1
+      compositionRole: segment
+      compositionSegmentId: 0
+      compositionSegmentType: Locomotion
+      compositionSegmentModel: T2M-GPT
+      compositionAnchorStart: door
+      compositionAnchorEnd: box_wp1
+      compositionAnchorStay: 
+    - id: 1bd3292282ea4101973a32e1b3388e29
+      displayName: motiongen_20260410_215935_seg02
+      clipName: motiongen_20260410_215935_seg02
+      externalBvhPath: L:\Coding\University\Dissertation\Dissertation Plugin Playground\MotionGenExports\motiongen_20260410_215935_seg02.bvh
+      mirroredBvhAssetPath: Assets/MotionGen/Generated/Mirrored/motiongen_20260410_215935_20260410_210007_909_bdb0/motiongen_20260410_215935_seg02.bvh
+      clipAssetPath: Assets\MotionGen\Generated\Mirrored\motiongen_20260410_215935_20260410_210007_909_bdb0\motiongen_20260410_215935_seg02.anim
+      backendFilename: t2mgpt_generated_exact.bvh
+      metaJson: '{"model": "T2M-GPT", "pipeline": "exact_recover_from_ric_to_momask_bvh",
+        "prompt": "a person walks forward", "seed": 1930539639, "requested_fps":
+        20, "native_frame_count": 48, "native_joint_count": 22, "duration_seconds_request":
+        2.5}'
+      resolvedSeed: 1930539639
+      qualityReport:
+        analysed: 0
+        analysedAtUtc: 
+        promptIntent: 0
+        sampledFrameCount: 0
+        footSkatingDistance: 0
+        motionJerk: 0
+        rootDrift: 0
+        groundPenetration: 0
+        normalizedFootSkatingDistance: 0
+        normalizedMotionJerk: 0
+        normalizedRootDrift: 0
+        normalizedGroundPenetration: 0
+        compositeScore: 0
+        qualityRank: 0
+      pathEditLockY: 1
+      pathEditKeys: []
+      postProcessingEnabled: 0
+      referenceClipAssetPath: 
+      referenceSourceClipAssetPath: 
+      referenceSourceLastWriteTicks: 0
+      processedClipAssetPath: 
+      postProcessedSourceLastWriteTicks: 0
+      postProcessedAtUtc: 
+      postProcessSettings:
+        enableRootSmoothing: 1
+        rootSmoothingWindow: 2
+        rootSmoothingBlend: 0.45
+        useGaussianSmoothing: 1
+        enableMotionSmoothing: 1
+        motionSmoothingWindow: 2
+        motionSmoothingBlend: 0.25
+        enableContactLocking: 1
+        contactLockFeet: 1
+        contactLockHands: 0
+        contactVelocityThreshold: 0.04
+        contactHeightThreshold: 0.08
+        contactMinDuration: 0.12
+        ikIterations: 6
+        enableGroundEnforcement: 1
+        groundPlaneY: 0
+        maxRootYDropFraction: 0.15
+      reviewedContactWindows: []
+      isEditResult: 0
+      sourceSessionId: 
+      sourceItemId: 
+      sourceClipAssetPath: 
+      editPrompt: 
+      editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
+      isCompositionResult: 1
+      compositionRole: segment
+      compositionSegmentId: 1
+      compositionSegmentType: Locomotion
+      compositionSegmentModel: T2M-GPT
+      compositionAnchorStart: box_wp1
+      compositionAnchorEnd: box_wp2
+      compositionAnchorStay: 
+    - id: 16604f7de68f4ec0bb2b05cd98c70a97
+      displayName: motiongen_20260410_215935_seg03
+      clipName: motiongen_20260410_215935_seg03
+      externalBvhPath: L:\Coding\University\Dissertation\Dissertation Plugin Playground\MotionGenExports\motiongen_20260410_215935_seg03.bvh
+      mirroredBvhAssetPath: Assets/MotionGen/Generated/Mirrored/motiongen_20260410_215935_20260410_210007_909_bdb0/motiongen_20260410_215935_seg03.bvh
+      clipAssetPath: Assets\MotionGen\Generated\Mirrored\motiongen_20260410_215935_20260410_210007_909_bdb0\motiongen_20260410_215935_seg03.anim
+      backendFilename: momask_generated.bvh
+      metaJson: '{"model": "MoMask", "pipeline": "momask_text_to_bvh", "prompt":
+        "a person leans down to put their hand on the box", "seed": 642473916, "requested_fps":
+        20, "native_fps": 20, "native_frame_count": 40, "native_joint_count": 22,
+        "duration_seconds_request": 2.0, "checkpoints_dir": "L:\\Coding\\University\\Dissertation\\motion-backend\\models\\MoMask\\checkpoints",
+        "checkpoint_name": "t2m_nlayer8_nhead6_ld384_ff1024_cdp0.1_rvq6ns", "residual_checkpoint_name":
+        "tres_nlayer8_ld384_ff1024_rvq6ns_cdp0.2_sw"}'
+      resolvedSeed: 642473916
+      qualityReport:
+        analysed: 0
+        analysedAtUtc: 
+        promptIntent: 0
+        sampledFrameCount: 0
+        footSkatingDistance: 0
+        motionJerk: 0
+        rootDrift: 0
+        groundPenetration: 0
+        normalizedFootSkatingDistance: 0
+        normalizedMotionJerk: 0
+        normalizedRootDrift: 0
+        normalizedGroundPenetration: 0
+        compositeScore: 0
+        qualityRank: 0
+      pathEditLockY: 1
+      pathEditKeys: []
+      postProcessingEnabled: 0
+      referenceClipAssetPath: 
+      referenceSourceClipAssetPath: 
+      referenceSourceLastWriteTicks: 0
+      processedClipAssetPath: 
+      postProcessedSourceLastWriteTicks: 0
+      postProcessedAtUtc: 
+      postProcessSettings:
+        enableRootSmoothing: 1
+        rootSmoothingWindow: 2
+        rootSmoothingBlend: 0.45
+        useGaussianSmoothing: 1
+        enableMotionSmoothing: 1
+        motionSmoothingWindow: 2
+        motionSmoothingBlend: 0.25
+        enableContactLocking: 1
+        contactLockFeet: 1
+        contactLockHands: 0
+        contactVelocityThreshold: 0.04
+        contactHeightThreshold: 0.08
+        contactMinDuration: 0.12
+        ikIterations: 6
+        enableGroundEnforcement: 1
+        groundPlaneY: 0
+        maxRootYDropFraction: 0.15
+      reviewedContactWindows: []
+      isEditResult: 0
+      sourceSessionId: 
+      sourceItemId: 
+      sourceClipAssetPath: 
+      editPrompt: 
+      editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
+      isCompositionResult: 1
+      compositionRole: segment
+      compositionSegmentId: 2
+      compositionSegmentType: Interaction
+      compositionSegmentModel: MoMask
+      compositionAnchorStart: 
+      compositionAnchorEnd: 
+      compositionAnchorStay: box
   - id: 20260406_174512_474_f9f4
     generationName: motiongen_20260406_184446
     prompt: A person walks forwards, opens the door with their left hand, and then
@@ -143,6 +1318,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 1
       compositionRole: composed
       compositionSegmentId: -1
@@ -212,6 +1397,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 1
       compositionRole: segment
       compositionSegmentId: 0
@@ -283,6 +1478,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 1
       compositionRole: segment
       compositionSegmentId: 1
@@ -354,6 +1559,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 1
       compositionRole: segment
       compositionSegmentId: 2
@@ -425,6 +1640,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 1
       compositionRole: segment
       compositionSegmentId: 3
@@ -494,6 +1719,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 1
       compositionRole: segment
       compositionSegmentId: 4
@@ -565,6 +1800,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 1
       compositionRole: segment
       compositionSegmentId: 5
@@ -687,6 +1932,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 1
       compositionRole: composed
       compositionSegmentId: -1
@@ -756,6 +2011,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 1
       compositionRole: segment
       compositionSegmentId: 0
@@ -827,6 +2092,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 1
       compositionRole: segment
       compositionSegmentId: 1
@@ -896,6 +2171,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 1
       compositionRole: segment
       compositionSegmentId: 2
@@ -967,6 +2252,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 1
       compositionRole: segment
       compositionSegmentId: 3
@@ -1036,6 +2331,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 1
       compositionRole: segment
       compositionSegmentId: 4
@@ -1107,6 +2412,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 1
       compositionRole: segment
       compositionSegmentId: 5
@@ -1235,6 +2550,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 1
       compositionRole: composed
       compositionSegmentId: -1
@@ -1304,6 +2629,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 1
       compositionRole: segment
       compositionSegmentId: 0
@@ -1375,6 +2710,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 1
       compositionRole: segment
       compositionSegmentId: 1
@@ -1444,6 +2789,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 1
       compositionRole: segment
       compositionSegmentId: 2
@@ -1515,6 +2870,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 1
       compositionRole: segment
       compositionSegmentId: 3
@@ -1586,6 +2951,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 1
       compositionRole: segment
       compositionSegmentId: 4
@@ -1655,6 +3030,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 1
       compositionRole: segment
       compositionSegmentId: 5
@@ -1726,6 +3111,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 1
       compositionRole: segment
       compositionSegmentId: 6
@@ -1854,6 +3249,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 1
       compositionRole: composed
       compositionSegmentId: -1
@@ -1923,6 +3328,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 1
       compositionRole: segment
       compositionSegmentId: 0
@@ -1994,6 +3409,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 1
       compositionRole: segment
       compositionSegmentId: 1
@@ -2063,6 +3488,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 1
       compositionRole: segment
       compositionSegmentId: 2
@@ -2134,6 +3569,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 1
       compositionRole: segment
       compositionSegmentId: 3
@@ -2205,6 +3650,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 1
       compositionRole: segment
       compositionSegmentId: 4
@@ -2274,6 +3729,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 1
       compositionRole: segment
       compositionSegmentId: 5
@@ -2345,6 +3810,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 1
       compositionRole: segment
       compositionSegmentId: 6
@@ -2432,6 +3907,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -2505,6 +3990,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -2578,6 +4073,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -2651,6 +4156,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -2724,6 +4239,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -2818,6 +4343,16 @@ MonoBehaviour:
       editRanges:
       - startSeconds: 22.9
         endSeconds: 25.449896
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -2898,6 +4433,16 @@ MonoBehaviour:
       editRanges:
       - startSeconds: 22.9
         endSeconds: 25.449896
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -2978,6 +4523,16 @@ MonoBehaviour:
       editRanges:
       - startSeconds: 22.9
         endSeconds: 25.449896
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -3104,6 +4659,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 1
       compositionRole: composed
       compositionSegmentId: -1
@@ -3176,6 +4741,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 1
       compositionRole: segment
       compositionSegmentId: 0
@@ -3250,6 +4825,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 1
       compositionRole: segment
       compositionSegmentId: 1
@@ -3322,6 +4907,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 1
       compositionRole: segment
       compositionSegmentId: 2
@@ -3396,6 +4991,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 1
       compositionRole: segment
       compositionSegmentId: 3
@@ -3468,6 +5073,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 1
       compositionRole: segment
       compositionSegmentId: 4
@@ -3542,6 +5157,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 1
       compositionRole: segment
       compositionSegmentId: 5
@@ -3631,6 +5256,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -3706,6 +5341,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -3781,6 +5426,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -3856,6 +5511,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -3931,6 +5596,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -4020,6 +5695,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -4095,6 +5780,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -4170,6 +5865,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -4245,6 +5950,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -4320,6 +6035,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -4407,6 +6132,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -4480,6 +6215,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -4553,6 +6298,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -4626,6 +6381,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -4699,6 +6464,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -4786,6 +6561,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -4859,6 +6644,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -4932,6 +6727,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -5021,6 +6826,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -5094,6 +6909,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -5240,6 +7065,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 1
       compositionRole: composed
       compositionSegmentId: -1
@@ -5312,6 +7147,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 1
       compositionRole: segment
       compositionSegmentId: 0
@@ -5386,6 +7231,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 1
       compositionRole: segment
       compositionSegmentId: 1
@@ -5458,6 +7313,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 1
       compositionRole: segment
       compositionSegmentId: 2
@@ -5532,6 +7397,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 1
       compositionRole: segment
       compositionSegmentId: 3
@@ -5604,6 +7479,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 1
       compositionRole: segment
       compositionSegmentId: 4
@@ -5678,6 +7563,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 1
       compositionRole: segment
       compositionSegmentId: 5
@@ -5772,6 +7667,16 @@ MonoBehaviour:
       editRanges:
       - startSeconds: 11.66
         endSeconds: 16.16
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -5866,6 +7771,16 @@ MonoBehaviour:
       editRanges:
       - startSeconds: 11.66
         endSeconds: 16.16
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -5960,6 +7875,16 @@ MonoBehaviour:
       editRanges:
       - startSeconds: 11.66
         endSeconds: 16.16
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -6053,6 +7978,16 @@ MonoBehaviour:
       editRanges:
       - startSeconds: 11.66
         endSeconds: 16.16
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -6145,6 +8080,16 @@ MonoBehaviour:
       editRanges:
       - startSeconds: 11.66
         endSeconds: 16.16
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -6238,6 +8183,16 @@ MonoBehaviour:
       editRanges:
       - startSeconds: 11.66
         endSeconds: 16.16
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -6332,6 +8287,16 @@ MonoBehaviour:
       editRanges:
       - startSeconds: 11.74
         endSeconds: 16.05
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -6460,6 +8425,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 1
       compositionRole: composed
       compositionSegmentId: -1
@@ -6532,6 +8507,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 1
       compositionRole: segment
       compositionSegmentId: 0
@@ -6606,6 +8591,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 1
       compositionRole: segment
       compositionSegmentId: 1
@@ -6678,6 +8673,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 1
       compositionRole: segment
       compositionSegmentId: 2
@@ -6752,6 +8757,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 1
       compositionRole: segment
       compositionSegmentId: 3
@@ -6824,6 +8839,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 1
       compositionRole: segment
       compositionSegmentId: 4
@@ -6898,6 +8923,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 1
       compositionRole: segment
       compositionSegmentId: 5
@@ -6990,6 +9025,16 @@ MonoBehaviour:
       editRanges:
       - startSeconds: 14.73
         endSeconds: 19.45
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -7117,6 +9162,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 1
       compositionRole: composed
       compositionSegmentId: -1
@@ -7189,6 +9244,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 1
       compositionRole: segment
       compositionSegmentId: 0
@@ -7263,6 +9328,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 1
       compositionRole: segment
       compositionSegmentId: 1
@@ -7335,6 +9410,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 1
       compositionRole: segment
       compositionSegmentId: 2
@@ -7409,6 +9494,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 1
       compositionRole: segment
       compositionSegmentId: 3
@@ -7481,6 +9576,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 1
       compositionRole: segment
       compositionSegmentId: 4
@@ -7555,6 +9660,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 1
       compositionRole: segment
       compositionSegmentId: 5
@@ -7683,6 +9798,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 1
       compositionRole: composed
       compositionSegmentId: -1
@@ -7755,6 +9880,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 1
       compositionRole: segment
       compositionSegmentId: 0
@@ -7829,6 +9964,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 1
       compositionRole: segment
       compositionSegmentId: 1
@@ -7901,6 +10046,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 1
       compositionRole: segment
       compositionSegmentId: 2
@@ -7973,6 +10128,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 1
       compositionRole: segment
       compositionSegmentId: 3
@@ -8045,6 +10210,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 1
       compositionRole: segment
       compositionSegmentId: 4
@@ -8119,6 +10294,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 1
       compositionRole: segment
       compositionSegmentId: 5
@@ -8333,6 +10518,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 1
       compositionRole: composed
       compositionSegmentId: -1
@@ -8421,6 +10616,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 1
       compositionRole: segment
       compositionSegmentId: 0
@@ -8511,6 +10716,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 1
       compositionRole: segment
       compositionSegmentId: 1
@@ -8583,6 +10798,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 1
       compositionRole: segment
       compositionSegmentId: 2
@@ -8709,6 +10934,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 1
       compositionRole: composed
       compositionSegmentId: -1
@@ -8794,6 +11029,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 1
       compositionRole: segment
       compositionSegmentId: 0
@@ -8865,6 +11110,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 1
       compositionRole: segment
       compositionSegmentId: 1
@@ -8934,6 +11189,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 1
       compositionRole: segment
       compositionSegmentId: 2
@@ -9003,6 +11268,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 1
       compositionRole: segment
       compositionSegmentId: 3
@@ -9128,6 +11403,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 1
       compositionRole: composed
       compositionSegmentId: -1
@@ -9199,6 +11484,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 1
       compositionRole: segment
       compositionSegmentId: 0
@@ -9270,6 +11565,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 1
       compositionRole: segment
       compositionSegmentId: 1
@@ -9341,6 +11646,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 1
       compositionRole: segment
       compositionSegmentId: 2
@@ -9412,6 +11727,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 1
       compositionRole: segment
       compositionSegmentId: 3
@@ -9498,6 +11823,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -9584,6 +11919,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -9670,6 +12015,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -9756,6 +12111,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -9857,6 +12222,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 1
       compositionRole: composed
       compositionSegmentId: -1
@@ -9926,6 +12301,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 1
       compositionRole: segment
       compositionSegmentId: 0
@@ -9995,6 +12380,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 1
       compositionRole: segment
       compositionSegmentId: 1
@@ -10064,6 +12459,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 1
       compositionRole: segment
       compositionSegmentId: 2
@@ -10167,6 +12572,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 1
       compositionRole: composed
       compositionSegmentId: -1
@@ -10236,6 +12651,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 1
       compositionRole: segment
       compositionSegmentId: 0
@@ -10305,6 +12730,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 1
       compositionRole: segment
       compositionSegmentId: 1
@@ -10374,6 +12809,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 1
       compositionRole: segment
       compositionSegmentId: 2
@@ -10473,6 +12918,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 1
       compositionRole: composed
       compositionSegmentId: -1
@@ -10542,6 +12997,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 1
       compositionRole: segment
       compositionSegmentId: 0
@@ -10611,6 +13076,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 1
       compositionRole: segment
       compositionSegmentId: 1
@@ -10680,6 +13155,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 1
       compositionRole: segment
       compositionSegmentId: 2
@@ -10777,6 +13262,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 1
       compositionRole: composed
       compositionSegmentId: -1
@@ -10846,6 +13341,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 1
       compositionRole: segment
       compositionSegmentId: 0
@@ -10915,6 +13420,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 1
       compositionRole: segment
       compositionSegmentId: 1
@@ -10984,6 +13499,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 1
       compositionRole: segment
       compositionSegmentId: 2
@@ -11070,6 +13595,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -11156,6 +13691,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -11242,6 +13787,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -11328,6 +13883,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -11414,6 +13979,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -11500,6 +14075,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -11584,6 +14169,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -11668,6 +14263,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -11751,6 +14356,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -11834,6 +14449,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -11903,6 +14528,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -11988,6 +14623,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -12071,6 +14716,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -12140,6 +14795,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -12209,6 +14874,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -12293,6 +14968,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -12363,6 +15048,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -12433,6 +15128,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -12517,6 +15222,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -12587,6 +15302,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -12657,6 +15382,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -12741,6 +15476,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -12811,6 +15556,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -12881,6 +15636,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -12965,6 +15730,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -13035,6 +15810,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -13105,6 +15890,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -13189,6 +15984,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -13259,6 +16064,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -13329,6 +16144,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -13413,6 +16238,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -13483,6 +16318,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -13553,6 +16398,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -13682,6 +16537,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -13752,6 +16617,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -13822,6 +16697,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -13906,6 +16791,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -13976,6 +16871,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -14046,6 +16951,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -14138,6 +17053,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -14208,6 +17133,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -14278,6 +17213,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -14370,6 +17315,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -14521,6 +17476,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -14634,6 +17599,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -14743,6 +17718,16 @@ MonoBehaviour:
       editRanges:
       - startSeconds: 1
         endSeconds: 2.5
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -14844,6 +17829,16 @@ MonoBehaviour:
       editRanges:
       - startSeconds: 1.5
         endSeconds: 3.5
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -14942,6 +17937,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -15043,6 +18048,16 @@ MonoBehaviour:
       editRanges:
       - startSeconds: 1
         endSeconds: 2
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -15139,6 +18154,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -15233,6 +18258,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -15321,6 +18356,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -15417,6 +18462,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -15539,6 +18594,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -15646,6 +18711,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -15717,6 +18792,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -15811,6 +18896,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -15900,6 +18995,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -16023,6 +19128,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -16117,6 +19232,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -16188,6 +19313,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -16259,6 +19394,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -16349,6 +19494,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -16439,6 +19594,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -16514,6 +19679,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -16593,6 +19768,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1
@@ -16694,6 +19879,16 @@ MonoBehaviour:
       sourceClipAssetPath: 
       editPrompt: 
       editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
       isCompositionResult: 0
       compositionRole: 
       compositionSegmentId: -1

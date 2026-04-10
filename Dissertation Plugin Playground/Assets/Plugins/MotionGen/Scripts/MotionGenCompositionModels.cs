@@ -61,6 +61,14 @@ public class MotionCompositionSegment
 }
 
 [Serializable]
+public class MotionCompositionCreatedAnchor
+{
+    public string name;
+    public Vector3 position;
+    public Vector3 approachDirection = Vector3.forward;
+}
+
+[Serializable]
 public class MotionCompositionTransition
 {
     public int afterSegmentId;
@@ -75,6 +83,7 @@ public class MotionCompositionPlan
     public string styleContext = string.Empty;
     public List<MotionCompositionSegment> segments = new List<MotionCompositionSegment>();
     public List<MotionCompositionTransition> transitions = new List<MotionCompositionTransition>();
+    public List<MotionCompositionCreatedAnchor> createdAnchors = new List<MotionCompositionCreatedAnchor>();
 }
 
 public sealed class MotionCompositionValidationResult
@@ -118,6 +127,7 @@ public static class MotionCompositionPlanUtility
 
         plan.segments ??= new List<MotionCompositionSegment>();
         plan.transitions ??= new List<MotionCompositionTransition>();
+        plan.createdAnchors ??= new List<MotionCompositionCreatedAnchor>();
 
         for (var index = 0; index < plan.segments.Count; index++)
         {
@@ -198,6 +208,29 @@ public static class MotionCompositionPlanUtility
             return result;
         }
 
+        // Merge scene anchors with plan-created anchors for validation
+        var mergedAnchors = anchors != null
+            ? new Dictionary<string, MotionAnchorSnapshot>(anchors, StringComparer.OrdinalIgnoreCase)
+            : new Dictionary<string, MotionAnchorSnapshot>(StringComparer.OrdinalIgnoreCase);
+
+        if (plan.createdAnchors != null)
+        {
+            foreach (var created in plan.createdAnchors)
+            {
+                if (created == null || string.IsNullOrWhiteSpace(created.name))
+                    continue;
+                if (!mergedAnchors.ContainsKey(created.name.Trim()))
+                {
+                    mergedAnchors[created.name.Trim()] = new MotionAnchorSnapshot
+                    {
+                        anchorName = created.name.Trim(),
+                        worldPosition = created.position,
+                        approachDirection = created.approachDirection,
+                    };
+                }
+            }
+        }
+
         EnsureIds(plan);
         if (plan.segments.Count == 0)
         {
@@ -220,9 +253,9 @@ public static class MotionCompositionPlanUtility
             if (segment.durationHintSeconds < 0.25f || segment.durationHintSeconds > 8.0f)
                 result.errors.Add($"Segment {index + 1} duration must stay within 0.25s and 8.0s.");
 
-            ValidateAnchorReference(result, anchors, segment.anchorStart, $"Segment {index + 1} start anchor");
-            ValidateAnchorReference(result, anchors, segment.anchorEnd, $"Segment {index + 1} end anchor");
-            ValidateAnchorReference(result, anchors, segment.anchorStay, $"Segment {index + 1} stay anchor");
+            ValidateAnchorReference(result, mergedAnchors, segment.anchorStart, $"Segment {index + 1} start anchor");
+            ValidateAnchorReference(result, mergedAnchors, segment.anchorEnd, $"Segment {index + 1} end anchor");
+            ValidateAnchorReference(result, mergedAnchors, segment.anchorStay, $"Segment {index + 1} stay anchor");
 
             if (segment.type != MotionCompositionSegmentKind.Locomotion && segment.HasTwoAnchorConstraint())
                 result.warnings.Add($"Segment {index + 1} uses start and end anchors on a non-locomotion segment.");

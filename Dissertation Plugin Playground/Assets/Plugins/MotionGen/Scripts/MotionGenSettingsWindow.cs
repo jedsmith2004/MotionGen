@@ -656,7 +656,25 @@ public class MotionGenEditorSettings : ScriptableObject
         }
 
         if (localLlmEnabled)
+        {
             MotionGenLocalLlmManager.ApplyLocalPlannerSettings(this);
+        }
+        else
+        {
+            // Local planner is disabled – make sure neither the endpoint nor the
+            // model name still point at the local planner (ApplyLocalPlannerSettings
+            // overwrites both when the planner is enabled).
+            if (MotionGenLocalLlmManager.IsLocalPlannerEndpoint(llmEndpoint, this))
+            {
+                llmEndpoint = !string.IsNullOrWhiteSpace(llmApiKey)
+                    ? "https://api.openai.com/v1"
+                    : "";
+            }
+
+            var localModelName = MotionGenLocalLlmManager.ResolvePlannerModelName(this);
+            if (string.Equals(llmModelName, localModelName, System.StringComparison.OrdinalIgnoreCase))
+                llmModelName = "gpt-4o-mini";
+        }
 
         qualitySettings ??= new MotionQualitySettings();
         qualitySettings.EnsureDefaults();
