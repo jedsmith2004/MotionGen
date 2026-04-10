@@ -12,7 +12,7 @@ using UnityEngine.UIElements;
 
 public class CompositionPanel
 {
-    private readonly MotionGenWindowV2 _window;
+    private readonly MotionGenWindow _window;
     private VisualElement _root;
     private TextField _promptField;
     private TextField _sequenceSummary;
@@ -31,14 +31,14 @@ public class CompositionPanel
     private bool _isRefreshingModelStatus;
     private bool _hasAttemptedModelStatusRefresh;
 
-    public CompositionPanel(MotionGenWindowV2 window)
+    public CompositionPanel(MotionGenWindow window)
     {
         _window = window;
     }
 
     public void Bind(VisualElement container)
     {
-        var tree = MotionGenWindowV2.LoadUxml("CompositionPanel");
+        var tree = MotionGenWindow.LoadUxml("CompositionPanel");
         if (tree != null)
             tree.CloneTree(container);
 
@@ -64,16 +64,11 @@ public class CompositionPanel
 
         // Wire buttons
         _root.Q<Button>("compose__decompose-btn")?.RegisterCallback<ClickEvent>(evt => { var __ = DecomposeAsync(); });
-        _root.Q<Button>("compose__auto-decompose-btn")?.RegisterCallback<ClickEvent>(evt => AutoDecomposeLocal());
         _root.Q<Button>("compose__add-segment-btn")?.RegisterCallback<ClickEvent>(evt => AddSegment());
         _root.Q<Button>("compose__clear-btn")?.RegisterCallback<ClickEvent>(evt => ResetPlan());
         _generateBtn?.RegisterCallback<ClickEvent>(evt => { var __ = GenerateCompositionAsync(); });
 
-        // LLM hint
-        if (string.IsNullOrWhiteSpace(_window.Settings.llmEndpoint))
-            _llmHint?.RemoveFromClassList("mg-hidden");
-        else
-            _llmHint?.AddToClassList("mg-hidden");
+        RefreshLlmHint();
 
         Refresh();
     }
@@ -88,6 +83,7 @@ public class CompositionPanel
         RebuildSegments(anchors);
         RebuildTimeline();
         RebuildValidation(anchors);
+        RefreshLlmHint();
 
         if (_sequenceSummary != null) _sequenceSummary.value = _composePlan.sequenceSummary ?? "";
         if (_styleContext != null) _styleContext.value = _composePlan.styleContext ?? "";
@@ -128,7 +124,7 @@ public class CompositionPanel
         Refresh();
     }
 
-    private void AutoDecomposeLocal()
+    public void AutoDecomposeLocal()
     {
         var prompt = _promptField?.value ?? _window.Settings.compositionPrompt ?? "";
         _window.Settings.compositionPrompt = prompt;
@@ -171,6 +167,115 @@ public class CompositionPanel
         MotionCompositionPlanUtility.EnsureIds(_composePlan);
         SetStatus($"Auto-decomposed into {_composePlan.segments.Count} segment(s).", "success");
         Refresh();
+    }
+
+    public async Task DecomposeAndGenerateAsync(string prompt)
+    {
+        var settings = _window.Settings;
+        settings.compositionPrompt = prompt;
+        settings.EnsureDefaults();
+        settings.Save();
+
+        var anchors = DiscoverAnchors();
+        var useLocalPlanner = settings.localLlmEnabled;
+
+        if (useLocalPlanner)
+        {
+            var plannerReady = await EnsurePlannerReadyAsync(settings);
+            if (!plannerReady.ok)
+                throw new InvalidOperationException(plannerReady.message ?? "Local planner is unavailable.");
+        }
+
+        if (_modelStatus == null && !_isRefreshingModelStatus)
+            await RefreshModelStatusAsync();
+
+        // Decompose: prefer LLM, fall back to local heuristic
+        MotionCompositionPlan plan = null;
+        if (!string.IsNullOrWhiteSpace(settings.llmEndpoint))
+        {
+            _window.Status = useLocalPlanner ? "Decomposing with local planner..." : "Decomposing with LLM...";
+            try
+            {
+                var result = await MotionGenLLMDecomposer.TryDecomposeAsync(
+                    prompt,
+                    anchors,
+                    settings,
+                    _modelStatus,
+                    message => UpdatePlannerProgress(message));
+                if (result.ok && result.plan?.segments != null && result.plan.segments.Count > 0)
+                    plan = result.plan;
+                else if (useLocalPlanner)
+                    throw new InvalidOperationException(result.error ?? "Local planner decomposition failed.");
+                else
+                    Debug.LogWarning($"[MotionGen] LLM decomposition failed ({result.error}), using local heuristic.");
+            }
+            catch (Exception ex)
+            {
+                if (useLocalPlanner)
+                    throw new InvalidOperationException($"Local planner decomposition failed: {ex.Message}", ex);
+
+                Debug.LogWarning($"[MotionGen] LLM decomposition failed: {ex.Message}, using local heuristic.");
+            }
+        }
+        else if (useLocalPlanner)
+        {
+            throw new InvalidOperationException("Local planner mode is enabled, but no local planner endpoint is configured.");
+        }
+
+        if (plan == null)
+        {
+            AutoDecomposeLocal();
+            plan = _composePlan;
+        }
+
+        _composePlan = plan;
+        MotionCompositionPlanUtility.EnsureIds(_composePlan);
+
+        // Validate
+        var validation = MotionCompositionPlanUtility.Validate(_composePlan, anchors);
+        if (!validation.IsValid)
+            throw new InvalidOperationException(validation.errors.FirstOrDefault() ?? "Plan is invalid.");
+
+        if (!GenerationPanel.TryResolveSeed(settings.seedText, out var useRandomSeed, out var baseSeed))
+            throw new InvalidOperationException("Seed must be blank or a valid integer.");
+
+        var generationName = _window.ResolveGenerationName();
+        var exportDirectory = _window.ResolveExportDirectory();
+        var mirrorRootAssetPath = MotionGenWindow.NormalizeMirrorRootAssetPath(settings.defaultMirrorRootAssetPath);
+
+        settings.EnsureDefaults();
+        settings.Save();
+
+        // Generate all segments
+        var segmentReplies = new List<(MotionCompositionSegment segment, GenerateReply reply)>();
+        var seedGen = new System.Random();
+        using var client = new MotionClient(settings.serverHost, settings.serverPort);
+
+        for (var i = 0; i < _composePlan.segments.Count; i++)
+        {
+            var segment = _composePlan.segments[i];
+            var resolvedSeed = useRandomSeed ? seedGen.Next(0, int.MaxValue) : baseSeed + i;
+            _window.Status = $"Generating segment {i + 1}/{_composePlan.segments.Count}...";
+
+            var reply = await client.GenerateAsync(
+                segment.prompt ?? string.Empty, settings.fps, segment.durationHintSeconds, resolvedSeed, segment.model);
+
+            if (reply?.Data == null || reply.Data.Length == 0)
+                throw new InvalidOperationException($"Backend returned no data for segment {i + 1}.");
+
+            segmentReplies.Add((segment, reply));
+        }
+
+        // Save session with composed result
+        var session = SaveCompositionSession(generationName, exportDirectory, mirrorRootAssetPath,
+            segmentReplies, MotionCompositionPlanUtility.Clone(_composePlan), anchors, useRandomSeed, baseSeed);
+
+        _window.History.AddSession(session);
+        _window.ExpandAndSelectLatest(session);
+        _window.RefreshLibrary();
+        _window.ShowClipInspector(session.id, session.items[0].id);
+
+        _window.Status = $"Generated composition with {_composePlan.segments.Count} segment(s).";
     }
 
     private void PopulateAnchors(IReadOnlyDictionary<string, MotionAnchorSnapshot> anchors)
@@ -258,8 +363,23 @@ public class CompositionPanel
             card.Add(promptField);
 
             // Model
-            var modelField = new EnumField("Model", segment.model);
-            modelField.RegisterValueChangedCallback(evt => segment.model = (MotionModel)evt.newValue);
+            var installed = _window.InstalledModels;
+            var choices = new List<MotionModel>();
+            foreach (MotionModel m in Enum.GetValues(typeof(MotionModel)))
+            {
+                if (installed.Count == 0 || installed.Contains(m))
+                    choices.Add(m);
+            }
+            if (choices.Count == 0)
+                choices.Add(MotionModel.T2MGpt);
+            if (!choices.Contains(segment.model))
+                segment.model = choices[0];
+
+            var modelField = new PopupField<MotionModel>(
+                "Model", choices, segment.model,
+                m => MotionGenWindow.GetMotionModelDisplayName(m),
+                m => MotionGenWindow.GetMotionModelDisplayName(m));
+            modelField.RegisterValueChangedCallback(evt => segment.model = evt.newValue);
             card.Add(modelField);
 
             // Duration
@@ -421,27 +541,46 @@ public class CompositionPanel
     private async Task DecomposeAsync()
     {
         var settings = _window.Settings;
-        if (string.IsNullOrWhiteSpace(settings.llmEndpoint))
-        {
-            SetStatus("Configure an LLM endpoint in Settings first.", "warning");
-            return;
-        }
-
         var prompt = _promptField?.value ?? settings.compositionPrompt;
         settings.compositionPrompt = prompt;
+        settings.EnsureDefaults();
         settings.Save();
 
         var anchors = DiscoverAnchors();
         SetGenerating(true);
-        SetStatus("Decomposing composition prompt...", "info");
-        _window.Status = "Decomposing...";
+        RefreshLlmHint();
 
         try
         {
+            if (settings.localLlmEnabled)
+            {
+                var plannerReady = await EnsurePlannerReadyAsync(settings);
+                if (!plannerReady.ok)
+                {
+                    SetStatus(plannerReady.message ?? "Local planner is unavailable.", "error");
+                    _window.Status = "Local planner unavailable.";
+                    return;
+                }
+            }
+
+            if (string.IsNullOrWhiteSpace(settings.llmEndpoint))
+            {
+                SetStatus("Configure an LLM endpoint in Settings first.", "warning");
+                return;
+            }
+
+            SetStatus(settings.localLlmEnabled ? "Local planner ready. Sending decomposition request..." : "Decomposing composition prompt...", "info");
+            _window.Status = settings.localLlmEnabled ? "Waiting for local planner response..." : "Decomposing...";
+
             if (_modelStatus == null && !_isRefreshingModelStatus)
                 await RefreshModelStatusAsync();
 
-            var result = await MotionGenLLMDecomposer.TryDecomposeAsync(prompt, anchors, settings, _modelStatus);
+            var result = await MotionGenLLMDecomposer.TryDecomposeAsync(
+                prompt,
+                anchors,
+                settings,
+                _modelStatus,
+                message => UpdatePlannerProgress(message));
             if (!result.ok)
             {
                 SetStatus(result.error ?? "LLM decomposition failed.", "error");
@@ -463,6 +602,56 @@ public class CompositionPanel
         {
             SetGenerating(false);
         }
+    }
+
+    private void RefreshLlmHint()
+    {
+        if (_llmHint == null)
+            return;
+
+        var settings = _window.Settings;
+        var hasPlanner = settings != null && (settings.localLlmEnabled || !string.IsNullOrWhiteSpace(settings.llmEndpoint));
+        if (hasPlanner)
+            _llmHint.AddToClassList("mg-hidden");
+        else
+            _llmHint.RemoveFromClassList("mg-hidden");
+    }
+
+    private async Task<(bool ok, string message)> EnsurePlannerReadyAsync(MotionGenEditorSettings settings)
+    {
+        if (settings == null)
+            return (false, "MotionGen settings are unavailable.");
+
+        if (!settings.localLlmEnabled)
+            return (true, null);
+
+        MotionGenLocalLlmManager.ApplyLocalPlannerSettings(settings);
+        settings.Save();
+        RefreshLlmHint();
+
+        if (settings.localLlmAutoStart)
+        {
+            SetStatus("Starting local planner...", "info");
+            _window.Status = "Starting local planner...";
+            return await MotionGenLocalLlmManager.StartLocalPlannerAndWaitForHealthAsync(settings);
+        }
+
+        SetStatus("Checking local planner...", "info");
+        _window.Status = "Checking local planner...";
+        var pingResult = await MotionGenLocalLlmManager.PingLocalPlannerAsync(settings);
+        if (pingResult.ok)
+            return pingResult;
+
+        return (false, pingResult.message + " Start it from Settings or enable auto-start.");
+    }
+
+    private void UpdatePlannerProgress(string message)
+    {
+        if (string.IsNullOrWhiteSpace(message))
+            return;
+
+        SetStatus(message, "info");
+        _window.Status = message;
     }
 
     private async Task GenerateCompositionAsync()
@@ -489,7 +678,7 @@ public class CompositionPanel
 
         var generationName = _window.ResolveGenerationName();
         var exportDirectory = _window.ResolveExportDirectory();
-        var mirrorRootAssetPath = MotionGenWindowV2.NormalizeMirrorRootAssetPath(settings.defaultMirrorRootAssetPath);
+        var mirrorRootAssetPath = MotionGenWindow.NormalizeMirrorRootAssetPath(settings.defaultMirrorRootAssetPath);
 
         settings.EnsureDefaults();
         settings.Save();
@@ -572,8 +761,8 @@ public class CompositionPanel
         Directory.CreateDirectory(exportDirectory);
 
         var sessionId = $"{DateTime.UtcNow:yyyyMMdd_HHmmss_fff}_{Guid.NewGuid():N}".Substring(0, 24);
-        var mirrorSessionAssetPath = MotionGenWindowV2.EnsureAssetFolder(
-            $"{mirrorRootAssetPath}/{MotionGenWindowV2.SanitizeFileName(generationName)}_{sessionId}");
+        var mirrorSessionAssetPath = MotionGenWindow.EnsureAssetFolder(
+            $"{mirrorRootAssetPath}/{MotionGenWindow.SanitizeFileName(generationName)}_{sessionId}");
 
         var session = new MotionGenGenerationSession
         {
@@ -598,8 +787,8 @@ public class CompositionPanel
             var itemReply = segmentReplies[i].reply;
             if (itemReply?.Data == null || itemReply.Data.Length == 0) continue;
             var planSegment = segmentReplies[i].segment;
-            var baseName = $"{MotionGenWindowV2.SanitizeFileName(generationName)}_seg{i + 1:00}";
-            var externalPath = MotionGenWindowV2.GetUniqueExternalFilePath(Path.Combine(exportDirectory, baseName + ".bvh"));
+            var baseName = $"{MotionGenWindow.SanitizeFileName(generationName)}_seg{i + 1:00}";
+            var externalPath = MotionGenWindow.GetUniqueExternalFilePath(Path.Combine(exportDirectory, baseName + ".bvh"));
             var mirrorBvhAssetPath = AssetDatabase.GenerateUniqueAssetPath($"{mirrorSessionAssetPath}/{baseName}.bvh");
             File.WriteAllBytes(externalPath, itemReply.Data.ToByteArray());
             File.WriteAllBytes(Path.GetFullPath(mirrorBvhAssetPath), itemReply.Data.ToByteArray());
@@ -616,7 +805,7 @@ public class CompositionPanel
                 throw new InvalidOperationException($"BVH import failed for {p.mirrorBvhAssetPath}.");
 
             segmentClips[p.planSegment.id] = clip;
-            var meta = MotionGenWindowV2.ParseMeta(p.replyItem.Meta);
+            var meta = MotionGenWindow.ParseMeta(p.replyItem.Meta);
             segmentItems.Add(new MotionGenGenerationItem
             {
                 id = Guid.NewGuid().ToString("N"),
@@ -632,7 +821,7 @@ public class CompositionPanel
                 compositionRole = "segment",
                 compositionSegmentId = p.planSegment.id,
                 compositionSegmentType = p.planSegment.type.ToString(),
-                compositionSegmentModel = MotionGenWindowV2.GetMotionModelDisplayName(p.planSegment.model),
+                compositionSegmentModel = MotionGenWindow.GetMotionModelDisplayName(p.planSegment.model),
                 compositionAnchorStart = p.planSegment.anchorStart,
                 compositionAnchorEnd = p.planSegment.anchorEnd,
                 compositionAnchorStay = p.planSegment.anchorStay,
@@ -640,7 +829,7 @@ public class CompositionPanel
         }
 
         var composedClipAssetPath = AssetDatabase.GenerateUniqueAssetPath(
-            $"{mirrorSessionAssetPath}/{MotionGenWindowV2.SanitizeFileName(generationName)}_composed.anim");
+            $"{mirrorSessionAssetPath}/{MotionGenWindow.SanitizeFileName(generationName)}_composed.anim");
 
         if (!MotionGenSpatialComposer.TryComposeClipAsset(plan, segmentClips, anchors, _window.SelectedAnimator,
                 composedClipAssetPath, _window.Settings.fps, out var composedClip, out var composeError))
@@ -649,8 +838,8 @@ public class CompositionPanel
         session.items.Add(new MotionGenGenerationItem
         {
             id = Guid.NewGuid().ToString("N"),
-            displayName = $"{MotionGenWindowV2.SanitizeFileName(generationName)}_composed",
-            clipName = composedClip != null ? composedClip.name : $"{MotionGenWindowV2.SanitizeFileName(generationName)}_composed",
+            displayName = $"{MotionGenWindow.SanitizeFileName(generationName)}_composed",
+            clipName = composedClip != null ? composedClip.name : $"{MotionGenWindow.SanitizeFileName(generationName)}_composed",
             clipAssetPath = composedClipAssetPath,
             backendFilename = "spatial_composed.anim",
             metaJson = JsonUtility.ToJson(new CompositionResultMeta
@@ -700,7 +889,7 @@ public class CompositionPanel
     {
         if (plan?.segments == null || plan.segments.Count == 0) return "Unknown";
         var models = plan.segments.Where(s => s != null)
-            .Select(s => MotionGenWindowV2.GetMotionModelDisplayName(s.model))
+            .Select(s => MotionGenWindow.GetMotionModelDisplayName(s.model))
             .Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
         return models.Length == 0 ? "Unknown" : models.Length == 1 ? models[0] : "Mixed: " + string.Join(", ", models);
     }

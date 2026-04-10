@@ -8,7 +8,7 @@ using UnityEngine.UIElements;
 
 public class PathToolPanel
 {
-    private readonly MotionGenWindowV2 _window;
+    private readonly MotionGenWindow _window;
     private VisualElement _root;
     private Toggle _showOverlay;
     private Toggle _lockY;
@@ -29,7 +29,7 @@ public class PathToolPanel
     private const int DefaultPathKeyCount = 4;
     private const int PathSampleCount = 40;
 
-    public PathToolPanel(MotionGenWindowV2 window)
+    public PathToolPanel(MotionGenWindow window)
     {
         _window = window;
     }
@@ -44,7 +44,7 @@ public class PathToolPanel
     public void Bind(VisualElement container)
     {
         container.Clear();
-        var tree = MotionGenWindowV2.LoadUxml("PathToolPanel");
+        var tree = MotionGenWindow.LoadUxml("PathToolPanel");
         if (tree != null)
             tree.CloneTree(container);
 
@@ -76,7 +76,7 @@ public class PathToolPanel
         _root.Q<Button>("path__open-anim-btn")?.RegisterCallback<ClickEvent>(_ =>
         {
             var item = _window.GetSelectedHistoryItem();
-            var clip = MotionGenWindowV2.LoadSourceClip(item);
+            var clip = MotionGenWindow.LoadSourceClip(item);
             if (clip != null) _window.OpenAnimationWindow(clip);
         });
 
@@ -95,7 +95,7 @@ public class PathToolPanel
         _pathEditClipAssetPath = item.clipAssetPath;
         _selectedPathKeyIndex = -1;
 
-        var clip = MotionGenWindowV2.LoadSourceClip(item);
+        var clip = MotionGenWindow.LoadSourceClip(item);
         if (clip == null) { _generatedPathSamples.Clear(); _pathEditKeys.Clear(); return; }
 
         RefreshPathSamples(clip);
@@ -121,7 +121,7 @@ public class PathToolPanel
     private void RefreshPath()
     {
         var item = _window.GetSelectedHistoryItem();
-        var clip = MotionGenWindowV2.LoadSourceClip(item);
+        var clip = MotionGenWindow.LoadSourceClip(item);
         if (clip == null) return;
         RefreshPathSamples(clip);
         RebuildKeyRows();
@@ -130,7 +130,7 @@ public class PathToolPanel
     private void AutoGenerateKeys()
     {
         var item = _window.GetSelectedHistoryItem();
-        var clip = MotionGenWindowV2.LoadSourceClip(item);
+        var clip = MotionGenWindow.LoadSourceClip(item);
         if (clip == null) return;
         AutoGeneratePathKeysInternal(clip);
         PersistPathEditState();
@@ -143,7 +143,7 @@ public class PathToolPanel
         _pathEditKeys.Clear();
         if (clip == null) return;
 
-        var clipLength = MotionGenWindowV2.GetClipLength(clip);
+        var clipLength = MotionGenWindow.GetClipLength(clip);
         if (_generatedPathSamples.Count == 0)
             RefreshPathSamples(clip);
 
@@ -166,7 +166,7 @@ public class PathToolPanel
     private void AddKeyAtCurrentTime()
     {
         var item = _window.GetSelectedHistoryItem();
-        var clip = MotionGenWindowV2.LoadSourceClip(item);
+        var clip = MotionGenWindow.LoadSourceClip(item);
         if (clip == null) return;
 
         _pathEditKeys.Add(new MotionGenPathEditKey
@@ -211,7 +211,7 @@ public class PathToolPanel
     private void BakeCorrections()
     {
         var item = _window.GetSelectedHistoryItem();
-        var clip = MotionGenWindowV2.LoadSourceClip(item);
+        var clip = MotionGenWindow.LoadSourceClip(item);
         if (clip == null || _window.SelectedAnimator == null || _pathEditKeys.Count == 0) return;
 
         BakePathEditsIntoClip(clip);
@@ -328,7 +328,7 @@ public class PathToolPanel
         var wasPlaying = _window.IsScenePreviewPlaying;
         _window.PauseScenePreview();
 
-        var clipLength = MotionGenWindowV2.GetClipLength(clip);
+        var clipLength = MotionGenWindow.GetClipLength(clip);
         for (var i = 0; i < sampleCount; i++)
         {
             var norm = sampleCount <= 1 ? 0f : i / (float)(sampleCount - 1);
@@ -364,7 +364,7 @@ public class PathToolPanel
 
         if (_pathEditKeys.Count == 1) return _pathEditKeys[0].position;
 
-        var clampedTime = Mathf.Clamp(time, 0f, MotionGenWindowV2.GetClipLength(clip));
+        var clampedTime = Mathf.Clamp(time, 0f, MotionGenWindow.GetClipLength(clip));
         if (clampedTime <= _pathEditKeys[0].time) return _pathEditKeys[0].position;
 
         for (var i = 1; i < _pathEditKeys.Count; i++)
@@ -412,7 +412,7 @@ public class PathToolPanel
         var correctedX = new AnimationCurve();
         var correctedY = new AnimationCurve();
         var correctedZ = new AnimationCurve();
-        var clipLength = MotionGenWindowV2.GetClipLength(clip);
+        var clipLength = MotionGenWindow.GetClipLength(clip);
         var sampleCount = Mathf.Max(2, Mathf.RoundToInt(clipLength * Mathf.Max(1f, clip.frameRate)) + 1);
 
         var prevTime = _window.ScenePreviewTime;

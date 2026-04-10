@@ -254,7 +254,21 @@ public static class MotionCompositionPlanUtility
 
     private static string NormalizeAnchorName(string value)
     {
-        return string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+        if (string.IsNullOrWhiteSpace(value))
+            return null;
+
+        var normalized = value.Trim();
+        return normalized.ToUpperInvariant() switch
+        {
+            "NONE" => null,
+            "NULL" => null,
+            "NIL" => null,
+            "N/A" => null,
+            "NA" => null,
+            "UNSET" => null,
+            "NO ANCHOR" => null,
+            _ => normalized,
+        };
     }
 }
 #endif

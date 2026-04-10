@@ -25,21 +25,18 @@
             <ui:TextField name="settings__manifest-path" label="Manifest Path" class="mg-field" />
             <ui:TextField name="settings__python-exe" label="Python Executable" class="mg-field" />
             <ui:TextField name="settings__model-base-url" label="Model Base URL" class="mg-field" />
+            <ui:TextField name="settings__github-token" label="GitHub Token" password="true" class="mg-field" />
         </ui:VisualElement>
 
         <!-- Models -->
         <ui:VisualElement class="mg-section">
             <ui:VisualElement class="mg-row-spread">
-                <ui:Label text="Installed Models" class="mg-section-header" />
+                <ui:Label text="Model Management" class="mg-section-header" />
                 <ui:Button name="settings__refresh-models-btn" text="Refresh" class="mg-btn-small" />
             </ui:VisualElement>
+            <ui:Label name="settings__installer-status" text="" class="mg-status mg-hidden" style="margin-top: 4px;" />
+            <ui:ProgressBar name="settings__progress-bar" low-value="0" high-value="100" class="mg-hidden" style="margin-top: 4px; height: 20px;" />
             <ui:VisualElement name="settings__models-container" style="margin-top: 4px;" />
-            <ui:VisualElement class="mg-row" style="margin-top: 4px;">
-                <ui:Button name="settings__install-t2mgpt-btn" text="Install T2M-GPT" class="mg-btn" />
-                <ui:Button name="settings__install-momask-btn" text="Install MoMask" class="mg-btn" />
-                <ui:Button name="settings__install-mdm-btn" text="Install MDM" class="mg-btn" />
-            </ui:VisualElement>
-            <ui:Label name="settings__installer-status" text="" class="mg-status mg-hidden" />
         </ui:VisualElement>
 
         <!-- Generation defaults -->
@@ -51,6 +48,31 @@
             <ui:TextField name="settings__name-prefix" label="Name Prefix" class="mg-field" />
             <ui:IntegerField name="settings__default-versions" label="Default Versions" value="1" class="mg-field" />
             <ui:Toggle name="settings__auto-apply" label="Auto-apply generated clip" value="true" />
+        </ui:VisualElement>
+
+        <ui:VisualElement class="mg-section">
+            <ui:Label text="Quality Ranking" class="mg-section-header" />
+            <ui:Toggle name="settings__quality-auto" label="Auto-analyse and rank generated variants" value="true" />
+            <ui:Slider name="settings__quality-contact-height" label="Contact Height Threshold" low-value="0.01" high-value="0.15" class="mg-field" />
+            <ui:Slider name="settings__quality-ground-penetration" label="Ground Penetration Epsilon" low-value="-0.05" high-value="0" class="mg-field" />
+            <ui:Label text="Metric Weights" style="-unity-font-style: bold; margin-top: 4px; margin-bottom: 4px;" />
+            <ui:Slider name="settings__quality-weight-skating" label="Foot Skating" low-value="0" high-value="1" class="mg-field" />
+            <ui:Slider name="settings__quality-weight-jerk" label="Motion Jerk" low-value="0" high-value="1" class="mg-field" />
+            <ui:Slider name="settings__quality-weight-drift" label="Root Drift" low-value="0" high-value="1" class="mg-field" />
+            <ui:Slider name="settings__quality-weight-penetration" label="Ground Penetration" low-value="0" high-value="1" class="mg-field" />
+            <ui:Label text="Composite scores are normalized within each generated batch, so ranking is relative to the current session rather than globally comparable." class="mg-status mg-status--info" style="white-space: normal;" />
+        </ui:VisualElement>
+
+        <ui:VisualElement class="mg-section">
+            <ui:Label text="Local Planner (Gemma 4 E2B)" class="mg-section-header" />
+            <ui:Toggle name="settings__local-llm-enabled" label="Use local llama.cpp planner" value="false" />
+            <ui:Toggle name="settings__local-llm-auto-start" label="Auto-start local planner before decomposition" value="true" />
+            <ui:Label text="Planner Runtime" style="-unity-font-style: bold; margin-top: 4px; margin-bottom: 4px;" />
+            <ui:Label name="settings__local-llm-installer-status" text="" class="mg-status mg-hidden" style="margin-top: 4px;" />
+            <ui:ProgressBar name="settings__local-llm-progress-bar" low-value="0" high-value="100" class="mg-hidden" style="margin-top: 4px; height: 20px;" />
+            <ui:VisualElement name="settings__local-llm-runtime-container" style="margin-top: 4px;" />
+            <ui:Label name="settings__local-llm-status" text="Idle" class="mg-status" style="margin-top: 4px;" />
+            <ui:Label text="Install once, then the planner starts automatically when composition needs it. The runtime uses the official llama.cpp Windows CUDA build and the official ggml-org Gemma 4 E2B GGUF files." class="mg-status mg-status--info" style="white-space: normal;" />
         </ui:VisualElement>
 
         <!-- LLM -->

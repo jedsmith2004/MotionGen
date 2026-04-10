@@ -42,6 +42,12 @@ public static class MotionGenPostProcessor
         MotionGenContactLimb.RightHand
     };
 
+    private static readonly MotionGenContactLimb[] FootLimbs =
+    {
+        MotionGenContactLimb.LeftFoot,
+        MotionGenContactLimb.RightFoot
+    };
+
     public static bool TryDetectContactWindows(
         AnimationClip clip,
         Animator sourceAnimator,
@@ -134,11 +140,11 @@ public static class MotionGenPostProcessor
 
         var smoothedRootPositions = frames.Select(frame => frame.rootCurvePosition).ToArray();
         if (settings.enableRootSmoothing)
-            smoothedRootPositions = SmoothVectors(smoothedRootPositions, settings.rootSmoothingWindow, settings.rootSmoothingBlend);
+            smoothedRootPositions = SmoothVectors(smoothedRootPositions, settings.rootSmoothingWindow, settings.rootSmoothingBlend, settings.useGaussianSmoothing);
 
         var smoothedMuscles = frames.Select(frame => (float[])frame.muscles.Clone()).ToArray();
         if (settings.enableMotionSmoothing)
-            smoothedMuscles = SmoothMuscles(smoothedMuscles, settings.motionSmoothingWindow, settings.motionSmoothingBlend);
+            smoothedMuscles = SmoothMuscles(smoothedMuscles, settings.motionSmoothingWindow, settings.motionSmoothingBlend, settings.useGaussianSmoothing);
 
         var contactWindows = CloneContactWindows(reviewedContactWindows);
         if (settings.enableContactLocking && (contactWindows == null || contactWindows.Count == 0))
@@ -310,6 +316,22 @@ public static class MotionGenPostProcessor
                 finalRootPositions = WarpRootToStrides(finalRootPositions, waypoints, frames.Count);
         }
 
+        // ── Phase 1b: Re-resolve anchors using warped root positions ───
+        // The original anchor resolution used the un-warped root. Now that
+        // the root has been shifted in XZ, root-relative anchors need
+        // recalculating so the IK targets match the warped skeleton.
+        foreach (var contact in resolvedContacts)
+        {
+            if (contact.window == null || !contact.window.anchorIsRootRelative)
+                continue;
+
+            var startFrame = frames[contact.startFrameIndex];
+            var rootDelta = finalRootPositions[contact.startFrameIndex] - startFrame.rootCurvePosition;
+            var warpedRootWorldPos = startFrame.sampledRootWorldPosition + rootDelta;
+            contact.worldAnchorPosition = warpedRootWorldPos
+                + (startFrame.sampledRootWorldRotation * contact.window.anchorLocalPosition);
+        }
+
         // ── Phase 2: Pose skeleton, correct root Y, IK solve ─────────
         if (!TryCreateClone(sourceAnimator, out var cloneRoot, out var cloneAnimator, out error))
             return false;
@@ -337,21 +359,28 @@ public static class MotionGenPostProcessor
             foreach (var limb in AllLimbs)
                 limbLengths[limb] = EstimateLimbLength(cloneAnimator, limb);
 
+            // Pre-compute maximum allowed root Y drop.
+            var maxLegLength = 0f;
+            foreach (var fl in FootLimbs)
+                if (limbLengths.TryGetValue(fl, out var ll))
+                    maxLegLength = Mathf.Max(maxLegLength, ll);
+            var maxRootYDrop = maxLegLength * settings.maxRootYDropFraction;
+
+            // First pass: compute raw per-frame root Y drops needed,
+            // then spread them over a wider window for smoother results.
+            var rawRootYDrops = new float[frames.Count];
+
             for (var index = 0; index < frames.Count; index++)
             {
-                // 1. Sample the clip to establish base skeleton transforms.
                 AnimationMode.BeginSampling();
                 AnimationMode.SampleAnimationClip(cloneRoot, clip, frames[index].time);
                 AnimationMode.EndSampling();
 
-                // 2. Apply smoothed muscles so the IK starts from the
-                //    smoothed pose rather than the raw clip pose.
                 handler.GetHumanPose(ref pose);
                 var muscleCount = Mathf.Min(pose.muscles.Length, finalMuscles[index].Length);
                 Array.Copy(finalMuscles[index], pose.muscles, muscleCount);
                 handler.SetHumanPose(ref pose);
 
-                // 3. Position the clone at the stride-warped root location.
                 var targetRootPosition = finalRootPositions[index];
                 var rootDelta = targetRootPosition - frames[index].rootCurvePosition;
                 cloneRoot.transform.position = frames[index].sampledRootWorldPosition + rootDelta;
@@ -363,22 +392,21 @@ public static class MotionGenPostProcessor
                         && index <= contact.endFrameIndex)
                     .ToList();
 
-                // 4. Root Y correction: if any foot anchor is beyond leg
-                //    reach, lower the root so the IK can converge.
+                // Calculate root Y drop needed for this frame.
                 if (activeContacts.Count > 0)
                 {
-                    var maxYDrop = 0f;
+                    var frameMaxYDrop = 0f;
                     foreach (var contact in activeContacts)
                     {
                         if (contact.window.limb != MotionGenContactLimb.LeftFoot
                             && contact.window.limb != MotionGenContactLimb.RightFoot)
                             continue;
 
-                        var chain = GetLimbChain(cloneAnimator, contact.window.limb);
-                        if (chain == null || chain.Length < 2)
+                        var twoBoneChain = GetTwoBoneChain(cloneAnimator, contact.window.limb);
+                        if (twoBoneChain == null || twoBoneChain.Length < 3)
                             continue;
 
-                        var hipJoint = chain[0];
+                        var hipJoint = twoBoneChain[0];
                         var legLength = limbLengths.TryGetValue(contact.window.limb, out var ll) ? ll : 0.85f;
                         var maxReach = legLength * 0.98f;
                         var hipToAnchor = Vector3.Distance(hipJoint.position, contact.worldAnchorPosition);
@@ -386,8 +414,6 @@ public static class MotionGenPostProcessor
                         if (hipToAnchor <= maxReach)
                             continue;
 
-                        // Compute how far we need to lower the root so the hip
-                        // comes within vertical reach of the anchor.
                         var hipAboveAnchor = hipJoint.position.y - contact.worldAnchorPosition.y;
                         if (hipAboveAnchor <= 0f)
                             continue;
@@ -398,50 +424,228 @@ public static class MotionGenPostProcessor
                         var verticalReach = Mathf.Sqrt(Mathf.Max(0f, maxReach * maxReach - horizontalDist * horizontalDist));
                         var excessY = hipAboveAnchor - verticalReach;
                         if (excessY > 0f)
-                            maxYDrop = Mathf.Max(maxYDrop, excessY);
+                            frameMaxYDrop = Mathf.Max(frameMaxYDrop, excessY);
                     }
 
-                    if (maxYDrop > 0.001f)
-                    {
-                        var contactWeight = 0f;
-                        foreach (var contact in activeContacts)
-                            contactWeight = Mathf.Max(contactWeight,
-                                CalculateContactBlendWeight(contact.window, frames[index].time, transitionBlendDuration));
+                    rawRootYDrops[index] = Mathf.Min(frameMaxYDrop, maxRootYDrop);
+                }
+            }
 
-                        targetRootPosition.y -= maxYDrop * contactWeight;
-                        finalRootPositions[index] = targetRootPosition;
-                        rootDelta = targetRootPosition - frames[index].rootCurvePosition;
-                        cloneRoot.transform.position = frames[index].sampledRootWorldPosition + rootDelta;
-                    }
+            // Spread root Y drops across a wider window for natural hip movement.
+            var spreadWindow = Mathf.Max(2, Mathf.RoundToInt(frames.Count * 0.04f));
+            var spreadDrops = SmoothFloats(rawRootYDrops, spreadWindow, 0.7f, settings.useGaussianSmoothing);
+
+            // Second pass: apply root Y drops, solve IK, orient feet, capture muscles.
+            for (var index = 0; index < frames.Count; index++)
+            {
+                AnimationMode.BeginSampling();
+                AnimationMode.SampleAnimationClip(cloneRoot, clip, frames[index].time);
+                AnimationMode.EndSampling();
+
+                handler.GetHumanPose(ref pose);
+                var muscleCount = Mathf.Min(pose.muscles.Length, finalMuscles[index].Length);
+                Array.Copy(finalMuscles[index], pose.muscles, muscleCount);
+                handler.SetHumanPose(ref pose);
+
+                var targetRootPosition = finalRootPositions[index];
+
+                // Apply spread root Y correction.
+                if (spreadDrops[index] > 0.001f)
+                {
+                    var contactWeight = 0f;
+                    var activeForDrop = resolvedContacts
+                        .Where(c => c.window != null && c.window.enabled
+                            && index >= c.startFrameIndex && index <= c.endFrameIndex)
+                        .ToList();
+                    foreach (var contact in activeForDrop)
+                        contactWeight = Mathf.Max(contactWeight,
+                            CalculateContactBlendWeight(contact.window, frames[index].time, transitionBlendDuration));
+
+                    targetRootPosition.y -= spreadDrops[index] * contactWeight;
+                    finalRootPositions[index] = targetRootPosition;
                 }
 
-                // 5. IK solve on limbs — never move the root.
+                var rootDelta = targetRootPosition - frames[index].rootCurvePosition;
+                cloneRoot.transform.position = frames[index].sampledRootWorldPosition + rootDelta;
+
+                var activeContacts = resolvedContacts
+                    .Where(contact => contact.window != null
+                        && contact.window.enabled
+                        && index >= contact.startFrameIndex
+                        && index <= contact.endFrameIndex)
+                    .ToList();
+
+                // IK solve per contact.
                 if (activeContacts.Count > 0)
                 {
+                    // Pre-compute per-contact data that must remain stable across iterations.
+                    var contactData = new Dictionary<ResolvedContact, (Transform[] twoBoneChain, Vector3 ankleTarget, Vector3 poleTarget, float contactWeight, float legLength)>();
+                    foreach (var contact in activeContacts)
+                    {
+                        var contactWeight = CalculateContactBlendWeight(
+                            contact.window, frames[index].time, transitionBlendDuration);
+                        var legLength = limbLengths.TryGetValue(contact.window.limb, out var l) ? l : 0.85f;
+                        var isFoot = contact.window.limb == MotionGenContactLimb.LeftFoot
+                            || contact.window.limb == MotionGenContactLimb.RightFoot;
+
+                        if (isFoot)
+                        {
+                            var twoBoneChain = GetTwoBoneChain(cloneAnimator, contact.window.limb);
+                            if (twoBoneChain != null && twoBoneChain.Length == 3)
+                            {
+                                // Compute ankle target from toe anchor: offset by the current ankle-to-toe vector.
+                                // The anchor is where the toe should be; the IK solver targets the ankle.
+                                var ankle = twoBoneChain[2];
+                                var toe = GetLimbEffector(cloneAnimator, contact.window.limb);
+                                var ankleToToeOffset = (toe != null && toe != ankle)
+                                    ? toe.position - ankle.position
+                                    : Vector3.zero;
+                                var ankleTarget = contact.worldAnchorPosition - ankleToToeOffset;
+
+                                // Compute pole vector ONCE from the pre-IK pose so it stays stable.
+                                var kneePos = twoBoneChain[1].position;
+                                var hipPos = twoBoneChain[0].position;
+                                var anklePos = twoBoneChain[2].position;
+                                var limbAxis = (anklePos - hipPos).normalized;
+                                var kneeDir = (kneePos - hipPos) - Vector3.Dot(kneePos - hipPos, limbAxis) * limbAxis;
+                                if (kneeDir.sqrMagnitude < 0.0001f)
+                                    kneeDir = cloneAnimator.transform.forward;
+                                var poleTarget = hipPos + limbAxis * 0.5f + kneeDir.normalized * 0.5f;
+
+                                contactData[contact] = (twoBoneChain, ankleTarget, poleTarget, contactWeight, legLength);
+                            }
+                        }
+                        else
+                        {
+                            contactData[contact] = (null, Vector3.zero, Vector3.zero, contactWeight, legLength);
+                        }
+                    }
+
                     for (var iteration = 0; iteration < settings.ikIterations; iteration++)
                     {
                         foreach (var contact in activeContacts)
                         {
-                            var contactWeight = CalculateContactBlendWeight(
-                                contact.window, frames[index].time, transitionBlendDuration);
-                            var legLength = limbLengths.TryGetValue(contact.window.limb, out var l) ? l : 0.85f;
-                            SolveLimbTowardsTarget(cloneAnimator, contact.window.limb,
-                                contact.worldAnchorPosition, contactWeight, legLength);
+                            if (!contactData.TryGetValue(contact, out var data))
+                                continue;
+
+                            var isFoot = contact.window.limb == MotionGenContactLimb.LeftFoot
+                                || contact.window.limb == MotionGenContactLimb.RightFoot;
+
+                            if (isFoot)
+                            {
+                                // Two-bone IK for legs: hip→knee→ankle.
+                                // Target is the ankle position, NOT the toe anchor directly.
+                                if (data.twoBoneChain != null && data.twoBoneChain.Length == 3)
+                                {
+                                    SolveTwoBoneIK(data.twoBoneChain[0], data.twoBoneChain[1], data.twoBoneChain[2],
+                                        data.ankleTarget, data.poleTarget, data.contactWeight);
+                                }
+                            }
+                            else
+                            {
+                                // CCD IK for arms.
+                                SolveLimbCCD(cloneAnimator, contact.window.limb,
+                                    contact.worldAnchorPosition, data.contactWeight, data.legLength);
+                            }
+                        }
+                    }
+
+                    // Orient feet AFTER all IK iterations are complete (not inside the loop).
+                    foreach (var contact in activeContacts)
+                    {
+                        var isFoot = contact.window.limb == MotionGenContactLimb.LeftFoot
+                            || contact.window.limb == MotionGenContactLimb.RightFoot;
+                        if (!isFoot || !contactData.TryGetValue(contact, out var data))
+                            continue;
+
+                        OrientFootForContact(cloneAnimator, contact.window.limb,
+                            contact.worldAnchorPosition, settings.groundPlaneY, data.contactWeight);
+                    }
+
+                    // Ground plane clamping for foot contacts within this frame.
+                    foreach (var contact in activeContacts)
+                    {
+                        var isFoot = contact.window.limb == MotionGenContactLimb.LeftFoot
+                            || contact.window.limb == MotionGenContactLimb.RightFoot;
+                        if (!isFoot)
+                            continue;
+
+                        var toe = GetLimbEffector(cloneAnimator, contact.window.limb);
+                        if (toe == null)
+                            continue;
+
+                        var toeY = toe.position.y;
+                        if (toeY < settings.groundPlaneY)
+                        {
+                            var penetration = settings.groundPlaneY - toeY;
+                            targetRootPosition.y += penetration;
+                            finalRootPositions[index] = targetRootPosition;
+                            rootDelta = targetRootPosition - frames[index].rootCurvePosition;
+                            cloneRoot.transform.position = frames[index].sampledRootWorldPosition + rootDelta;
                         }
                     }
                 }
 
-                // 6. Capture the solved muscles.
+                // Capture the solved muscles.
                 handler.GetHumanPose(ref pose);
                 finalMuscles[index] = (float[])pose.muscles.Clone();
             }
 
-            // ── Phase 3: Lightly smooth root Y to avoid sharp jumps
-            //    from per-frame height correction. ────────────────────
+            // ── Phase 3: Selective root Y smoothing ──────────────────
+            // Smooth root Y but preserve IK-corrected values during contacts.
             var rootYValues = finalRootPositions.Select(position => position.y).ToArray();
-            var smoothedY = SmoothFloats(rootYValues, 2, 0.35f);
+            var smoothedY = SmoothRootYSelective(rootYValues, 2, 0.35f, resolvedContacts, settings.useGaussianSmoothing);
             for (var i = 0; i < finalRootPositions.Length; i++)
                 finalRootPositions[i] = new Vector3(finalRootPositions[i].x, smoothedY[i], finalRootPositions[i].z);
+
+            // ── Phase 4: Ground penetration enforcement ──────────────
+            // Final safety pass: for any frame where a foot bone is below
+            // the ground plane, raise the root Y to compensate.
+            if (settings.enableGroundEnforcement)
+            {
+                // Re-sample with corrected root to check foot positions.
+                for (var index = 0; index < frames.Count; index++)
+                {
+                    AnimationMode.BeginSampling();
+                    AnimationMode.SampleAnimationClip(cloneRoot, clip, frames[index].time);
+                    AnimationMode.EndSampling();
+
+                    handler.GetHumanPose(ref pose);
+                    var muscleCount = Mathf.Min(pose.muscles.Length, finalMuscles[index].Length);
+                    Array.Copy(finalMuscles[index], pose.muscles, muscleCount);
+                    handler.SetHumanPose(ref pose);
+
+                    var rootDelta = finalRootPositions[index] - frames[index].rootCurvePosition;
+                    cloneRoot.transform.position = frames[index].sampledRootWorldPosition + rootDelta;
+
+                    var worstPenetration = 0f;
+                    foreach (var fl in FootLimbs)
+                    {
+                        var toe = GetLimbEffector(cloneAnimator, fl);
+                        if (toe == null)
+                            continue;
+                        var pen = settings.groundPlaneY - toe.position.y;
+                        if (pen > worstPenetration)
+                            worstPenetration = pen;
+
+                        var ankle = GetFootAnkleBone(cloneAnimator, fl);
+                        if (ankle != null)
+                        {
+                            pen = settings.groundPlaneY - ankle.position.y;
+                            if (pen > worstPenetration)
+                                worstPenetration = pen;
+                        }
+                    }
+
+                    if (worstPenetration > 0.001f)
+                    {
+                        finalRootPositions[index] = new Vector3(
+                            finalRootPositions[index].x,
+                            finalRootPositions[index].y + worstPenetration,
+                            finalRootPositions[index].z);
+                    }
+                }
+            }
 
             return true;
         }
@@ -460,7 +664,144 @@ public static class MotionGenPostProcessor
         }
     }
 
-    private static void SolveLimbTowardsTarget(Animator animator, MotionGenContactLimb limb, Vector3 target, float weight, float limbLength = 0f)
+    /// <summary>
+    /// Analytical two-bone IK for leg chains (hip→knee→ankle). Computes exact
+    /// rotations for hip and knee joints given a target ankle position and a
+    /// pole vector (knee-forward direction from the original pose).
+    /// </summary>
+    private static void SolveTwoBoneIK(
+        Transform upperLeg,
+        Transform lowerLeg,
+        Transform foot,
+        Vector3 target,
+        Vector3 poleTarget,
+        float weight)
+    {
+        if (upperLeg == null || lowerLeg == null || foot == null)
+            return;
+
+        var clampedWeight = Mathf.Clamp01(weight);
+        if (clampedWeight <= 0.0001f)
+            return;
+
+        var a = upperLeg.position;
+        var b = lowerLeg.position;
+        var c = foot.position;
+
+        var lab = Vector3.Distance(a, b);
+        var lcb = Vector3.Distance(b, c);
+        var totalLength = lab + lcb;
+        if (totalLength < 0.001f)
+            return;
+
+        var weightedTarget = Vector3.Lerp(c, target, clampedWeight);
+        var lat = Mathf.Min(Vector3.Distance(a, weightedTarget), totalLength * 0.9999f);
+        if (lat < 0.001f)
+            return;
+
+        // Solve triangle a-b-c for the knee (b) angle using the law of cosines.
+        // angle at b (the knee joint):
+        var cosAngleB = Mathf.Clamp((lab * lab + lcb * lcb - lat * lat) / (2f * lab * lcb), -1f, 1f);
+        var angleB = Mathf.Acos(cosAngleB);
+
+        // angle at a (the hip joint):
+        var cosAngleA = Mathf.Clamp((lat * lat + lab * lab - lcb * lcb) / (2f * lat * lab), -1f, 1f);
+        var angleA = Mathf.Acos(cosAngleA);
+
+        // Current angles from the existing pose.
+        var currentAC = (c - a).normalized;
+        var currentAB = (b - a).normalized;
+        var currentBA = (a - b).normalized;
+        var currentBC = (c - b).normalized;
+
+        var currentAngleA = Mathf.Acos(Mathf.Clamp(Vector3.Dot(currentAC, currentAB), -1f, 1f));
+        var currentAngleB = Mathf.Acos(Mathf.Clamp(Vector3.Dot(currentBA, currentBC), -1f, 1f));
+
+        // Compute rotation axes and delta angles.
+        // Knee rotation (around the knee's local bend axis).
+        var kneeAxis = Vector3.Cross(currentBA, currentBC);
+        if (kneeAxis.sqrMagnitude < 0.00001f)
+        {
+            // Limb is nearly straight — use the character's right axis as a stable fallback
+            // (knees bend around the lateral axis).
+            kneeAxis = Vector3.Cross(currentAC, Vector3.forward);
+            if (kneeAxis.sqrMagnitude < 0.00001f)
+                kneeAxis = Vector3.Cross(currentAC, Vector3.up);
+        }
+        kneeAxis.Normalize();
+
+        var kneeDelta = angleB - currentAngleB;
+        lowerLeg.rotation = Quaternion.AngleAxis(kneeDelta * Mathf.Rad2Deg * clampedWeight, kneeAxis) * lowerLeg.rotation;
+
+        // Recalculate foot position after knee adjustment.
+        var newC = foot.position;
+        var newAC = (newC - a).normalized;
+        var desiredAC = (weightedTarget - a).normalized;
+
+        // Hip rotation: swing from current foot direction to target direction.
+        if (Vector3.Cross(newAC, desiredAC).sqrMagnitude > 0.00001f || Vector3.Dot(newAC, desiredAC) < 0.999f)
+        {
+            var hipSwing = Quaternion.FromToRotation(newAC, desiredAC);
+            hipSwing = Quaternion.Slerp(Quaternion.identity, hipSwing, clampedWeight);
+            upperLeg.rotation = hipSwing * upperLeg.rotation;
+        }
+
+        // Pole vector correction: twist the hip so the knee points toward the pole target.
+        var finalC = foot.position;
+        var finalB = lowerLeg.position;
+        var limbDir = (finalC - a).normalized;
+        var currentPoleDir = (finalB - a) - Vector3.Dot(finalB - a, limbDir) * limbDir;
+        var desiredPoleDir = (poleTarget - a) - Vector3.Dot(poleTarget - a, limbDir) * limbDir;
+
+        if (currentPoleDir.sqrMagnitude > 0.00001f && desiredPoleDir.sqrMagnitude > 0.00001f)
+        {
+            var poleTwist = Quaternion.FromToRotation(currentPoleDir.normalized, desiredPoleDir.normalized);
+            poleTwist = Quaternion.Slerp(Quaternion.identity, poleTwist, clampedWeight * 0.6f);
+            upperLeg.rotation = poleTwist * upperLeg.rotation;
+        }
+    }
+
+    /// <summary>
+    /// Gently orients the foot bone so the sole aligns with the ground plane
+    /// during contact. Uses the character's forward direction as a stable
+    /// reference rather than the ankle→anchor vector (which can be degenerate).
+    /// </summary>
+    private static void OrientFootForContact(
+        Animator animator,
+        MotionGenContactLimb limb,
+        Vector3 anchorPosition,
+        float groundY,
+        float weight)
+    {
+        var ankle = GetFootAnkleBone(animator, limb);
+        if (ankle == null)
+            return;
+
+        var clampedWeight = Mathf.Clamp01(weight);
+        if (clampedWeight <= 0.0001f)
+            return;
+
+        // Use the character's forward direction as a stable foot-forward reference.
+        // Deriving forward from ankle→anchor is unreliable when they're nearly coincident.
+        var charForward = animator.transform.forward;
+        charForward.y = 0f;
+        if (charForward.sqrMagnitude < 0.0001f)
+            charForward = Vector3.forward;
+        charForward.Normalize();
+
+        // Ground-aligned rotation: foot forward on the XZ plane, up = world up.
+        var desiredRotation = Quaternion.LookRotation(charForward, Vector3.up);
+
+        // Blend gently — 0.4 weight factor to avoid overriding the IK solution.
+        // The foot doesn't need to be perfectly flat; a slight tilt is natural.
+        ankle.rotation = Quaternion.Slerp(ankle.rotation, desiredRotation, clampedWeight * 0.4f);
+    }
+
+    /// <summary>
+    /// CCD IK for arm chains (shoulder→upper arm→forearm→hand).
+    /// Multi-pass backward iteration with dampened rotations.
+    /// </summary>
+    private static void SolveLimbCCD(Animator animator, MotionGenContactLimb limb, Vector3 target, float weight, float limbLength = 0f)
     {
         var chain = GetLimbChain(animator, limb);
         var effector = GetLimbEffector(animator, limb);
@@ -471,9 +812,6 @@ public static class MotionGenPostProcessor
         if (clampedWeight <= 0.0001f)
             return;
 
-        // Reachability clamp: if the target is beyond the chain's reach,
-        // pull it back so the solver converges to a straight limb instead
-        // of thrashing with an unreachable goal.
         var chainRoot = chain[0];
         if (limbLength > 0.001f)
         {
@@ -483,12 +821,8 @@ public static class MotionGenPostProcessor
                 target = chainRoot.position + toTarget.normalized * maxReach;
         }
 
-        var passCount = limb == MotionGenContactLimb.LeftHand || limb == MotionGenContactLimb.RightHand ? 4 : 3;
-
-        for (var pass = 0; pass < passCount; pass++)
+        for (var pass = 0; pass < 6; pass++)
         {
-            // Recompute the weighted target each pass so it tracks the
-            // effector's current position (which moves after each rotation).
             var weightedTarget = Vector3.Lerp(effector.position, target, clampedWeight);
 
             for (var jointIndex = chain.Length - 2; jointIndex >= 0; jointIndex--)
@@ -500,7 +834,7 @@ public static class MotionGenPostProcessor
                     continue;
 
                 var deltaRotation = Quaternion.FromToRotation(toEffector, toTarget);
-                joint.rotation = Quaternion.Slerp(Quaternion.identity, deltaRotation, 0.9f) * joint.rotation;
+                joint.rotation = Quaternion.Slerp(Quaternion.identity, deltaRotation, 0.85f) * joint.rotation;
             }
         }
     }
@@ -512,11 +846,13 @@ public static class MotionGenPostProcessor
             MotionGenContactLimb.LeftFoot => CompactTransforms(
                 animator.GetBoneTransform(HumanBodyBones.LeftUpperLeg),
                 animator.GetBoneTransform(HumanBodyBones.LeftLowerLeg),
-                animator.GetBoneTransform(HumanBodyBones.LeftFoot)),
+                animator.GetBoneTransform(HumanBodyBones.LeftFoot),
+                animator.GetBoneTransform(HumanBodyBones.LeftToes)),
             MotionGenContactLimb.RightFoot => CompactTransforms(
                 animator.GetBoneTransform(HumanBodyBones.RightUpperLeg),
                 animator.GetBoneTransform(HumanBodyBones.RightLowerLeg),
-                animator.GetBoneTransform(HumanBodyBones.RightFoot)),
+                animator.GetBoneTransform(HumanBodyBones.RightFoot),
+                animator.GetBoneTransform(HumanBodyBones.RightToes)),
             MotionGenContactLimb.LeftHand => CompactTransforms(
                 animator.GetBoneTransform(HumanBodyBones.LeftShoulder),
                 animator.GetBoneTransform(HumanBodyBones.LeftUpperArm),
@@ -527,6 +863,26 @@ public static class MotionGenPostProcessor
                 animator.GetBoneTransform(HumanBodyBones.RightUpperArm),
                 animator.GetBoneTransform(HumanBodyBones.RightLowerArm),
                 animator.GetBoneTransform(HumanBodyBones.RightHand)),
+            _ => null
+        };
+    }
+
+    /// <summary>
+    /// Returns the two-bone IK chain for a foot limb: [upperLeg, lowerLeg, foot(ankle)].
+    /// This excludes the toe so the analytical two-bone solver targets the ankle joint.
+    /// </summary>
+    private static Transform[] GetTwoBoneChain(Animator animator, MotionGenContactLimb limb)
+    {
+        return limb switch
+        {
+            MotionGenContactLimb.LeftFoot => CompactTransforms(
+                animator.GetBoneTransform(HumanBodyBones.LeftUpperLeg),
+                animator.GetBoneTransform(HumanBodyBones.LeftLowerLeg),
+                animator.GetBoneTransform(HumanBodyBones.LeftFoot)),
+            MotionGenContactLimb.RightFoot => CompactTransforms(
+                animator.GetBoneTransform(HumanBodyBones.RightUpperLeg),
+                animator.GetBoneTransform(HumanBodyBones.RightLowerLeg),
+                animator.GetBoneTransform(HumanBodyBones.RightFoot)),
             _ => null
         };
     }
@@ -616,10 +972,28 @@ public static class MotionGenPostProcessor
     {
         return limb switch
         {
-            MotionGenContactLimb.LeftFoot => animator.GetBoneTransform(HumanBodyBones.LeftFoot),
-            MotionGenContactLimb.RightFoot => animator.GetBoneTransform(HumanBodyBones.RightFoot),
+            // Use toe bones for feet — these are the actual ground-contact points.
+            MotionGenContactLimb.LeftFoot => animator.GetBoneTransform(HumanBodyBones.LeftToes)
+                ?? animator.GetBoneTransform(HumanBodyBones.LeftFoot),
+            MotionGenContactLimb.RightFoot => animator.GetBoneTransform(HumanBodyBones.RightToes)
+                ?? animator.GetBoneTransform(HumanBodyBones.RightFoot),
             MotionGenContactLimb.LeftHand => animator.GetBoneTransform(HumanBodyBones.LeftHand),
             MotionGenContactLimb.RightHand => animator.GetBoneTransform(HumanBodyBones.RightHand),
+            _ => null
+        };
+    }
+
+    /// <summary>
+    /// Returns the ankle bone for foot limbs — used as the IK target for
+    /// two-bone IK (hip→knee→ankle), after which the foot is oriented to
+    /// plant the toe at the contact anchor.
+    /// </summary>
+    private static Transform GetFootAnkleBone(Animator animator, MotionGenContactLimb limb)
+    {
+        return limb switch
+        {
+            MotionGenContactLimb.LeftFoot => animator.GetBoneTransform(HumanBodyBones.LeftFoot),
+            MotionGenContactLimb.RightFoot => animator.GetBoneTransform(HumanBodyBones.RightFoot),
             _ => null
         };
     }
@@ -706,21 +1080,24 @@ public static class MotionGenPostProcessor
         return result;
     }
 
-    private static Vector3[] SmoothVectors(Vector3[] values, int window, float blend)
+    private static Vector3[] SmoothVectors(Vector3[] values, int window, float blend, bool useGaussian = true)
     {
         var smoothed = new Vector3[values.Length];
+        var weights = useGaussian ? BuildGaussianWeights(window) : null;
+
         for (var index = 0; index < values.Length; index++)
         {
             var average = Vector3.zero;
-            var count = 0;
+            var totalWeight = 0f;
             for (var offset = -window; offset <= window; offset++)
             {
                 var sampleIndex = Mathf.Clamp(index + offset, 0, values.Length - 1);
-                average += values[sampleIndex];
-                count++;
+                var w = useGaussian ? weights[offset + window] : 1f;
+                average += values[sampleIndex] * w;
+                totalWeight += w;
             }
 
-            average /= Mathf.Max(1, count);
+            average /= Mathf.Max(0.0001f, totalWeight);
             smoothed[index] = Vector3.Lerp(values[index], average, blend);
         }
 
@@ -797,26 +1174,29 @@ public static class MotionGenPostProcessor
         return Mathf.Lerp(ordered[lowerIndex], ordered[upperIndex], t);
     }
 
-    private static float[][] SmoothMuscles(float[][] values, int window, float blend)
+    private static float[][] SmoothMuscles(float[][] values, int window, float blend, bool useGaussian = true)
     {
         var smoothed = values.Select(frame => (float[])frame.Clone()).ToArray();
         if (values.Length == 0)
             return smoothed;
+
+        var weights = useGaussian ? BuildGaussianWeights(window) : null;
 
         for (var muscle = 0; muscle < HumanTrait.MuscleCount; muscle++)
         {
             for (var frameIndex = 0; frameIndex < values.Length; frameIndex++)
             {
                 var average = 0f;
-                var count = 0;
+                var totalWeight = 0f;
                 for (var offset = -window; offset <= window; offset++)
                 {
                     var sampleIndex = Mathf.Clamp(frameIndex + offset, 0, values.Length - 1);
-                    average += values[sampleIndex][muscle];
-                    count++;
+                    var w = useGaussian ? weights[offset + window] : 1f;
+                    average += values[sampleIndex][muscle] * w;
+                    totalWeight += w;
                 }
 
-                average /= Mathf.Max(1, count);
+                average /= Mathf.Max(0.0001f, totalWeight);
                 smoothed[frameIndex][muscle] = Mathf.Lerp(values[frameIndex][muscle], average, blend);
             }
         }
@@ -1305,21 +1685,24 @@ public static class MotionGenPostProcessor
         return totalLength;
     }
 
-    private static float[] SmoothFloats(float[] values, int window, float blend)
+    private static float[] SmoothFloats(float[] values, int window, float blend, bool useGaussian = true)
     {
         var smoothed = new float[values.Length];
+        var weights = useGaussian ? BuildGaussianWeights(window) : null;
+
         for (var index = 0; index < values.Length; index++)
         {
             var average = 0f;
-            var count = 0;
+            var totalWeight = 0f;
             for (var offset = -window; offset <= window; offset++)
             {
                 var sampleIndex = Mathf.Clamp(index + offset, 0, values.Length - 1);
-                average += values[sampleIndex];
-                count++;
+                var w = useGaussian ? weights[offset + window] : 1f;
+                average += values[sampleIndex] * w;
+                totalWeight += w;
             }
 
-            average /= Mathf.Max(1, count);
+            average /= Mathf.Max(0.0001f, totalWeight);
             smoothed[index] = Mathf.Lerp(values[index], average, blend);
         }
 
@@ -1328,6 +1711,57 @@ public static class MotionGenPostProcessor
             smoothed[0] = values[0];
             smoothed[smoothed.Length - 1] = values[values.Length - 1];
         }
+
+        return smoothed;
+    }
+
+    private static float[] BuildGaussianWeights(int window)
+    {
+        var size = 2 * window + 1;
+        var weights = new float[size];
+        var sigma = Mathf.Max(0.5f, window / 2f);
+        for (var i = 0; i < size; i++)
+        {
+            var x = i - window;
+            weights[i] = Mathf.Exp(-0.5f * (x * x) / (sigma * sigma));
+        }
+        return weights;
+    }
+
+    /// <summary>
+    /// Smooths root Y values but masks out frames that are inside active
+    /// contact windows so the deliberate root Y corrections from IK
+    /// reachability are preserved.
+    /// </summary>
+    private static float[] SmoothRootYSelective(
+        float[] rootYValues,
+        int window,
+        float blend,
+        List<ResolvedContact> resolvedContacts,
+        bool useGaussian)
+    {
+        var smoothed = SmoothFloats(rootYValues, window, blend, useGaussian);
+
+        if (resolvedContacts == null || resolvedContacts.Count == 0)
+            return smoothed;
+
+        // Build a per-frame mask: 1.0 = fully inside contact, 0.0 = free.
+        var contactMask = new float[rootYValues.Length];
+        foreach (var contact in resolvedContacts)
+        {
+            if (contact.window == null || !contact.window.enabled)
+                continue;
+            if (contact.window.limb != MotionGenContactLimb.LeftFoot
+                && contact.window.limb != MotionGenContactLimb.RightFoot)
+                continue;
+
+            for (var i = contact.startFrameIndex; i <= contact.endFrameIndex && i < contactMask.Length; i++)
+                contactMask[i] = 1f;
+        }
+
+        // Blend: inside contacts keep the original (IK-corrected) value.
+        for (var i = 0; i < rootYValues.Length; i++)
+            smoothed[i] = Mathf.Lerp(smoothed[i], rootYValues[i], contactMask[i]);
 
         return smoothed;
     }

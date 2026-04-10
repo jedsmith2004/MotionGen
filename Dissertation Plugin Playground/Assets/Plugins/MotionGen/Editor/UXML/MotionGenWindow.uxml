@@ -7,6 +7,7 @@
         <!-- Toolbar -->
         <ui:VisualElement name="toolbar" class="mg-toolbar">
             <ui:Label name="toolbar__title" text="MotionGen" class="mg-toolbar__title" />
+            <ui:Label name="toolbar__planner-badge" text="Planner Off" class="mg-toolbar__planner-badge mg-toolbar__planner-badge--disabled" />
             <ui:VisualElement name="toolbar__status-dot" class="mg-status-dot mg-status-dot--unknown" />
             <ui:Label name="toolbar__status" text="Idle" class="mg-toolbar__status" />
             <ui:VisualElement class="mg-toolbar__spacer" />

@@ -6,7 +6,6 @@
 
             <ui:VisualElement class="mg-row" style="margin-bottom: 8px;">
                 <ui:Button name="compose__decompose-btn" text="Decompose with AI" class="mg-btn" />
-                <ui:Button name="compose__auto-decompose-btn" text="Auto-Decompose (Local)" class="mg-btn" tooltip="Split prompt into segments without LLM" />
                 <ui:Button name="compose__add-segment-btn" text="Add Segment" class="mg-btn" />
                 <ui:Button name="compose__clear-btn" text="Clear Plan" class="mg-btn" />
             </ui:VisualElement>

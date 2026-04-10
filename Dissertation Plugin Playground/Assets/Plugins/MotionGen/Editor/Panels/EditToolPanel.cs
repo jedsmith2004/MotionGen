@@ -12,15 +12,22 @@ using UnityEngine.UIElements;
 
 public class EditToolPanel
 {
-    private readonly MotionGenWindowV2 _window;
+    private readonly MotionGenWindow _window;
     private VisualElement _root;
-    private EnumField _modelField;
+    private VisualElement _form;
+    private VisualElement _unavailable;
+    private Label _unavailableMsg;
+    private VisualElement _installBtns;
+    private VisualElement _modelContainer;
+    private PopupField<MotionModel> _modelPopup;
     private TextField _promptField;
     private IntegerField _versionsField;
     private TextField _seedField;
     private VisualElement _rangesContainer;
     private Button _generateBtn;
     private Label _statusLabel;
+
+    private static readonly MotionModel[] EditCapableModels = { MotionModel.Momask, MotionModel.Mdm };
 
     private MotionModel _editModel = MotionModel.Mdm;
     private string _editPrompt = "";
@@ -34,7 +41,7 @@ public class EditToolPanel
         public float endSeconds;
     }
 
-    public EditToolPanel(MotionGenWindowV2 window)
+    public EditToolPanel(MotionGenWindow window)
     {
         _window = window;
     }
@@ -42,13 +49,18 @@ public class EditToolPanel
     public void Bind(VisualElement container)
     {
         container.Clear();
-        var tree = MotionGenWindowV2.LoadUxml("EditToolPanel");
+        var tree = MotionGenWindow.LoadUxml("EditToolPanel");
         if (tree != null)
             tree.CloneTree(container);
 
         _root = container;
 
-        _modelField = _root.Q<EnumField>("edit__model");
+        _form = _root.Q("edit__form");
+        _unavailable = _root.Q("edit__unavailable");
+        _unavailableMsg = _root.Q<Label>("edit__unavailable-msg");
+        _installBtns = _root.Q("edit__install-btns");
+
+        _modelContainer = _root.Q("edit__model-container");
         _promptField = _root.Q<TextField>("edit__prompt");
         _versionsField = _root.Q<IntegerField>("edit__versions");
         _seedField = _root.Q<TextField>("edit__seed");
@@ -56,7 +68,8 @@ public class EditToolPanel
         _generateBtn = _root.Q<Button>("edit__generate-btn");
         _statusLabel = _root.Q<Label>("edit__status");
 
-        _modelField?.Init(_editModel);
+        RebuildModelPopup();
+        _window.InstalledModelsChanged += RebuildModelPopup;
 
         _root.Q<Button>("edit__add-window-btn")?.RegisterCallback<ClickEvent>(_ => AddWindow());
         _root.Q<Button>("edit__full-clip-btn")?.RegisterCallback<ClickEvent>(_ => SetFullClip());
@@ -70,16 +83,16 @@ public class EditToolPanel
     {
         if (_editRangeDrafts.Count > 0) return;
         var item = _window.GetSelectedHistoryItem();
-        var clip = MotionGenWindowV2.LoadSourceClip(item);
-        var length = clip != null ? MotionGenWindowV2.GetClipLength(clip) : 2f;
+        var clip = MotionGenWindow.LoadSourceClip(item);
+        var length = clip != null ? MotionGenWindow.GetClipLength(clip) : 2f;
         _editRangeDrafts.Add(new EditRangeDraft { startSeconds = 0f, endSeconds = length });
     }
 
     private void AddWindow()
     {
         var item = _window.GetSelectedHistoryItem();
-        var clip = MotionGenWindowV2.LoadSourceClip(item);
-        var length = clip != null ? MotionGenWindowV2.GetClipLength(clip) : 2f;
+        var clip = MotionGenWindow.LoadSourceClip(item);
+        var length = clip != null ? MotionGenWindow.GetClipLength(clip) : 2f;
         _editRangeDrafts.Add(new EditRangeDraft { startSeconds = 0f, endSeconds = Mathf.Min(0.5f, length) });
         RebuildRangeRows();
     }
@@ -87,11 +100,67 @@ public class EditToolPanel
     private void SetFullClip()
     {
         var item = _window.GetSelectedHistoryItem();
-        var clip = MotionGenWindowV2.LoadSourceClip(item);
-        var length = clip != null ? MotionGenWindowV2.GetClipLength(clip) : 2f;
+        var clip = MotionGenWindow.LoadSourceClip(item);
+        var length = clip != null ? MotionGenWindow.GetClipLength(clip) : 2f;
         _editRangeDrafts.Clear();
         _editRangeDrafts.Add(new EditRangeDraft { startSeconds = 0f, endSeconds = length });
         RebuildRangeRows();
+    }
+
+    private void RebuildModelPopup()
+    {
+        if (_modelContainer == null) return;
+        _modelContainer.Clear();
+
+        var installed = _window.InstalledModels;
+        var choices = new List<MotionModel>();
+        foreach (var m in EditCapableModels)
+        {
+            if (installed.Count == 0 || installed.Contains(m))
+                choices.Add(m);
+        }
+
+        // If no edit-capable model is available, show unavailable state
+        if (installed.Count > 0 && choices.Count == 0)
+        {
+            _form?.AddToClassList("mg-hidden");
+            _unavailable?.RemoveFromClassList("mg-hidden");
+            if (_unavailableMsg != null)
+                _unavailableMsg.text = "Motion editing requires MoMask or MDM. Install at least one to use this tool.";
+
+            if (_installBtns != null)
+            {
+                _installBtns.Clear();
+                foreach (var m in EditCapableModels)
+                {
+                    if (installed.Contains(m)) continue;
+                    var modelId = m;
+                    var btn = new Button(() => _window.ShowSettingsAndInstall(modelId));
+                    btn.text = $"Install {MotionGenWindow.GetMotionModelDisplayName(m)}";
+                    btn.AddToClassList("mg-btn-primary");
+                    btn.style.height = 24;
+                    _installBtns.Add(btn);
+                }
+            }
+            return;
+        }
+
+        // At least one edit-capable model is available (or status not yet queried)
+        _form?.RemoveFromClassList("mg-hidden");
+        _unavailable?.AddToClassList("mg-hidden");
+
+        if (choices.Count == 0)
+            choices.Add(MotionModel.Mdm);
+
+        if (!choices.Contains(_editModel))
+            _editModel = choices[0];
+
+        _modelPopup = new PopupField<MotionModel>(
+            "Edit Model", choices, _editModel,
+            m => MotionGenWindow.GetMotionModelDisplayName(m),
+            m => MotionGenWindow.GetMotionModelDisplayName(m));
+
+        _modelContainer.Add(_modelPopup);
     }
 
     private void RebuildRangeRows()
@@ -133,8 +202,13 @@ public class EditToolPanel
     private void SetStatus(string msg, string type = "info")
     {
         if (_statusLabel == null) return;
-        _statusLabel.text = msg;
+        _statusLabel.text = msg ?? "";
         _statusLabel.RemoveFromClassList("mg-hidden");
+        _statusLabel.RemoveFromClassList("mg-status--info");
+        _statusLabel.RemoveFromClassList("mg-status--warning");
+        _statusLabel.RemoveFromClassList("mg-status--error");
+        _statusLabel.RemoveFromClassList("mg-status--success");
+        _statusLabel.AddToClassList($"mg-status--{type}");
     }
 
     private void SetGenerating(bool generating)
@@ -150,7 +224,7 @@ public class EditToolPanel
     private async Task GenerateEditedAsync()
     {
         var item = _window.GetSelectedHistoryItem();
-        var sourceClip = MotionGenWindowV2.LoadSourceClip(item);
+        var sourceClip = MotionGenWindow.LoadSourceClip(item);
         if (item == null || sourceClip == null) return;
 
         var animator = _window.SelectedAnimator;
@@ -161,7 +235,7 @@ public class EditToolPanel
         }
 
         // Read fields
-        if (_modelField?.value is MotionModel m) _editModel = m;
+        if (_modelPopup != null) _editModel = _modelPopup.value;
         _editPrompt = _promptField?.value ?? "";
         _editVersionCount = Mathf.Max(1, _versionsField?.value ?? 1);
         _editSeedText = _seedField?.value ?? "";
@@ -194,7 +268,7 @@ public class EditToolPanel
         var sourceSession = _window.GetSelectedSession();
         var generationName = $"{item.displayName}_edit";
         var exportDirectory = _window.ResolveExportDirectory();
-        var mirrorRootAssetPath = MotionGenWindowV2.NormalizeMirrorRootAssetPath(_window.Settings.defaultMirrorRootAssetPath);
+        var mirrorRootAssetPath = MotionGenWindow.NormalizeMirrorRootAssetPath(_window.Settings.defaultMirrorRootAssetPath);
 
         SetGenerating(true);
         SetStatus("Sending edit batch request...", "info");
@@ -217,15 +291,24 @@ public class EditToolPanel
                 throw new InvalidOperationException("Backend returned no edited motions.");
 
             var session = SaveEditedBatch(generationName, exportDirectory, mirrorRootAssetPath,
-                reply, useRandomSeed, baseSeed, sourceSession, item, _editPrompt, editRanges);
+                reply, useRandomSeed, baseSeed, sourceSession, item, sourceClip, _editPrompt, editRanges);
 
             _window.History.AddSession(session);
+            _window.TryAutoAnalyseSessionQuality(session, persistHistory: true, out var qualityMessage);
             _window.ExpandAndSelectLatest(session);
+
+            var autoApplyClip = MotionGenWindow.LoadPreferredClip(session.items.FirstOrDefault());
+            if (_window.Settings.autoApplyOnGenerate && _window.SelectedAnimator != null && autoApplyClip != null)
+                _window.ApplyGeneratedClip(autoApplyClip);
+
             _window.RefreshLibrary();
             _window.ShowClipInspector(session.id, session.items[0].id);
 
-            SetStatus($"Generated {session.items.Count} edited variant(s).", "success");
-            _window.Status = $"Generated {session.items.Count} edited variant(s).";
+            var statusMessage = MotionGenWindow.CombineStatusMessage(
+                $"Generated {session.items.Count} edited variant(s).",
+                qualityMessage);
+            SetStatus(statusMessage, "success");
+            _window.Status = statusMessage;
         }
         catch (RpcException ex)
         {
@@ -247,7 +330,7 @@ public class EditToolPanel
 
     private List<EditRange> BuildEditRanges(AnimationClip sourceClip)
     {
-        var maxTime = MotionGenWindowV2.GetClipLength(sourceClip);
+        var maxTime = MotionGenWindow.GetClipLength(sourceClip);
         var result = new List<EditRange>();
         foreach (var draft in _editRangeDrafts)
         {
@@ -263,95 +346,19 @@ public class EditToolPanel
     private static bool TryBuildSourceMotionJointSequence(AnimationClip sourceClip, int sampleFps, Animator animator,
         out MotionJointSequence sequence, out string error)
     {
-        sequence = null;
-        error = null;
-
-        if (animator == null || !animator.isHuman)
-        {
-            error = "A selected humanoid Animator is required to sample source joints.";
-            return false;
-        }
-
-        var joints = ResolveEditJointTransforms(animator, out error);
-        if (joints == null) return false;
-
-        var fps = Mathf.Max(1, sampleFps);
-        var frameCount = Mathf.Max(4, Mathf.CeilToInt(MotionGenWindowV2.GetClipLength(sourceClip) * fps) + 1);
-        var positions = new List<float>(frameCount * joints.Length * 3);
-
-        var go = animator.gameObject;
-        AnimationMode.StartAnimationMode();
-        try
-        {
-            for (var frame = 0; frame < frameCount; frame++)
-            {
-                var time = Mathf.Min(MotionGenWindowV2.GetClipLength(sourceClip), frame / (float)fps);
-                AnimationMode.SampleAnimationClip(go, sourceClip, time);
-
-                foreach (var t in joints)
-                {
-                    if (t == null)
-                    {
-                        error = "Missing humanoid transform while sampling source motion.";
-                        return false;
-                    }
-                    var p = t.position;
-                    positions.Add(p.x);
-                    positions.Add(p.y);
-                    positions.Add(p.z);
-                }
-            }
-        }
-        finally
-        {
-            AnimationMode.StopAnimationMode();
-            animator.Rebind();
-            animator.Update(0f);
-        }
-
-        sequence = new MotionJointSequence { Fps = fps, FrameCount = frameCount, JointCount = joints.Length };
-        sequence.JointPositions.Add(positions);
-        return true;
-    }
-
-    private static Transform[] ResolveEditJointTransforms(Animator animator, out string error)
-    {
-        error = null;
-        var required = new[]
-        {
-            HumanBodyBones.Hips, HumanBodyBones.LeftUpperLeg, HumanBodyBones.RightUpperLeg,
-            HumanBodyBones.Spine, HumanBodyBones.LeftLowerLeg, HumanBodyBones.RightLowerLeg,
-            HumanBodyBones.Chest, HumanBodyBones.LeftFoot, HumanBodyBones.RightFoot,
-            HumanBodyBones.UpperChest, HumanBodyBones.LeftToes, HumanBodyBones.RightToes,
-            HumanBodyBones.Neck, HumanBodyBones.LeftShoulder, HumanBodyBones.RightShoulder,
-            HumanBodyBones.Head, HumanBodyBones.LeftUpperArm, HumanBodyBones.RightUpperArm,
-            HumanBodyBones.LeftLowerArm, HumanBodyBones.RightLowerArm,
-            HumanBodyBones.LeftHand, HumanBodyBones.RightHand
-        };
-
-        var transforms = new Transform[required.Length];
-        for (var i = 0; i < required.Length; i++)
-        {
-            var bone = required[i];
-            var t = animator.GetBoneTransform(bone);
-            if (t == null && bone == HumanBodyBones.UpperChest)
-                t = animator.GetBoneTransform(HumanBodyBones.Chest);
-            if (t == null) { error = $"Selected humanoid is missing bone mapping for {bone}."; return null; }
-            transforms[i] = t;
-        }
-        return transforms;
+        return MotionGenPoseSampler.TrySampleClipSequence(sourceClip, sampleFps, animator, out sequence, out error);
     }
 
     private MotionGenGenerationSession SaveEditedBatch(string generationName, string exportDirectory,
         string mirrorRootAssetPath, BatchEditReply reply, bool useRandomSeed, int baseSeed,
         MotionGenGenerationSession sourceSession, MotionGenGenerationItem sourceItem,
-        string editPrompt, List<EditRange> editRanges)
+        AnimationClip sourceClip, string editPrompt, List<EditRange> editRanges)
     {
         Directory.CreateDirectory(exportDirectory);
 
         var sessionId = $"{DateTime.UtcNow:yyyyMMdd_HHmmss_fff}_{Guid.NewGuid():N}".Substring(0, 24);
-        var mirrorSessionAssetPath = MotionGenWindowV2.EnsureAssetFolder(
-            $"{mirrorRootAssetPath}/{MotionGenWindowV2.SanitizeFileName(generationName)}_{sessionId}");
+        var mirrorSessionAssetPath = MotionGenWindow.EnsureAssetFolder(
+            $"{mirrorRootAssetPath}/{MotionGenWindow.SanitizeFileName(generationName)}_{sessionId}");
 
         var session = new MotionGenGenerationSession
         {
@@ -374,8 +381,8 @@ public class EditToolPanel
             if (itemReply.Format != MotionFormat.Bvh)
                 throw new InvalidOperationException($"Unexpected format: {itemReply.Format}");
 
-            var baseName = MotionGenWindowV2.BuildVersionBaseName(generationName, i);
-            var externalPath = MotionGenWindowV2.GetUniqueExternalFilePath(Path.Combine(exportDirectory, $"{baseName}.bvh"));
+            var baseName = MotionGenWindow.BuildVersionBaseName(generationName, i);
+            var externalPath = MotionGenWindow.GetUniqueExternalFilePath(Path.Combine(exportDirectory, $"{baseName}.bvh"));
             var mirrorBvhAssetPath = AssetDatabase.GenerateUniqueAssetPath($"{mirrorSessionAssetPath}/{baseName}.bvh");
 
             File.WriteAllBytes(externalPath, itemReply.Data.ToByteArray());
@@ -390,7 +397,9 @@ public class EditToolPanel
             if (!BvhToAnimConverter.TryConvertBvhAssetToAnim(p.mirrorBvhAssetPath, out var clip, out var clipAssetPath))
                 throw new InvalidOperationException($"BVH import failed for {p.mirrorBvhAssetPath}.");
 
-            var meta = MotionGenWindowV2.ParseMeta(p.replyItem.Meta);
+            var meta = MotionGenWindow.ParseMeta(p.replyItem.Meta);
+            var windowOffset = meta?.window_start_seconds ?? 0f;
+            TransferOriginalMotion(sourceClip, clip, editRanges, windowOffset);
             session.items.Add(new MotionGenGenerationItem
             {
                 id = Guid.NewGuid().ToString("N"),
@@ -414,6 +423,117 @@ public class EditToolPanel
         }
 
         return session;
+    }
+
+    private const int BlendFrames = 4;
+
+    private static readonly System.Collections.Generic.HashSet<string> RootCurveProps = new()
+    {
+        "RootT.x", "RootT.y", "RootT.z",
+        "RootQ.x", "RootQ.y", "RootQ.z", "RootQ.w"
+    };
+
+    private static void TransferOriginalMotion(AnimationClip sourceClip, AnimationClip editedClip,
+        List<EditRange> editRanges, float windowStartSeconds)
+    {
+        if (sourceClip == null || editedClip == null || editRanges == null || editRanges.Count == 0)
+            return;
+
+        var editFps = Mathf.Max(1f, editedClip.frameRate);
+        var editLength = Mathf.Max(0.001f, editedClip.length);
+        var sourceLength = Mathf.Max(0.001f, sourceClip.length);
+
+        // The output clip must cover the full source duration.
+        var targetFps = editFps;
+        var targetLength = sourceLength;
+        var frameCount = Mathf.Max(2, Mathf.RoundToInt(targetLength * targetFps) + 1);
+
+        // Merge ALL curves from the source clip so unedited regions retain the exact original pose.
+        var srcBindings = AnimationUtility.GetCurveBindings(sourceClip);
+        foreach (var binding in srcBindings)
+        {
+            var srcCurve = AnimationUtility.GetEditorCurve(sourceClip, binding);
+            if (srcCurve == null)
+                continue;
+
+            // Root curves (RootT, RootQ) always come from the source – the model reconstructs
+            // root by integrating velocity from the origin so its root trajectory is in a
+            // completely different coordinate space.  Keeping the source root ensures the
+            // character stays on its original path; only body-pose (muscle) curves are blended.
+            if (RootCurveProps.Contains(binding.propertyName))
+            {
+                AnimationUtility.SetEditorCurve(editedClip, binding, srcCurve);
+                continue;
+            }
+
+            var editCurve = AnimationUtility.GetEditorCurve(editedClip, binding);
+
+            var mergedCurve = new AnimationCurve();
+            for (var frame = 0; frame < frameCount; frame++)
+            {
+                var time = Mathf.Min(targetLength, frame / targetFps);
+                var srcVal = srcCurve.Evaluate(Mathf.Min(sourceLength, time));
+
+                // The edited clip covers [windowStartSeconds .. windowStartSeconds + editLength]
+                // in the source timeline. Map source time into the edited clip's local time.
+                var editLocalTime = time - windowStartSeconds;
+                float val;
+                if (editCurve != null && editLocalTime >= 0f && editLocalTime <= editLength)
+                {
+                    var editVal = editCurve.Evaluate(editLocalTime);
+                    var editWeight = ComputeEditWeight(time, editRanges, targetLength, targetFps);
+                    val = Mathf.Lerp(srcVal, editVal, editWeight);
+                }
+                else
+                {
+                    val = srcVal;
+                }
+
+                mergedCurve.AddKey(new Keyframe(time, val));
+            }
+
+            AnimationUtility.SetEditorCurve(editedClip, binding, mergedCurve);
+        }
+
+        // Remove any curves present in the edited clip but not in the source (model artifacts).
+        var editBindings = AnimationUtility.GetCurveBindings(editedClip);
+        var srcBindingSet = new System.Collections.Generic.HashSet<EditorCurveBinding>(srcBindings);
+        foreach (var binding in editBindings)
+        {
+            if (!srcBindingSet.Contains(binding))
+                AnimationUtility.SetEditorCurve(editedClip, binding, null);
+        }
+
+        editedClip.EnsureQuaternionContinuity();
+        EditorUtility.SetDirty(editedClip);
+    }
+
+    private static float ComputeEditWeight(float time, List<EditRange> editRanges, float clipLength, float fps)
+    {
+        var blendDuration = BlendFrames / fps;
+
+        foreach (var range in editRanges)
+        {
+            var start = range.StartSeconds;
+            var end = Mathf.Min(range.EndSeconds, clipLength);
+            if (end <= start)
+                continue;
+
+            if (time >= start && time <= end)
+            {
+                var distFromStart = time - start;
+                var distFromEnd = end - time;
+
+                if (distFromStart < blendDuration && start > 0f)
+                    return Mathf.Clamp01(distFromStart / blendDuration);
+                if (distFromEnd < blendDuration && end < clipLength)
+                    return Mathf.Clamp01(distFromEnd / blendDuration);
+
+                return 1f;
+            }
+        }
+
+        return 0f;
     }
 }
 #endif

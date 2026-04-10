@@ -8,11 +8,16 @@ $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $backendRoot = Resolve-Path (Join-Path $scriptDir "..")
 
 if ([string]::IsNullOrWhiteSpace($PythonExe)) {
-    $venvPython = Join-Path $backendRoot "venv\Scripts\python.exe"
-    if (Test-Path $venvPython) {
-        $PythonExe = $venvPython
-    } else {
-        $PythonExe = "python"
+    $pythonCandidates = @(
+        (Join-Path $backendRoot "env\.venv\Scripts\python.exe"),
+        (Join-Path $backendRoot "venv\Scripts\python.exe")
+    )
+    $PythonExe = "python"
+    foreach ($candidate in $pythonCandidates) {
+        if (Test-Path $candidate) {
+            $PythonExe = $candidate
+            break
+        }
     }
 }
 

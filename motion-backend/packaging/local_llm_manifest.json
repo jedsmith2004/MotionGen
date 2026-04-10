@@ -1,0 +1,53 @@
+{
+  "version": "0.1.0",
+  "models": [
+    {
+      "id": "gemma_4_e2b_local_planner",
+      "display_name": "Gemma 4 E2B Local Planner",
+      "install_root": "tools/local-llm",
+      "notes": [
+        "Installs the official llama.cpp Windows CUDA 12 runtime plus an Unsloth Gemma 4 E2B GGUF quantized for faster local planning.",
+        "This package is intended for Windows x64 systems with NVIDIA GPUs.",
+        "The planner uses the Q4_K_M text model file from Hugging Face; no multimodal projector is required for composition planning."
+      ],
+      "required_files": [
+        {
+          "path": "tools/local-llm/runtime/llama-server.exe",
+          "sha256": ""
+        },
+        {
+          "path": "tools/local-llm/models/gemma-4-E2B-it-Q4_K_M.gguf",
+          "sha256": ""
+        }
+      ],
+      "artifacts": [
+        {
+          "name": "llama_cpp_runtime",
+          "kind": "archive",
+          "url": "https://github.com/ggml-org/llama.cpp/releases/download/b8665/llama-b8665-bin-win-cuda-12.4-x64.zip",
+          "download_name": "llama-b8665-bin-win-cuda-12.4-x64.zip",
+          "output_path": "tools/local-llm/runtime",
+          "archive_format": "zip",
+          "sha256": ""
+        },
+        {
+          "name": "llama_cpp_cuda_runtime",
+          "kind": "archive",
+          "url": "https://github.com/ggml-org/llama.cpp/releases/download/b8665/cudart-llama-bin-win-cuda-12.4-x64.zip",
+          "download_name": "cudart-llama-bin-win-cuda-12.4-x64.zip",
+          "output_path": "tools/local-llm/runtime",
+          "archive_format": "zip",
+          "sha256": ""
+        },
+        {
+          "name": "gemma_4_e2b_q4_k_m",
+          "kind": "file",
+          "url": "https://huggingface.co/unsloth/gemma-4-E2B-it-GGUF/resolve/main/gemma-4-E2B-it-Q4_K_M.gguf?download=true",
+          "download_name": "gemma-4-E2B-it-Q4_K_M.gguf",
+          "output_path": "tools/local-llm/models/gemma-4-E2B-it-Q4_K_M.gguf",
+          "sha256": ""
+        }
+      ]
+    }
+  ]
+}

@@ -8,7 +8,7 @@ using UnityEngine.UIElements;
 
 public class PostProcessToolPanel
 {
-    private readonly MotionGenWindowV2 _window;
+    private readonly MotionGenWindow _window;
     private VisualElement _root;
 
     // Settings controls
@@ -19,6 +19,7 @@ public class PostProcessToolPanel
     private Toggle _motionSmoothEnable;
     private SliderInt _motionWindow;
     private Slider _motionBlend;
+    private Toggle _gaussianSmoothing;
     private Toggle _contactEnable;
     private Toggle _contactFeet;
     private Toggle _contactHands;
@@ -26,6 +27,9 @@ public class PostProcessToolPanel
     private Slider _heightThreshold;
     private Slider _minDuration;
     private SliderInt _ikIterations;
+    private Toggle _groundEnable;
+    private Slider _groundPlaneY;
+    private Slider _maxRootDrop;
 
     // Contact review
     private VisualElement _contactsContainer;
@@ -33,14 +37,14 @@ public class PostProcessToolPanel
     private Label _statusLabel;
     private Label _activeLabel;
 
-    public PostProcessToolPanel(MotionGenWindowV2 window)
+    public PostProcessToolPanel(MotionGenWindow window)
     {
         _window = window;
     }
 
     public void Bind(VisualElement container)
     {
-        var tree = MotionGenWindowV2.LoadUxml("PostProcessToolPanel");
+        var tree = MotionGenWindow.LoadUxml("PostProcessToolPanel");
         if (tree != null)
             tree.CloneTree(container);
 
@@ -57,19 +61,19 @@ public class PostProcessToolPanel
         if (sourceField != null)
         {
             sourceField.objectType = typeof(AnimationClip);
-            sourceField.value = MotionGenWindowV2.LoadSourceClip(item);
+            sourceField.value = MotionGenWindow.LoadSourceClip(item);
             sourceField.SetEnabled(false);
         }
         if (refField != null)
         {
             refField.objectType = typeof(AnimationClip);
-            refField.value = MotionGenWindowV2.LoadReferenceClip(item);
+            refField.value = MotionGenWindow.LoadReferenceClip(item);
             refField.SetEnabled(false);
         }
         if (procField != null)
         {
             procField.objectType = typeof(AnimationClip);
-            procField.value = MotionGenWindowV2.LoadProcessedClip(item);
+            procField.value = MotionGenWindow.LoadProcessedClip(item);
             procField.SetEnabled(false);
         }
 
@@ -83,6 +87,7 @@ public class PostProcessToolPanel
         _motionSmoothEnable = _root.Q<Toggle>("post__motion-smooth-enable");
         _motionWindow = _root.Q<SliderInt>("post__motion-window");
         _motionBlend = _root.Q<Slider>("post__motion-blend");
+        _gaussianSmoothing = _root.Q<Toggle>("post__gaussian-smoothing");
         _contactEnable = _root.Q<Toggle>("post__contact-enable");
         _contactFeet = _root.Q<Toggle>("post__contact-feet");
         _contactHands = _root.Q<Toggle>("post__contact-hands");
@@ -90,6 +95,9 @@ public class PostProcessToolPanel
         _heightThreshold = _root.Q<Slider>("post__height-threshold");
         _minDuration = _root.Q<Slider>("post__min-duration");
         _ikIterations = _root.Q<SliderInt>("post__ik-iterations");
+        _groundEnable = _root.Q<Toggle>("post__ground-enable");
+        _groundPlaneY = _root.Q<Slider>("post__ground-plane-y");
+        _maxRootDrop = _root.Q<Slider>("post__max-root-drop");
 
         _contactsContainer = _root.Q("post__contacts-container");
         _noContactsLabel = _root.Q<Label>("post__no-contacts");
@@ -124,6 +132,7 @@ public class PostProcessToolPanel
         SetToggle(_motionSmoothEnable, s.enableMotionSmoothing);
         SetSliderInt(_motionWindow, s.motionSmoothingWindow);
         SetSlider(_motionBlend, s.motionSmoothingBlend);
+        SetToggle(_gaussianSmoothing, s.useGaussianSmoothing);
         SetToggle(_contactEnable, s.enableContactLocking);
         SetToggle(_contactFeet, s.contactLockFeet);
         SetToggle(_contactHands, s.contactLockHands);
@@ -131,6 +140,9 @@ public class PostProcessToolPanel
         SetSlider(_heightThreshold, s.contactHeightThreshold);
         SetSlider(_minDuration, s.contactMinDuration);
         SetSliderInt(_ikIterations, s.ikIterations);
+        SetToggle(_groundEnable, s.enableGroundEnforcement);
+        SetSlider(_groundPlaneY, s.groundPlaneY);
+        SetSlider(_maxRootDrop, s.maxRootYDropFraction);
     }
 
     private void RegisterSettingsCallbacks(MotionGenGenerationItem item)
@@ -155,6 +167,7 @@ public class PostProcessToolPanel
         _motionSmoothEnable?.RegisterValueChangedCallback(_ => saveAction());
         _motionWindow?.RegisterValueChangedCallback(_ => saveAction());
         _motionBlend?.RegisterValueChangedCallback(_ => saveAction());
+        _gaussianSmoothing?.RegisterValueChangedCallback(_ => saveAction());
         _contactEnable?.RegisterValueChangedCallback(_ => saveAction());
         _contactFeet?.RegisterValueChangedCallback(_ => saveAction());
         _contactHands?.RegisterValueChangedCallback(_ => saveAction());
@@ -162,6 +175,9 @@ public class PostProcessToolPanel
         _heightThreshold?.RegisterValueChangedCallback(_ => saveAction());
         _minDuration?.RegisterValueChangedCallback(_ => saveAction());
         _ikIterations?.RegisterValueChangedCallback(_ => saveAction());
+        _groundEnable?.RegisterValueChangedCallback(_ => saveAction());
+        _groundPlaneY?.RegisterValueChangedCallback(_ => saveAction());
+        _maxRootDrop?.RegisterValueChangedCallback(_ => saveAction());
     }
 
     private void SaveSettingsToItem(MotionGenGenerationItem item)
@@ -176,6 +192,7 @@ public class PostProcessToolPanel
         s.enableMotionSmoothing = _motionSmoothEnable?.value ?? s.enableMotionSmoothing;
         s.motionSmoothingWindow = _motionWindow?.value ?? s.motionSmoothingWindow;
         s.motionSmoothingBlend = _motionBlend?.value ?? s.motionSmoothingBlend;
+        s.useGaussianSmoothing = _gaussianSmoothing?.value ?? s.useGaussianSmoothing;
         s.enableContactLocking = _contactEnable?.value ?? s.enableContactLocking;
         s.contactLockFeet = _contactFeet?.value ?? s.contactLockFeet;
         s.contactLockHands = _contactHands?.value ?? s.contactLockHands;
@@ -183,13 +200,16 @@ public class PostProcessToolPanel
         s.contactHeightThreshold = _heightThreshold?.value ?? s.contactHeightThreshold;
         s.contactMinDuration = _minDuration?.value ?? s.contactMinDuration;
         s.ikIterations = _ikIterations?.value ?? s.ikIterations;
+        s.enableGroundEnforcement = _groundEnable?.value ?? s.enableGroundEnforcement;
+        s.groundPlaneY = _groundPlaneY?.value ?? s.groundPlaneY;
+        s.maxRootYDropFraction = _maxRootDrop?.value ?? s.maxRootYDropFraction;
         s.EnsureDefaults();
     }
 
     private void DetectContacts()
     {
         var item = _window.GetSelectedHistoryItem();
-        var sourceClip = MotionGenWindowV2.LoadSourceClip(item);
+        var sourceClip = MotionGenWindow.LoadSourceClip(item);
         var animator = _window.SelectedAnimator;
         if (item == null || sourceClip == null || animator == null)
         {
@@ -228,7 +248,7 @@ public class PostProcessToolPanel
     private void ApplyPostProcessing()
     {
         var item = _window.GetSelectedHistoryItem();
-        var sourceClip = MotionGenWindowV2.LoadSourceClip(item);
+        var sourceClip = MotionGenWindow.LoadSourceClip(item);
         var animator = _window.SelectedAnimator;
         if (item == null || sourceClip == null || animator == null)
         {
@@ -260,7 +280,7 @@ public class PostProcessToolPanel
         item.reviewedContactWindows = result.contactWindows ?? item.reviewedContactWindows;
         PersistState(item);
 
-        var processedClip = MotionGenWindowV2.LoadProcessedClip(item);
+        var processedClip = MotionGenWindow.LoadProcessedClip(item);
         if (processedClip != null)
         {
             _window.ApplyGeneratedClip(processedClip);
@@ -323,7 +343,7 @@ public class PostProcessToolPanel
     private void UpdateActiveLabel(MotionGenGenerationItem item)
     {
         if (_activeLabel == null) return;
-        _activeLabel.text = MotionGenWindowV2.HasFreshProcessedClip(item) ? "Active: Processed" : "Active: Source";
+        _activeLabel.text = MotionGenWindow.HasFreshProcessedClip(item) ? "Active: Processed" : "Active: Source";
     }
 
     private void PersistState(MotionGenGenerationItem item)

@@ -104,6 +104,33 @@ public class MotionClient : IDisposable
         return await _client.EditBatchAsync(req);
     }
 
+    public async Task<BatchInbetweenReply> InbetweenBatchAsync(
+        string prompt,
+        int fps,
+        float fillDuration,
+        int count,
+        bool useRandomSeed,
+        int seed,
+        MotionJointSequence startPose,
+        MotionJointSequence endPose)
+    {
+        var req = new BatchInbetweenRequest
+        {
+            Prompt = prompt,
+            Fps = fps,
+            FillDurationSeconds = fillDuration,
+            Count = count,
+            UseRandomSeed = useRandomSeed,
+            Seed = seed,
+            Format = MotionFormat.Bvh,
+            Model = MotionModel.Momask,
+            StartPose = startPose,
+            EndPose = endPose,
+        };
+
+        return await _client.InbetweenBatchAsync(req);
+    }
+
     public void Dispose()
     {
         _channel?.ShutdownAsync().Wait();

@@ -2,20 +2,29 @@
     <ui:VisualElement style="padding: 4px;">
         <ui:Label text="Non-destructive edit: generate new variants for selected time windows." class="mg-status mg-status--info" style="margin-bottom: 8px;" />
 
-        <uie:EnumField name="edit__model" label="Edit Model" class="mg-field" />
-        <ui:TextField name="edit__prompt" label="Edit Prompt" class="mg-field" />
-        <ui:IntegerField name="edit__versions" label="Versions" value="1" class="mg-field" />
-        <ui:TextField name="edit__seed" label="Seed (blank = random)" class="mg-field" />
-
-        <ui:Label text="Time Windows" class="mg-section-header" style="margin-top: 8px;" />
-        <ui:VisualElement name="edit__ranges-container" />
-
-        <ui:VisualElement class="mg-row" style="margin-top: 4px;">
-            <ui:Button name="edit__add-window-btn" text="Add Window" class="mg-btn" />
-            <ui:Button name="edit__full-clip-btn" text="Full Clip" class="mg-btn" />
+        <!-- Shown when no edit-capable model is installed -->
+        <ui:VisualElement name="edit__unavailable" class="mg-hidden" style="margin-top: 8px;">
+            <ui:Label name="edit__unavailable-msg" class="mg-status mg-status--warning" style="white-space: normal;" />
+            <ui:VisualElement name="edit__install-btns" class="mg-row" style="margin-top: 6px;" />
         </ui:VisualElement>
 
-        <ui:Button name="edit__generate-btn" text="Generate Edited Variants" class="mg-btn-primary" />
+        <!-- Normal edit form -->
+        <ui:VisualElement name="edit__form">
+            <ui:VisualElement name="edit__model-container" class="mg-field" />
+            <ui:TextField name="edit__prompt" label="Edit Prompt" class="mg-field" />
+            <ui:IntegerField name="edit__versions" label="Versions" value="1" class="mg-field" />
+            <ui:TextField name="edit__seed" label="Seed (blank = random)" class="mg-field" />
+
+            <ui:Label text="Time Windows" class="mg-section-header" style="margin-top: 8px;" />
+            <ui:VisualElement name="edit__ranges-container" />
+
+            <ui:VisualElement class="mg-row" style="margin-top: 4px;">
+                <ui:Button name="edit__add-window-btn" text="Add Window" class="mg-btn" />
+                <ui:Button name="edit__full-clip-btn" text="Full Clip" class="mg-btn" />
+            </ui:VisualElement>
+
+            <ui:Button name="edit__generate-btn" text="Generate Edited Variants" class="mg-btn-primary" />
+        </ui:VisualElement>
 
         <ui:Label name="edit__status" class="mg-status mg-hidden" />
     </ui:VisualElement>

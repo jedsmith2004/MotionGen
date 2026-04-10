@@ -216,6 +216,33 @@
     margin-left: var(--mg-space-md);
 }
 
+.mg-inspector__manage {
+    padding: 0 var(--mg-space-md) var(--mg-space-md) var(--mg-space-md);
+}
+
+.mg-inspector__manage-row {
+    flex-direction: row;
+    align-items: flex-end;
+}
+
+.mg-inspector__name-field {
+    flex-grow: 1;
+    margin-right: var(--mg-space-sm);
+}
+
+.mg-inspector__name-field > Label {
+    min-width: 42px;
+}
+
+.mg-inspector__manage-actions {
+    flex-direction: row;
+    align-items: center;
+}
+
+.mg-inspector__manage-actions > Button {
+    margin-left: var(--mg-space-sm);
+}
+
 .mg-inspector__badges {
     flex-direction: row;
     flex-wrap: wrap;
@@ -260,6 +287,42 @@
 .mg-badge--edited {
     background-color: rgba(255, 152, 0, 0.2);
     color: #FFB74D;
+}
+
+.mg-badge--quality {
+    background-color: rgba(255, 213, 79, 0.18);
+    color: #FFD54F;
+}
+
+.mg-quality-summary {
+    flex-grow: 1;
+    -unity-font-style: bold;
+    color: var(--mg-text-primary);
+}
+
+.mg-quality-metric {
+    margin-top: var(--mg-space-sm);
+}
+
+.mg-quality-metric__header {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--mg-space-xs);
+}
+
+.mg-quality-metric__label {
+    color: var(--mg-text-primary);
+    font-size: var(--mg-font-size-sm);
+}
+
+.mg-quality-metric__value {
+    color: var(--mg-text-secondary);
+    font-size: var(--mg-font-size-sm);
+}
+
+.mg-quality-metric__progress {
+    height: 18px;
 }
 
 /* ── Tool tabs (inline within clip inspector) ── */

@@ -1,4 +1,6 @@
+import os
 import sys
+import threading
 from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
@@ -18,6 +20,9 @@ _CONFLICTING_MODULE_PREFIXES = (
     "visualization",
 )
 
+_MODEL_IMPORT_LOCK = threading.RLock()
+_CWD_LOCK = threading.RLock()
+
 
 def purge_conflicting_modules() -> None:
     to_remove = [
@@ -34,19 +39,31 @@ def purge_conflicting_modules() -> None:
 
 @contextmanager
 def isolated_model_path(model_dir: Path, blocked_dirs: tuple[Path, ...] = ()) -> Iterator[None]:
-    original_path = sys.path.copy()
-    blocked_prefixes = tuple(str(path) for path in blocked_dirs)
-    sys.path = [
-        path
-        for path in sys.path
-        if path != str(model_dir) and not any(path.startswith(prefix) for prefix in blocked_prefixes)
-    ]
-    sys.path.insert(0, str(model_dir))
-    purge_conflicting_modules()
-    try:
-        yield
-    finally:
-        sys.path = original_path
+    with _MODEL_IMPORT_LOCK:
+        original_path = sys.path.copy()
+        blocked_prefixes = tuple(str(path) for path in blocked_dirs)
+        sys.path = [
+            path
+            for path in sys.path
+            if path != str(model_dir) and not any(path.startswith(prefix) for prefix in blocked_prefixes)
+        ]
+        sys.path.insert(0, str(model_dir))
+        purge_conflicting_modules()
+        try:
+            yield
+        finally:
+            sys.path = original_path
+
+
+@contextmanager
+def serialized_cwd(path: Path) -> Iterator[None]:
+    with _CWD_LOCK:
+        previous_cwd = Path.cwd()
+        try:
+            os.chdir(path)
+            yield
+        finally:
+            os.chdir(previous_cwd)
 
 
 @contextmanager

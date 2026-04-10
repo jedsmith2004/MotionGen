@@ -13,6 +13,17 @@ They communicate over **gRPC** on `localhost:50051`.
 
 ---
 
+## Windows Quick Start
+
+1. Follow [motion-backend/README.md](motion-backend/README.md) for the supported backend setup flow.
+2. Use [motion-backend/.env.example](motion-backend/.env.example) as the only template for local backend overrides or download credentials.
+3. Create `motion-backend/env/.venv`, install `motion-backend/env/requirements.txt`, then run `scripts/model_manager.py status --manifest packaging/backend_manifest.json`.
+4. Start the backend from the Unity Settings panel or `motion-backend/scripts/start_local_backend.ps1`.
+5. Run `motion-backend/scripts/test_ping.py` before opening generation, edit, or compose workflows.
+6. Use [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md) as the release gate for the repo-based Windows workflow.
+
+---
+
 ## Current Scope
 
 The implemented pipeline today is:
@@ -185,7 +196,7 @@ The Unity side is an editor-first workflow built around the `MotionGen` window.
 
 | File | Purpose |
 |------|---------|
-| `Assets/Plugins/MotionGen/Scripts/MotionGenWindow.cs` | Main editor window for generation, library management, preview, and path editing |
+| `Assets/Plugins/MotionGen/Editor/MotionGenWindow.cs` | Main editor window for generation, library management, preview, and path editing |
 | `Assets/Plugins/MotionGen/Scripts/MotionClient.cs` | gRPC client wrapper |
 | `Assets/Plugins/MotionGen/Scripts/MotionGenSettingsWindow.cs` | Editor settings UI and persisted defaults |
 | `Assets/Plugins/MotionGen/Scripts/MotionGenGenerationHistory.cs` | Persistent generation/session history and path-key data |
@@ -444,16 +455,18 @@ Currently relevant repo-level test and debug entry points include:
         │   └── Generated/
         └── Plugins/
             └── MotionGen/
-                └── Scripts/
-                    ├── BvhImporter.cs
-                    ├── BvhToAnimConverter.cs
-                    ├── MotionClient.cs
-                    ├── MotionGenGenerationHistory.cs
-                    ├── MotionGenSettingsWindow.cs
-                    ├── MotionGenWindow.cs
-                    └── Generated/
-                        ├── Motion.cs
-                        └── MotionGrpc.cs
+            ├── Editor/
+            │   ├── MotionGenWindow.cs
+            │   └── Panels/
+            └── Scripts/
+              ├── BvhImporter.cs
+              ├── BvhToAnimConverter.cs
+              ├── MotionClient.cs
+              ├── MotionGenGenerationHistory.cs
+              ├── MotionGenSettingsWindow.cs
+              └── Generated/
+                ├── Motion.cs
+                └── MotionGrpc.cs
 ```
 
 ---

@@ -2,13 +2,14 @@ import json
 import os
 import re
 import tempfile
+import threading
 from pathlib import Path
 from typing import Optional, Tuple
 
 import numpy as np
 import torch
 
-from model_paths import MOMASK_DIR, T2MGPT_DIR, momask_path, t2mgpt_path
+from model_paths import MOMASK_DIR, T2MGPT_DIR, momask_path, serialized_cwd, t2mgpt_path
 
 
 # Import MoMask's Joint2BVH converter with isolated path
@@ -25,6 +26,8 @@ class T2MGPTExactBvhGenerator:
 
     def __init__(self) -> None:
         self._loaded = False
+        self._load_lock = threading.Lock()
+        self._inference_lock = threading.Lock()
         self._clip_model = None
         self._vq_model = None
         self._trans_encoder = None
@@ -72,70 +75,74 @@ class T2MGPTExactBvhGenerator:
         if self._loaded:
             return
 
-        self._validate_runtime_layout()
+        with self._load_lock:
+            if self._loaded:
+                return
 
-        import clip  # type: ignore[reportMissingImports]
-        from types import SimpleNamespace
+            self._validate_runtime_layout()
 
-        # Load T2M-GPT modules with isolated path
-        with t2mgpt_path():
-            import models.t2m_trans as trans  # type: ignore[reportMissingImports]
-            import models.vqvae as vqvae  # type: ignore[reportMissingImports]
-            from utils.motion_process import recover_from_ric  # type: ignore[reportMissingImports]
+            import clip  # type: ignore[reportMissingImports]
+            from types import SimpleNamespace
 
-        clip_model, _ = clip.load("ViT-B/32", device=device, jit=False)
-        clip.model.convert_weights(clip_model)
-        clip_model.eval()
+            # Load T2M-GPT modules with isolated path.
+            with t2mgpt_path():
+                import models.t2m_trans as trans  # type: ignore[reportMissingImports]
+                import models.vqvae as vqvae  # type: ignore[reportMissingImports]
+                from utils.motion_process import recover_from_ric  # type: ignore[reportMissingImports]
 
-        args = SimpleNamespace(
-            dataname="t2m",
-            nb_code=512,
-            code_dim=512,
-            output_emb_width=512,
-            down_t=2,
-            stride_t=2,
-            width=512,
-            depth=3,
-            dilation_growth_rate=3,
-            vq_act="relu",
-            quantizer="ema_reset",
-            mu=0.99,
-            block_size=51,
-            embed_dim_gpt=1024,
-            clip_dim=512,
-            num_layers=9,
-            n_head_gpt=16,
-            drop_out_rate=0.1,
-            ff_rate=4,
-        )
+            clip_model, _ = clip.load("ViT-B/32", device=device, jit=False)
+            clip.model.convert_weights(clip_model)
+            clip_model.eval()
 
-        vq_model = vqvae.HumanVQVAE(args, 512, 512, 512, 2, 2, 512, 3, 3)
-        vq_ckpt = torch.load(self._vq_checkpoint_path, map_location="cpu")
-        vq_model.load_state_dict(vq_ckpt["net"], strict=True)
-        vq_model.eval().to(device)
+            args = SimpleNamespace(
+                dataname="t2m",
+                nb_code=512,
+                code_dim=512,
+                output_emb_width=512,
+                down_t=2,
+                stride_t=2,
+                width=512,
+                depth=3,
+                dilation_growth_rate=3,
+                vq_act="relu",
+                quantizer="ema_reset",
+                mu=0.99,
+                block_size=51,
+                embed_dim_gpt=1024,
+                clip_dim=512,
+                num_layers=9,
+                n_head_gpt=16,
+                drop_out_rate=0.1,
+                ff_rate=4,
+            )
 
-        trans_encoder = trans.Text2Motion_Transformer(
-            num_vq=512,
-            embed_dim=1024,
-            clip_dim=512,
-            block_size=51,
-            num_layers=9,
-            n_head=16,
-            drop_out_rate=0.1,
-            fc_rate=4,
-        )
-        trans_ckpt = torch.load(self._transformer_checkpoint_path, map_location="cpu")
-        trans_encoder.load_state_dict(trans_ckpt["trans"], strict=True)
-        trans_encoder.eval().to(device)
+            vq_model = vqvae.HumanVQVAE(args, 512, 512, 512, 2, 2, 512, 3, 3)
+            vq_ckpt = torch.load(self._vq_checkpoint_path, map_location="cpu")
+            vq_model.load_state_dict(vq_ckpt["net"], strict=True)
+            vq_model.eval().to(device)
 
-        self._clip_module = clip
-        self._clip_model = clip_model
-        self._vq_model = vq_model
-        self._trans_encoder = trans_encoder
-        self._mean = np.load(self._mean_path)
-        self._std = np.load(self._std_path)
-        self._recover_from_ric = recover_from_ric
-        self._loaded = True
+            trans_encoder = trans.Text2Motion_Transformer(
+                num_vq=512,
+                embed_dim=1024,
+                clip_dim=512,
+                block_size=51,
+                num_layers=9,
+                n_head=16,
+                drop_out_rate=0.1,
+                fc_rate=4,
+            )
+            trans_ckpt = torch.load(self._transformer_checkpoint_path, map_location="cpu")
+            trans_encoder.load_state_dict(trans_ckpt["trans"], strict=True)
+            trans_encoder.eval().to(device)
+
+            self._clip_module = clip
+            self._clip_model = clip_model
+            self._vq_model = vq_model
+            self._trans_encoder = trans_encoder
+            self._mean = np.load(self._mean_path)
+            self._std = np.load(self._std_path)
+            self._recover_from_ric = recover_from_ric
+            self._loaded = True
 
     @torch.no_grad()
     def generate_exact_joints(self, prompt: str, seed: int) -> np.ndarray:
@@ -150,21 +157,22 @@ class T2MGPTExactBvhGenerator:
         assert self._std is not None
         assert self._recover_from_ric is not None
 
-        torch.manual_seed(seed)
-        np.random.seed(seed)
+        with self._inference_lock:
+            torch.manual_seed(seed)
+            np.random.seed(seed)
 
-        text_tokens = self._clip_module.tokenize([prompt], truncate=True).to(device)
-        feat_clip = self._clip_model.encode_text(text_tokens).float()
-        index_motion = self._trans_encoder.sample(feat_clip, if_categorial=True)
-        pred_pose = self._vq_model.forward_decoder(index_motion)
+            text_tokens = self._clip_module.tokenize([prompt], truncate=True).to(device)
+            feat_clip = self._clip_model.encode_text(text_tokens).float()
+            index_motion = self._trans_encoder.sample(feat_clip, if_categorial=True)
+            pred_pose = self._vq_model.forward_decoder(index_motion)
 
-        pred_np = pred_pose[0].detach().cpu().numpy().astype(np.float32)
-        pred_denorm = pred_np * self._std + self._mean
-        pred_tensor = torch.from_numpy(pred_denorm).unsqueeze(0).float().to(device)
+            pred_np = pred_pose[0].detach().cpu().numpy().astype(np.float32)
+            pred_denorm = pred_np * self._std + self._mean
+            pred_tensor = torch.from_numpy(pred_denorm).unsqueeze(0).float().to(device)
 
-        joints = self._recover_from_ric(pred_tensor, 22)[0].detach().cpu().numpy().astype(np.float32)
-        joints[:, 0, 1] = (joints[:, 1, 1] + joints[:, 2, 1]) / 2.0
-        return joints
+            joints = self._recover_from_ric(pred_tensor, 22)[0].detach().cpu().numpy().astype(np.float32)
+            joints[:, 0, 1] = (joints[:, 1, 1] + joints[:, 2, 1]) / 2.0
+            return joints
 
     def joints_to_bvh(self, joints: np.ndarray, fps: int, filename: str) -> bytes:
         requested_fps = max(1, int(fps or 20))
@@ -172,13 +180,9 @@ class T2MGPTExactBvhGenerator:
         with tempfile.TemporaryDirectory(prefix="motiongen_exact_bvh_") as temp_dir:
             output_path = Path(temp_dir) / filename
 
-            old_cwd = Path.cwd()
-            try:
-                os.chdir(MOMASK_DIR)
+            with serialized_cwd(MOMASK_DIR):
                 converter = Joint2BVHConvertor()
                 converter.convert(joints, filename=str(output_path), iterations=100, foot_ik=False)
-            finally:
-                os.chdir(old_cwd)
 
             bvh_text = output_path.read_text(encoding="utf-8")
             bvh_text = re.sub(

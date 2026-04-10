@@ -6,12 +6,15 @@
         <!-- Scrollable session/item list -->
         <ui:ScrollView name="library__list" class="mg-library__list" />
 
+        <ui:VisualElement name="library__workflow" />
+
         <!-- Footer -->
         <ui:VisualElement class="mg-library__footer">
             <ui:VisualElement class="mg-library__footer-status">
                 <ui:VisualElement name="library__status-dot" class="mg-status-dot mg-status-dot--unknown" />
             </ui:VisualElement>
             <ui:VisualElement style="flex-grow: 1;" />
+            <ui:Button name="library__reanalyse-btn" text="Reanalyse Selected" class="mg-btn" style="margin-right: 4px;" />
             <ui:Button name="library__new-generation-btn" text="+ New Generation" class="mg-btn" />
         </ui:VisualElement>
     </ui:VisualElement>

@@ -206,6 +206,34 @@
     margin-right: var(--mg-space-md);
 }
 
+.mg-toolbar__planner-badge {
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 10px;
+    -unity-font-style: bold;
+    margin-right: var(--mg-space-md);
+}
+
+.mg-toolbar__planner-badge--ready {
+    background-color: rgba(76, 175, 80, 0.18);
+    color: var(--mg-success);
+}
+
+.mg-toolbar__planner-badge--loading {
+    background-color: rgba(100, 181, 246, 0.18);
+    color: var(--mg-info);
+}
+
+.mg-toolbar__planner-badge--disabled {
+    background-color: rgba(112, 112, 112, 0.18);
+    color: var(--mg-text-secondary);
+}
+
+.mg-toolbar__planner-badge--error {
+    background-color: rgba(207, 102, 121, 0.18);
+    color: var(--mg-error);
+}
+
 .mg-toolbar__spacer {
     flex-grow: 1;
 }

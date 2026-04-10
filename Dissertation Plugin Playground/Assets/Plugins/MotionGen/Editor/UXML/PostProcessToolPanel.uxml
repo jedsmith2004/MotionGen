@@ -27,6 +27,9 @@
             <ui:SliderInt name="post__motion-window" label="Window" low-value="1" high-value="8" value="2" show-input="true" />
             <ui:Slider name="post__motion-blend" label="Blend" low-value="0" high-value="1" value="0.25" show-input="true" />
 
+            <!-- Smoothing mode -->
+            <ui:Toggle name="post__gaussian-smoothing" label="Gaussian Smoothing" value="true" tooltip="Use Gaussian kernel instead of box filter for smoother results" />
+
             <!-- Contact locking -->
             <ui:Label text="Contact Locking" class="mg-section-header" style="margin-top: 8px;" />
             <ui:Toggle name="post__contact-enable" label="Enable" value="true" />
@@ -36,6 +39,12 @@
             <ui:Slider name="post__height-threshold" label="Height Threshold" low-value="0.01" high-value="0.3" value="0.08" show-input="true" />
             <ui:Slider name="post__min-duration" label="Min Contact Duration" low-value="0.04" high-value="0.6" value="0.12" show-input="true" />
             <ui:SliderInt name="post__ik-iterations" label="IK Iterations" low-value="1" high-value="12" value="6" show-input="true" />
+
+            <!-- Ground enforcement -->
+            <ui:Label text="Ground Enforcement" class="mg-section-header" style="margin-top: 8px;" />
+            <ui:Toggle name="post__ground-enable" label="Enable" value="true" tooltip="Prevent foot bones from penetrating below the ground plane" />
+            <ui:Slider name="post__ground-plane-y" label="Ground Plane Y" low-value="-0.5" high-value="0.5" value="0" show-input="true" />
+            <ui:Slider name="post__max-root-drop" label="Max Root Drop %" low-value="0.01" high-value="0.5" value="0.15" show-input="true" tooltip="Maximum root Y drop as fraction of leg length" />
         </ui:VisualElement>
 
         <!-- Contact review -->

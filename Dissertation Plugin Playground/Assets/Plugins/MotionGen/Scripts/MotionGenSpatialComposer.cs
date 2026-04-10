@@ -7,6 +7,8 @@ using UnityEngine;
 
 public static class MotionGenSpatialComposer
 {
+    private const float GapThreshold = 0.15f;
+
     private sealed class SampledFrame
     {
         public float time;
@@ -15,9 +17,110 @@ public static class MotionGenSpatialComposer
         public float[] muscles;
     }
 
+    public sealed class SegmentPlacement
+    {
+        public int segmentId;
+        public Vector3 startPosition;
+        public Quaternion startRotation;
+        public Vector3 endPosition;
+        public Quaternion endRotation;
+    }
+
+    public static bool TryConcatenateClipAsset(
+        IReadOnlyList<AnimationClip> clips,
+        IReadOnlyList<int> trimStartFrames,
+        IReadOnlyList<int> trimEndFrames,
+        string clipAssetPath,
+        int fps,
+        out AnimationClip clip,
+        out string error)
+    {
+        clip = null;
+        error = null;
+
+        if (clips == null || clips.Count == 0)
+        {
+            error = "At least one clip is required for concatenation.";
+            return false;
+        }
+
+        if (trimStartFrames == null || trimStartFrames.Count != clips.Count
+            || trimEndFrames == null || trimEndFrames.Count != clips.Count)
+        {
+            error = "Trim settings must be supplied for each concatenated clip.";
+            return false;
+        }
+
+        var sampleFps = Mathf.Max(1, fps);
+        var composedFrames = new List<SampledFrame>();
+        var hasPreviousPose = false;
+        var previousEndPosition = Vector3.zero;
+        var previousEndRotation = Quaternion.identity;
+
+        for (var clipIndex = 0; clipIndex < clips.Count; clipIndex++)
+        {
+            var sourceClip = clips[clipIndex];
+            if (sourceClip == null)
+            {
+                error = $"Clip {clipIndex + 1} is missing for concatenation.";
+                return false;
+            }
+
+            var sampledFrames = SampleClip(sourceClip, sampleFps);
+            var trimmedFrames = TrimFrames(sampledFrames, trimStartFrames[clipIndex], trimEndFrames[clipIndex]);
+            if (trimmedFrames.Count == 0)
+            {
+                error = $"Clip {clipIndex + 1} does not contain any frames after trimming.";
+                return false;
+            }
+
+            if (hasPreviousPose)
+                AlignFrames(trimmedFrames, previousEndPosition, previousEndRotation);
+
+            AppendFrames(composedFrames, trimmedFrames, sampleFps, 0);
+
+            var lastFrame = trimmedFrames[trimmedFrames.Count - 1];
+            previousEndPosition = lastFrame.rootPosition;
+            previousEndRotation = lastFrame.rootRotation;
+            hasPreviousPose = true;
+        }
+
+        if (composedFrames.Count == 0)
+        {
+            error = "Concatenation did not produce any output frames.";
+            return false;
+        }
+
+        var composedClip = BuildClip(composedFrames, sampleFps);
+        clip = SaveOrReplaceClip(composedClip, clipAssetPath);
+        if (clip == null)
+        {
+            error = $"Failed to save the concatenated clip asset at {clipAssetPath}.";
+            return false;
+        }
+
+        AssetDatabase.SaveAssets();
+        AssetDatabase.Refresh();
+        return true;
+    }
+
     public static bool TryComposeClipAsset(
         MotionCompositionPlan plan,
         IReadOnlyDictionary<int, AnimationClip> segmentClips,
+        IReadOnlyDictionary<string, MotionAnchorSnapshot> anchors,
+        Animator sourceAnimator,
+        string clipAssetPath,
+        int fps,
+        out AnimationClip clip,
+        out string error)
+    {
+        return TryComposeClipAsset(plan, segmentClips, null, anchors, sourceAnimator, clipAssetPath, fps, out clip, out error);
+    }
+
+    public static bool TryComposeClipAsset(
+        MotionCompositionPlan plan,
+        IReadOnlyDictionary<int, AnimationClip> segmentClips,
+        IReadOnlyDictionary<int, AnimationClip> transitionClips,
         IReadOnlyDictionary<string, MotionAnchorSnapshot> anchors,
         Animator sourceAnimator,
         string clipAssetPath,
@@ -81,14 +184,62 @@ public static class MotionGenSpatialComposer
                 previousEndPosition,
                 previousEndRotation);
 
-            var transition = segmentIndex > 0
-                ? plan.transitions.FirstOrDefault(entry => entry != null && entry.afterSegmentId == plan.segments[segmentIndex - 1].id)
-                : null;
-            var transitionFrames = transition != null
-                ? Mathf.Max(0, Mathf.RoundToInt(Mathf.Max(0f, transition.durationHintSeconds) * sampleFps))
-                : 0;
+            if (segmentIndex > 0 && hasPreviousPose)
+            {
+                var segmentStartPos = sampledFrames[0].rootPosition;
+                var planarGap = new Vector2(
+                    segmentStartPos.x - previousEndPosition.x,
+                    segmentStartPos.z - previousEndPosition.z).magnitude;
 
-            AppendFrames(composedFrames, sampledFrames, sampleFps, transitionFrames);
+                var prevSegId = plan.segments[segmentIndex - 1].id;
+                var transition = plan.transitions.FirstOrDefault(
+                    entry => entry != null && entry.afterSegmentId == prevSegId);
+
+                if (planarGap > GapThreshold)
+                {
+                    if (transitionClips != null
+                        && transitionClips.TryGetValue(prevSegId, out var transClip)
+                        && transClip != null)
+                    {
+                        var transFrames = SampleClip(transClip, sampleFps);
+                        if (transFrames.Count > 0)
+                        {
+                            PlaceTransitionFrames(
+                                transFrames,
+                                previousEndPosition,
+                                previousEndRotation,
+                                segmentStartPos,
+                                sampledFrames[0].rootRotation);
+                            AppendFrames(composedFrames, transFrames, sampleFps, 0);
+                        }
+                    }
+                    else
+                    {
+                        var transDuration = transition?.durationHintSeconds ?? 0.6f;
+                        var transFrameCount = Mathf.Max(2, Mathf.RoundToInt(Mathf.Max(0.25f, transDuration) * sampleFps));
+                        var aposeFrames = BuildAPoseTransitionFrames(
+                            previousEndPosition,
+                            previousEndRotation,
+                            segmentStartPos,
+                            sampledFrames[0].rootRotation,
+                            transFrameCount);
+                        AppendFrames(composedFrames, aposeFrames, sampleFps, 0);
+                    }
+
+                    AppendFrames(composedFrames, sampledFrames, sampleFps, 0);
+                }
+                else
+                {
+                    var transitionFrameCount = transition != null
+                        ? Mathf.Max(0, Mathf.RoundToInt(Mathf.Max(0f, transition.durationHintSeconds) * sampleFps))
+                        : 0;
+                    AppendFrames(composedFrames, sampledFrames, sampleFps, transitionFrameCount);
+                }
+            }
+            else
+            {
+                AppendFrames(composedFrames, sampledFrames, sampleFps, 0);
+            }
 
             var finalFrame = sampledFrames[sampledFrames.Count - 1];
             previousEndPosition = finalFrame.rootPosition;
@@ -327,6 +478,39 @@ public static class MotionGenSpatialComposer
         }
     }
 
+    private static List<SampledFrame> TrimFrames(List<SampledFrame> frames, int trimStartFrames, int trimEndFrames)
+    {
+        if (frames == null || frames.Count == 0)
+            return new List<SampledFrame>();
+
+        var startIndex = Mathf.Clamp(trimStartFrames, 0, Mathf.Max(0, frames.Count - 1));
+        var endExclusive = Mathf.Clamp(frames.Count - Mathf.Max(0, trimEndFrames), startIndex + 1, frames.Count);
+        var trimmed = new List<SampledFrame>(Mathf.Max(0, endExclusive - startIndex));
+        for (var index = startIndex; index < endExclusive; index++)
+            trimmed.Add(CloneFrame(frames[index], 0f));
+
+        return trimmed;
+    }
+
+    private static void AlignFrames(List<SampledFrame> frames, Vector3 targetStartPosition, Quaternion targetStartRotation)
+    {
+        if (frames == null || frames.Count == 0)
+            return;
+
+        var firstFrame = frames[0];
+        var localHeading = ExtractPlanarRotation(firstFrame.rootRotation);
+        var targetHeading = ExtractPlanarRotation(targetStartRotation);
+        var rotationOffset = targetHeading * Quaternion.Inverse(localHeading);
+        var translationOffset = targetStartPosition - (rotationOffset * firstFrame.rootPosition);
+
+        for (var index = 0; index < frames.Count; index++)
+        {
+            var frame = frames[index];
+            frame.rootPosition = translationOffset + (rotationOffset * frame.rootPosition);
+            frame.rootRotation = NormalizeQuaternion(rotationOffset * frame.rootRotation);
+        }
+    }
+
     private static void AppendFrames(List<SampledFrame> target, List<SampledFrame> segmentFrames, int fps, int transitionFrames)
     {
         var frameDuration = 1f / fps;
@@ -486,6 +670,118 @@ public static class MotionGenSpatialComposer
     private static void SetCurve(AnimationClip clip, string propertyName, AnimationCurve curve)
     {
         AnimationUtility.SetEditorCurve(clip, EditorCurveBinding.FloatCurve(string.Empty, typeof(Animator), propertyName), curve);
+    }
+
+    private static void PlaceTransitionFrames(
+        List<SampledFrame> frames,
+        Vector3 fromPosition,
+        Quaternion fromRotation,
+        Vector3 toPosition,
+        Quaternion toRotation)
+    {
+        if (frames.Count < 2)
+            return;
+
+        var firstFrame = frames[0];
+        var localStartHeading = ExtractPlanarRotation(firstFrame.rootRotation);
+
+        var desiredHeading = toPosition - fromPosition;
+        desiredHeading.y = 0f;
+
+        Quaternion rotationOffset;
+        if (desiredHeading.sqrMagnitude > 0.0001f)
+            rotationOffset = Quaternion.LookRotation(desiredHeading.normalized, Vector3.up) * Quaternion.Inverse(localStartHeading);
+        else
+            rotationOffset = ExtractPlanarRotation(fromRotation) * Quaternion.Inverse(localStartHeading);
+
+        var translationOffset = fromPosition - (rotationOffset * firstFrame.rootPosition);
+
+        for (var index = 0; index < frames.Count; index++)
+        {
+            frames[index].rootPosition = translationOffset + (rotationOffset * frames[index].rootPosition);
+            frames[index].rootRotation = NormalizeQuaternion(rotationOffset * frames[index].rootRotation);
+        }
+
+        var placedEnd = frames[frames.Count - 1].rootPosition;
+        var delta = toPosition - placedEnd;
+        delta.y = 0f;
+        if (delta.sqrMagnitude > 0.000001f)
+            DistributeWarpAcrossAllFrames(frames, delta);
+    }
+
+    private static List<SampledFrame> BuildAPoseTransitionFrames(
+        Vector3 fromPosition,
+        Quaternion fromRotation,
+        Vector3 toPosition,
+        Quaternion toRotation,
+        int frameCount)
+    {
+        var frames = new List<SampledFrame>(frameCount);
+        var neutralMuscles = new float[HumanTrait.MuscleCount];
+
+        for (var index = 0; index < frameCount; index++)
+        {
+            var alpha = frameCount > 1 ? index / (float)(frameCount - 1) : 1f;
+            frames.Add(new SampledFrame
+            {
+                time = 0f,
+                rootPosition = Vector3.Lerp(fromPosition, toPosition, alpha),
+                rootRotation = Quaternion.Slerp(fromRotation, toRotation, alpha),
+                muscles = (float[])neutralMuscles.Clone(),
+            });
+        }
+
+        return frames;
+    }
+
+    public static List<SegmentPlacement> ComputeSegmentPlacements(
+        MotionCompositionPlan plan,
+        IReadOnlyDictionary<int, AnimationClip> segmentClips,
+        IReadOnlyDictionary<string, MotionAnchorSnapshot> anchors,
+        Animator sourceAnimator,
+        int fps)
+    {
+        if (plan?.segments == null)
+            return new List<SegmentPlacement>();
+
+        MotionCompositionPlanUtility.EnsureIds(plan);
+        var sampleFps = Mathf.Max(1, fps);
+        var placements = new List<SegmentPlacement>();
+        var hasPreviousPose = false;
+        var previousEndPosition = Vector3.zero;
+        var previousEndRotation = Quaternion.identity;
+
+        for (var segmentIndex = 0; segmentIndex < plan.segments.Count; segmentIndex++)
+        {
+            var segment = plan.segments[segmentIndex];
+            if (!segmentClips.TryGetValue(segment.id, out var segmentClip) || segmentClip == null)
+                continue;
+
+            var sampledFrames = SampleClip(segmentClip, sampleFps);
+            if (sampledFrames.Count == 0)
+                continue;
+
+            ApplySpatialPlacement(
+                segment, segmentClip, sampledFrames, anchors, sourceAnimator, sampleFps,
+                hasPreviousPose, previousEndPosition, previousEndRotation);
+
+            var firstFrame = sampledFrames[0];
+            var lastFrame = sampledFrames[sampledFrames.Count - 1];
+            placements.Add(new SegmentPlacement
+            {
+                segmentId = segment.id,
+                startPosition = firstFrame.rootPosition,
+                startRotation = firstFrame.rootRotation,
+                endPosition = lastFrame.rootPosition,
+                endRotation = lastFrame.rootRotation,
+            });
+
+            previousEndPosition = lastFrame.rootPosition;
+            previousEndRotation = lastFrame.rootRotation;
+            hasPreviousPose = true;
+        }
+
+        return placements;
     }
 }
 #endif

@@ -1,0 +1,77 @@
+# Auto-detect text files and normalise line endings
+* text=auto
+
+# Unity serialised files are text (YAML) — force LF to avoid diffs
+*.unity text eol=lf merge=unityyamlmerge
+*.prefab text eol=lf merge=unityyamlmerge
+*.asset text eol=lf
+*.meta text eol=lf
+*.mat text eol=lf
+*.anim binary
+*.controller text eol=lf
+*.overrideController text eol=lf
+*.playable text eol=lf
+*.physicMaterial text eol=lf
+*.physicsMaterial2D text eol=lf
+*.spriteatlas text eol=lf
+*.terrainlayer text eol=lf
+*.mixer text eol=lf
+*.mask text eol=lf
+*.brush text eol=lf
+*.flare text eol=lf
+*.fontsettings text eol=lf
+*.guiskin text eol=lf
+*.giparams text eol=lf
+*.renderTexture text eol=lf
+*.lighting text eol=lf
+*.inputactions text eol=lf
+
+# Image / audio / video — true binary, never convert
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.psd binary
+*.tga binary
+*.tif binary
+*.tiff binary
+*.bmp binary
+*.exr binary
+*.hdr binary
+*.mp3 binary
+*.ogg binary
+*.wav binary
+*.mp4 binary
+*.mov binary
+
+# 3D models — binary
+*.fbx binary
+*.obj binary
+*.blend binary
+*.dae binary
+
+# Fonts
+*.ttf binary
+*.otf binary
+
+# Compiled / native
+*.dll binary
+*.so binary
+*.dylib binary
+*.exe binary
+*.pdb binary
+
+# Unity-specific binary
+*.cubemap binary
+*.unitypackage binary
+*.tdc binary
+
+# Compressed
+*.zip binary
+*.7z binary
+*.gz binary
+*.tar binary
+
+# Collapse Unity-generated noise in diffs
+*.unity linguist-language=YAML
+*.prefab linguist-language=YAML

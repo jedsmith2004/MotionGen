@@ -42,29 +42,59 @@ public static class MotionGenLocalBackendManager
     public static string LastBackendLogLine => _lastBackendLogLine;
     public static bool IsBackendProcessRunning => _backendProcess != null && !_backendProcess.HasExited;
 
+    public static string GetUnityProjectRoot()
+    {
+        return Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
+    }
+
+    public static string GetDetectedBackendRoot()
+    {
+        var unityProjectRoot = GetUnityProjectRoot();
+        var siblingBackendRoot = Path.Combine(Path.GetFullPath(Path.Combine(unityProjectRoot, "..")), "motion-backend");
+        if (Directory.Exists(siblingBackendRoot))
+            return siblingBackendRoot;
+
+        return Path.Combine(unityProjectRoot, "motion-backend");
+    }
+
     public static string ResolveBackendRoot(MotionGenEditorSettings settings)
     {
+        var detectedRoot = GetDetectedBackendRoot();
         var fromSettings = (settings.backendRootPath ?? string.Empty).Trim();
-        if (!string.IsNullOrWhiteSpace(fromSettings))
-            return Path.GetFullPath(fromSettings);
+        if (string.IsNullOrWhiteSpace(fromSettings))
+            return detectedRoot;
 
-        var projectRoot = Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
-        return Path.Combine(projectRoot, "motion-backend");
+        var configuredRoot = Path.GetFullPath(fromSettings);
+        if (Directory.Exists(configuredRoot))
+            return configuredRoot;
+
+        if (Directory.Exists(detectedRoot))
+            return detectedRoot;
+
+        return configuredRoot;
     }
 
     public static string ResolveManifestPath(MotionGenEditorSettings settings)
     {
+        var derivedManifestPath = Path.Combine(ResolveBackendRoot(settings), "packaging", "backend_manifest.json");
         var fromSettings = (settings.backendManifestPath ?? string.Empty).Trim();
-        if (!string.IsNullOrWhiteSpace(fromSettings))
-            return Path.GetFullPath(fromSettings);
+        if (string.IsNullOrWhiteSpace(fromSettings))
+            return derivedManifestPath;
 
-        return Path.Combine(ResolveBackendRoot(settings), "packaging", "backend_manifest.json");
+        var configuredManifestPath = Path.GetFullPath(fromSettings);
+        if (File.Exists(configuredManifestPath))
+            return configuredManifestPath;
+
+        if (File.Exists(derivedManifestPath))
+            return derivedManifestPath;
+
+        return configuredManifestPath;
     }
 
     public static string ResolvePythonExecutable(MotionGenEditorSettings settings)
     {
         var explicitPath = (settings.backendPythonExecutable ?? string.Empty).Trim();
-        if (!string.IsNullOrWhiteSpace(explicitPath))
+        if (!string.IsNullOrWhiteSpace(explicitPath) && File.Exists(explicitPath))
             return explicitPath;
 
         var backendRoot = ResolveBackendRoot(settings);
@@ -147,7 +177,14 @@ public static class MotionGenLocalBackendManager
 
     public static async Task<(bool ok, MotionGenModelStatusSnapshot snapshot, string message)> QueryModelStatusAsync(MotionGenEditorSettings settings)
     {
-        var manifestPath = ResolveManifestPath(settings);
+        return await QueryManifestStatusAsync(settings, null);
+    }
+
+    public static async Task<(bool ok, MotionGenModelStatusSnapshot snapshot, string message)> QueryManifestStatusAsync(
+        MotionGenEditorSettings settings,
+        string manifestPath)
+    {
+        manifestPath = ResolveRequestedManifestPath(settings, manifestPath);
         if (!File.Exists(manifestPath))
             return (false, null, $"Manifest not found: {manifestPath}");
 
@@ -177,10 +214,21 @@ public static class MotionGenLocalBackendManager
 
     public static async Task<(bool ok, string message)> InstallModelAsync(MotionGenEditorSettings settings, string modelId, Action<string> onOutput)
     {
+        return await InstallManifestModelAsync(settings, null, modelId, onOutput, settings?.modelDownloadBaseUrl, settings?.githubToken);
+    }
+
+    public static async Task<(bool ok, string message)> InstallManifestModelAsync(
+        MotionGenEditorSettings settings,
+        string manifestPath,
+        string modelId,
+        Action<string> onOutput,
+        string baseUrl = null,
+        string token = null)
+    {
         if (Application.platform != RuntimePlatform.WindowsEditor)
             return (false, "Model install flow is currently Windows-only.");
 
-        var manifestPath = ResolveManifestPath(settings);
+        manifestPath = ResolveRequestedManifestPath(settings, manifestPath);
         if (!File.Exists(manifestPath))
             return (false, $"Manifest not found: {manifestPath}");
 
@@ -193,8 +241,10 @@ public static class MotionGenLocalBackendManager
         argsBuilder.Append(Quote(scriptPath));
         argsBuilder.Append(" install --manifest ").Append(Quote(manifestPath));
         argsBuilder.Append(" --model ").Append(Quote(modelId));
-        if (!string.IsNullOrWhiteSpace(settings.modelDownloadBaseUrl))
-            argsBuilder.Append(" --base-url ").Append(Quote(settings.modelDownloadBaseUrl.Trim()));
+        if (!string.IsNullOrWhiteSpace(baseUrl))
+            argsBuilder.Append(" --base-url ").Append(Quote(baseUrl.Trim()));
+        if (!string.IsNullOrWhiteSpace(token))
+            argsBuilder.Append(" --token ").Append(Quote(token.Trim()));
 
         var result = await RunProcessAsync(pythonExe, argsBuilder.ToString(), ResolveBackendRoot(settings), onOutput);
         if (!result.ok)
@@ -216,6 +266,64 @@ public static class MotionGenLocalBackendManager
         }
 
         return (true, $"Install command completed for model '{modelId}'.");
+    }
+
+    public static async Task<(bool ok, string message)> UninstallModelAsync(MotionGenEditorSettings settings, string modelId, Action<string> onOutput)
+    {
+        return await UninstallManifestModelAsync(settings, null, modelId, onOutput);
+    }
+
+    public static async Task<(bool ok, string message)> UninstallManifestModelAsync(
+        MotionGenEditorSettings settings,
+        string manifestPath,
+        string modelId,
+        Action<string> onOutput)
+    {
+        if (Application.platform != RuntimePlatform.WindowsEditor)
+            return (false, "Model uninstall flow is currently Windows-only.");
+
+        manifestPath = ResolveRequestedManifestPath(settings, manifestPath);
+        if (!File.Exists(manifestPath))
+            return (false, $"Manifest not found: {manifestPath}");
+
+        var pythonExe = ResolvePythonExecutable(settings);
+        var scriptPath = Path.Combine(ResolveBackendRoot(settings), "scripts", "model_manager.py");
+        if (!File.Exists(scriptPath))
+            return (false, $"Model manager script not found: {scriptPath}");
+
+        var argsBuilder = new StringBuilder();
+        argsBuilder.Append(Quote(scriptPath));
+        argsBuilder.Append(" uninstall --manifest ").Append(Quote(manifestPath));
+        argsBuilder.Append(" --model ").Append(Quote(modelId));
+
+        var result = await RunProcessAsync(pythonExe, argsBuilder.ToString(), ResolveBackendRoot(settings), onOutput);
+        if (!result.ok)
+            return (false, result.message);
+
+        var finalLine = GetLastNonEmptyLine(result.stdout);
+        try
+        {
+            var payload = JsonUtility.FromJson<MotionGenInstallResult>(finalLine);
+            if (payload != null && payload.ok)
+                return (true, $"Uninstalled model '{modelId}' successfully.");
+
+            if (payload != null && !string.IsNullOrWhiteSpace(payload.error))
+                return (false, payload.error);
+        }
+        catch
+        {
+            // Fallback when output is non-JSON.
+        }
+
+        return (true, $"Uninstall command completed for model '{modelId}'.");
+    }
+
+    private static string ResolveRequestedManifestPath(MotionGenEditorSettings settings, string manifestPath)
+    {
+        if (!string.IsNullOrWhiteSpace(manifestPath))
+            return Path.GetFullPath(manifestPath.Trim());
+
+        return ResolveManifestPath(settings);
     }
 
     private static (bool ok, string message) StartBackendProcess(MotionGenEditorSettings settings, string backendRoot)
@@ -284,6 +392,9 @@ public static class MotionGenLocalBackendManager
             RedirectStandardOutput = true,
             RedirectStandardError = true,
         };
+        // Force Python to flush stdout/stderr on every write so progress
+        // lines reach the OutputDataReceived callback in real time.
+        psi.EnvironmentVariables["PYTHONUNBUFFERED"] = "1";
 
         var stdout = new StringBuilder();
         var stderr = new StringBuilder();
@@ -296,14 +407,16 @@ public static class MotionGenLocalBackendManager
                 if (string.IsNullOrWhiteSpace(eventArgs.Data))
                     return;
                 stdout.AppendLine(eventArgs.Data);
-                onOutput?.Invoke(eventArgs.Data);
+                try { onOutput?.Invoke(eventArgs.Data); }
+                catch (Exception ex) { UnityEngine.Debug.LogWarning($"[MotionGen] Output callback error: {ex.Message}"); }
             };
             process.ErrorDataReceived += (_, eventArgs) =>
             {
                 if (string.IsNullOrWhiteSpace(eventArgs.Data))
                     return;
                 stderr.AppendLine(eventArgs.Data);
-                onOutput?.Invoke(eventArgs.Data);
+                try { onOutput?.Invoke(eventArgs.Data); }
+                catch (Exception ex) { UnityEngine.Debug.LogWarning($"[MotionGen] Output callback error: {ex.Message}"); }
             };
 
             if (!process.Start())

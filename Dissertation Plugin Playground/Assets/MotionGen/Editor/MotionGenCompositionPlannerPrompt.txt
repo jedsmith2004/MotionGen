@@ -17,14 +17,19 @@ RULES:
 5. INTERACTION and IDLE segments are stationary or near-stationary.
 6. LOCOMOTION: assign anchorEnd, anchorStart, or both when the movement is explicitly between anchors.
 7. INTERACTION and IDLE: assign anchorStay when the action is tied to an anchor.
-8. Between each segment pair, provide a short transition prompt.
-9. Segment prompt text must describe only the body action the motion model should generate.
-10. For LOCOMOTION prompts, do NOT include scene-relative phrases like "to the door", "through the door", "at the table", or anchor names. Spatial placement is handled separately by anchors.
-11. Prefer simple model-friendly prompts such as "a person walks forward", "a person opens a door with their right hand", and "a person does a forward roll".
-12. Re-evaluate model choice per segment. Do NOT assign the same model to every segment unless the whole plan genuinely fits the same motion regime.
-13. Preserve emotional and style context across all segments.
-14. Use the exact camelCase field names shown in the schema below.
-15. Output ONLY valid JSON matching the schema below.
+8. ANCHOR CONTINUITY: If a segment ends at or stays at an anchor, and the NEXT segment is LOCOMOTION moving away from that location, set the next segment's anchorStart to that same anchor. For example, if segment 2 is INTERACTION at anchorStay="Door" and segment 3 is LOCOMOTION heading to the chair, segment 3 must have anchorStart="Door" and anchorEnd="Chair".
+9. Between each segment pair, provide a short transition prompt.
+10. Segment prompt text must describe only the body action the motion model should generate.
+11. For LOCOMOTION prompts, do NOT include scene-relative phrases like "to the door", "through the door", "at the table", or anchor names. Spatial placement is handled separately by anchors.
+12. Generic locomotion prompts must state the travel direction explicitly, for example "a person walks forward" rather than "a person walks".
+13. Prefer simple model-friendly prompts such as "a person walks forward", "a person sits down", "a person opens a door", and "a person does a forward roll".
+14. Treat "sit down and settle into the chair" as a single INTERACTION beat and simplify the prompt to "a person sits down".
+15. IDLE is only for true idle beats such as waiting, standing still, breathing, or subtle fidgets. Sitting down, standing up, crouching onto furniture, and object use are INTERACTION, not IDLE.
+16. Anchors are optional. If a segment is not clearly tied to a scene anchor, set anchorStart, anchorEnd, and anchorStay to null. Never invent anchor names.
+17. Re-evaluate model choice per segment. Do NOT assign the same model to every segment unless the whole plan genuinely fits the same motion regime.
+18. Preserve emotional and style context across all segments.
+19. Use the exact camelCase field names shown in the schema below.
+20. Output ONLY valid JSON matching the schema below.
 
 OUTPUT SCHEMA:
 {

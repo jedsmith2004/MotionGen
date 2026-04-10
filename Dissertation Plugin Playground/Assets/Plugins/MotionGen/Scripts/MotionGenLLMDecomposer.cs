@@ -15,6 +15,8 @@ using UnityEngine;
 public static class MotionGenLLMDecomposer
 {
     private const string PromptAssetPath = "Assets/MotionGen/Editor/MotionGenCompositionPlannerPrompt.txt";
+    private static readonly int[] RemotePlannerMaxTokenBudgets = { 768 };
+    private static readonly int[] LocalPlannerMaxTokenBudgets = { 896, 1280, 1792 };
 
     [Serializable]
     private sealed class ChatCompletionsRequest
@@ -49,6 +51,7 @@ public static class MotionGenLLMDecomposer
     private sealed class ChatChoice
     {
         public ChatMessage message;
+        public string finish_reason;
     }
 
     [Serializable]
@@ -91,7 +94,8 @@ public static class MotionGenLLMDecomposer
         string prompt,
         IReadOnlyDictionary<string, MotionAnchorSnapshot> anchors,
         MotionGenEditorSettings settings,
-        MotionGenModelStatusSnapshot modelStatus = null)
+        MotionGenModelStatusSnapshot modelStatus = null,
+        Action<string> onProgress = null)
     {
         if (settings == null)
             return (false, null, "MotionGen settings are unavailable.");
@@ -103,75 +107,168 @@ public static class MotionGenLLMDecomposer
             return (false, null, "No LLM endpoint is configured. Use manual composition mode or add an endpoint in Settings.");
 
         var endpoint = ResolveChatCompletionsEndpoint(settings.llmEndpoint);
+        var isLocalPlanner = MotionGenLocalLlmManager.IsLocalPlannerEndpoint(settings.llmEndpoint, settings);
         var availableModels = ResolveAvailableModels(settings, modelStatus);
-        var systemPrompt = BuildSystemPrompt(anchors, settings, availableModels);
-        var request = new ChatCompletionsRequest
+        var systemPrompt = BuildSystemPrompt(anchors, settings, availableModels, isLocalPlanner);
+        var userPrompt = BuildUserPrompt(prompt, anchors);
+        var requestedModel = isLocalPlanner
+            ? MotionGenLocalLlmManager.ResolvePlannerModelName(settings)
+            : (string.IsNullOrWhiteSpace(settings.llmModelName) ? "gpt-4o-mini" : settings.llmModelName.Trim());
+
+        using var client = new HttpClient { Timeout = TimeSpan.FromSeconds(isLocalPlanner ? 180 : 60) };
+        var authToken = ResolveAuthorizationToken(settings, endpoint);
+        if (!string.IsNullOrWhiteSpace(authToken))
+            client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", authToken);
+
+        var maxTokenBudgets = ResolveMaxTokenBudgets(isLocalPlanner);
+        string lastError = null;
+
+        for (var attemptIndex = 0; attemptIndex < maxTokenBudgets.Length; attemptIndex++)
         {
-            model = string.IsNullOrWhiteSpace(settings.llmModelName) ? "gpt-4o-mini" : settings.llmModelName.Trim(),
-            temperature = 0.2f,
-            response_format = new ChatResponseFormat { type = "json_object" },
-            messages = new[]
+            var maxTokens = maxTokenBudgets[attemptIndex];
+            if (isLocalPlanner)
+                onProgress?.Invoke(BuildLocalPlannerWaitMessage(attemptIndex + 1, maxTokenBudgets.Length, maxTokens));
+
+            var body = BuildChatCompletionsRequestJson(requestedModel, systemPrompt, userPrompt, availableModels, useSchema: true, isLocalPlanner, maxTokens);
+            var responseResult = await SendChatCompletionsRequestAsync(
+                client,
+                endpoint,
+                body,
+                isLocalPlanner ? onProgress : null,
+                isLocalPlanner
+                    ? elapsed => BuildLocalPlannerStillWaitingMessage(attemptIndex + 1, maxTokenBudgets.Length, maxTokens, elapsed)
+                    : null);
+            if (!responseResult.ok && !isLocalPlanner && ShouldRetryWithoutSchema(responseResult.statusCode, responseResult.responseText))
             {
-                new ChatMessage { role = "system", content = systemPrompt },
-                new ChatMessage { role = "user", content = BuildUserPrompt(prompt, anchors) }
+                body = BuildChatCompletionsRequestJson(requestedModel, systemPrompt, userPrompt, availableModels, useSchema: false, isLocalPlanner: false, maxTokens);
+                responseResult = await SendChatCompletionsRequestAsync(client, endpoint, body);
             }
-        };
 
-        using var client = new HttpClient { Timeout = TimeSpan.FromSeconds(60) };
-        if (!string.IsNullOrWhiteSpace(settings.llmApiKey))
-            client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", settings.llmApiKey.Trim());
+            if (!responseResult.ok)
+                return (false, null, responseResult.errorMessage);
 
-        var body = JsonUtility.ToJson(request);
-        using var payload = new StringContent(body, Encoding.UTF8, "application/json");
-        using var response = await client.PostAsync(endpoint, payload);
-        var responseText = await response.Content.ReadAsStringAsync();
-        if (!response.IsSuccessStatusCode)
-            return (false, null, $"LLM request failed: {(int)response.StatusCode} {response.ReasonPhrase}\n{responseText}");
+            var responseText = responseResult.responseText;
 
-        ChatCompletionsResponse completion;
+            ChatCompletionsResponse completion;
+            try
+            {
+                completion = JsonUtility.FromJson<ChatCompletionsResponse>(responseText);
+            }
+            catch (Exception ex)
+            {
+                return (false, null, $"Could not parse the LLM response envelope: {ex.Message}");
+            }
+
+            if (completion?.error != null && !string.IsNullOrWhiteSpace(completion.error.message))
+                return (false, null, completion.error.message);
+
+            var choice = completion?.choices?.FirstOrDefault();
+            var content = choice?.message?.content;
+            if (string.IsNullOrWhiteSpace(content))
+                return (false, null, "The LLM returned an empty plan.");
+
+            var json = NormalizePlanJsonKeys(ExtractJsonObject(content));
+            MotionCompositionPlanWire wirePlan;
+            try
+            {
+                wirePlan = JsonUtility.FromJson<MotionCompositionPlanWire>(json);
+            }
+            catch (Exception ex)
+            {
+                if (CanRetryTruncatedPlan(isLocalPlanner, attemptIndex, maxTokenBudgets.Length, choice?.finish_reason, content))
+                {
+                    lastError = BuildTruncatedPlanRetryMessage(maxTokens);
+                    onProgress?.Invoke(lastError);
+                    continue;
+                }
+
+                return (false, null, $"Could not parse the LLM plan JSON: {ex.Message}\n{json}");
+            }
+
+            if (wirePlan?.segments == null || wirePlan.segments.Length == 0)
+            {
+                if (CanRetryTruncatedPlan(isLocalPlanner, attemptIndex, maxTokenBudgets.Length, choice?.finish_reason, content))
+                {
+                    lastError = BuildTruncatedPlanRetryMessage(maxTokens);
+                    onProgress?.Invoke(lastError);
+                    continue;
+                }
+
+                return (false, null, "The LLM did not return any composition segments.");
+            }
+
+            var plan = new MotionCompositionPlan
+            {
+                sequenceSummary = wirePlan.sequenceSummary ?? string.Empty,
+                styleContext = wirePlan.styleContext ?? string.Empty,
+                segments = wirePlan.segments.Select(segment => MapSegment(segment, settings.model, availableModels)).ToList(),
+                transitions = wirePlan.transitions != null
+                    ? wirePlan.transitions.Select(MapTransition).ToList()
+                    : new List<MotionCompositionTransition>()
+            };
+
+            PropagateAnchors(plan);
+            NormalizePlanPrompts(plan, anchors);
+            MotionCompositionPlanUtility.EnsureIds(plan);
+            return (true, plan, null);
+        }
+
+        return (false, null, lastError ?? "The local planner returned an invalid plan.");
+    }
+
+    public static async Task<(bool ok, string message)> WarmupLocalPlannerAsync(MotionGenEditorSettings settings)
+    {
+        if (settings == null)
+            return (false, "MotionGen settings are unavailable.");
+
+        MotionGenLocalLlmManager.ApplyLocalPlannerSettings(settings);
+
+        var endpoint = ResolveChatCompletionsEndpoint(MotionGenLocalLlmManager.BuildPlannerBaseUrl(settings));
+        var availableModels = Enum.GetValues(typeof(MotionModel)).Cast<MotionModel>().ToArray();
+        var anchors = new Dictionary<string, MotionAnchorSnapshot>();
+        var systemPrompt = BuildSystemPrompt(anchors, settings, availableModels, isLocalPlanner: true);
+        var userPrompt = BuildUserPrompt("stand still briefly", anchors);
+        var requestedModel = MotionGenLocalLlmManager.ResolvePlannerModelName(settings);
+
+        using var client = new HttpClient { Timeout = TimeSpan.FromSeconds(120) };
+        var body = BuildChatCompletionsRequestJson(
+            requestedModel,
+            systemPrompt,
+            userPrompt,
+            availableModels,
+            useSchema: true,
+            isLocalPlanner: true,
+            maxTokens: 96);
+
+        var responseResult = await SendChatCompletionsRequestAsync(client, endpoint, body);
+        if (!responseResult.ok && ShouldRetryWithoutSchema(responseResult.statusCode, responseResult.responseText))
+        {
+            body = BuildChatCompletionsRequestJson(
+                requestedModel,
+                systemPrompt,
+                userPrompt,
+                availableModels,
+                useSchema: false,
+                isLocalPlanner: true,
+                maxTokens: 96);
+            responseResult = await SendChatCompletionsRequestAsync(client, endpoint, body);
+        }
+
+        if (!responseResult.ok)
+            return (false, $"Local planner is ready, but the background chat warm-up failed. {responseResult.errorMessage}");
+
         try
         {
-            completion = JsonUtility.FromJson<ChatCompletionsResponse>(responseText);
+            var completion = JsonUtility.FromJson<ChatCompletionsResponse>(responseResult.responseText);
+            if (completion?.error != null && !string.IsNullOrWhiteSpace(completion.error.message))
+                return (false, $"Local planner is ready, but the background chat warm-up returned an API error: {completion.error.message}");
         }
-        catch (Exception ex)
+        catch
         {
-            return (false, null, $"Could not parse the LLM response envelope: {ex.Message}");
-        }
-
-        if (completion?.error != null && !string.IsNullOrWhiteSpace(completion.error.message))
-            return (false, null, completion.error.message);
-
-        var content = completion?.choices?.FirstOrDefault()?.message?.content;
-        if (string.IsNullOrWhiteSpace(content))
-            return (false, null, "The LLM returned an empty plan.");
-
-        var json = NormalizePlanJsonKeys(ExtractJsonObject(content));
-        MotionCompositionPlanWire wirePlan;
-        try
-        {
-            wirePlan = JsonUtility.FromJson<MotionCompositionPlanWire>(json);
-        }
-        catch (Exception ex)
-        {
-            return (false, null, $"Could not parse the LLM plan JSON: {ex.Message}\n{json}");
+            // The warm-up only needs a successful completion round-trip; payload parsing is not critical here.
         }
 
-        if (wirePlan?.segments == null || wirePlan.segments.Length == 0)
-            return (false, null, "The LLM did not return any composition segments.");
-
-        var plan = new MotionCompositionPlan
-        {
-            sequenceSummary = wirePlan.sequenceSummary ?? string.Empty,
-            styleContext = wirePlan.styleContext ?? string.Empty,
-            segments = wirePlan.segments.Select(segment => MapSegment(segment, settings.model, availableModels)).ToList(),
-            transitions = wirePlan.transitions != null
-                ? wirePlan.transitions.Select(MapTransition).ToList()
-                : new List<MotionCompositionTransition>()
-        };
-
-        NormalizePlanPrompts(plan, anchors);
-        MotionCompositionPlanUtility.EnsureIds(plan);
-        return (true, plan, null);
+        return (true, "Local planner ready and chat-warmed.");
     }
 
     private static string ResolveChatCompletionsEndpoint(string endpoint)
@@ -182,21 +279,349 @@ public static class MotionGenLLMDecomposer
             : normalized + "/chat/completions";
     }
 
+    private static async Task<(bool ok, int statusCode, string responseText, string errorMessage)> SendChatCompletionsRequestAsync(
+        HttpClient client,
+        string endpoint,
+        string requestBody,
+        Action<string> onHeartbeat = null,
+        Func<TimeSpan, string> heartbeatMessageFactory = null)
+    {
+        using var payload = new StringContent(requestBody, Encoding.UTF8, "application/json");
+        var responseTask = client.PostAsync(endpoint, payload);
+
+        if (onHeartbeat != null && heartbeatMessageFactory != null)
+        {
+            var stopwatch = System.Diagnostics.Stopwatch.StartNew();
+            while (!responseTask.IsCompleted)
+            {
+                var completedTask = await Task.WhenAny(responseTask, Task.Delay(TimeSpan.FromSeconds(15)));
+                if (completedTask == responseTask)
+                    break;
+
+                onHeartbeat(heartbeatMessageFactory(stopwatch.Elapsed));
+            }
+        }
+
+        using var response = await responseTask;
+        var responseText = await response.Content.ReadAsStringAsync();
+        if (!response.IsSuccessStatusCode)
+        {
+            return (
+                false,
+                (int)response.StatusCode,
+                responseText,
+                $"LLM request failed: {(int)response.StatusCode} {response.ReasonPhrase}\n{responseText}");
+        }
+
+        return (true, (int)response.StatusCode, responseText, null);
+    }
+
+    private static bool ShouldRetryWithoutSchema(int statusCode, string responseText)
+    {
+        if (statusCode != 400 && statusCode != 404 && statusCode != 415 && statusCode != 422)
+            return false;
+
+        return !string.IsNullOrWhiteSpace(responseText)
+            && (responseText.IndexOf("response_format", StringComparison.OrdinalIgnoreCase) >= 0
+                || responseText.IndexOf("json_schema", StringComparison.OrdinalIgnoreCase) >= 0
+                || responseText.IndexOf("schema", StringComparison.OrdinalIgnoreCase) >= 0);
+    }
+
+    private static string ResolveAuthorizationToken(MotionGenEditorSettings settings, string endpoint)
+    {
+        if (settings == null)
+            return null;
+
+        if (MotionGenLocalLlmManager.IsLocalPlannerEndpoint(endpoint, settings))
+        {
+            if (settings.localLlmUseApiKey && !string.IsNullOrWhiteSpace(settings.localLlmApiKey))
+                return settings.localLlmApiKey.Trim();
+
+            return null;
+        }
+
+        return string.IsNullOrWhiteSpace(settings.llmApiKey)
+            ? null
+            : settings.llmApiKey.Trim();
+    }
+
+    private static string BuildChatCompletionsRequestJson(
+        string model,
+        string systemPrompt,
+        string userPrompt,
+        IReadOnlyList<MotionModel> availableModels,
+        bool useSchema,
+        bool isLocalPlanner,
+        int maxTokens)
+    {
+        var builder = new StringBuilder();
+        builder.Append('{');
+        AppendJsonStringProperty(builder, "model", model, true);
+        builder.Append(',');
+        AppendMessagesJson(builder, systemPrompt, userPrompt);
+        builder.Append(",\"temperature\":0.1");
+        builder.Append(",\"max_tokens\":").Append(maxTokens.ToString(CultureInfo.InvariantCulture));
+        builder.Append(",\"response_format\":");
+        builder.Append(BuildResponseFormatJson(availableModels, useSchema));
+
+        if (isLocalPlanner)
+        {
+            builder.Append(",\"reasoning_format\":\"none\"");
+            builder.Append(",\"thinking_budget_tokens\":0");
+            builder.Append(",\"chat_template_kwargs\":{\"enable_thinking\":false}");
+        }
+
+        builder.Append('}');
+        return builder.ToString();
+    }
+
+    private static string BuildResponseFormatJson(IReadOnlyList<MotionModel> availableModels, bool useSchema)
+    {
+        if (!useSchema)
+            return "{\"type\":\"json_object\"}";
+
+        return "{\"type\":\"json_object\",\"schema\":" + BuildPlanJsonSchemaJson(availableModels) + "}";
+    }
+
+    private static string BuildPlanJsonSchemaJson(IReadOnlyList<MotionModel> availableModels)
+    {
+        var allowedModels = (availableModels != null && availableModels.Count > 0
+                ? availableModels
+                : Enum.GetValues(typeof(MotionModel)).Cast<MotionModel>().ToArray())
+            .Select(GetPlannerModelToken)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+
+        var builder = new StringBuilder();
+        builder.Append('{');
+        AppendJsonStringProperty(builder, "type", "object", true);
+        AppendJsonRawProperty(builder, "properties", BuildTopLevelSchemaPropertiesJson(allowedModels));
+        AppendJsonRawProperty(builder, "required", BuildJsonStringArray("sequenceSummary", "styleContext", "segments", "transitions"));
+        builder.Append('}');
+        return builder.ToString();
+    }
+
+    private static string BuildTopLevelSchemaPropertiesJson(string[] allowedModels)
+    {
+        var builder = new StringBuilder();
+        builder.Append('{');
+        AppendJsonRawProperty(builder, "sequenceSummary", BuildSimpleTypeSchemaJson("string"), true);
+        AppendJsonRawProperty(builder, "styleContext", BuildSimpleTypeSchemaJson("string"));
+        AppendJsonRawProperty(builder, "segments", BuildSegmentsSchemaJson(allowedModels));
+        AppendJsonRawProperty(builder, "transitions", BuildTransitionsSchemaJson());
+        builder.Append('}');
+        return builder.ToString();
+    }
+
+    private static string BuildSegmentsSchemaJson(string[] allowedModels)
+    {
+        var builder = new StringBuilder();
+        builder.Append('{');
+        AppendJsonStringProperty(builder, "type", "array", true);
+        AppendJsonRawProperty(builder, "items", BuildSegmentSchemaItemJson(allowedModels));
+        builder.Append('}');
+        return builder.ToString();
+    }
+
+    private static string BuildSegmentSchemaItemJson(string[] allowedModels)
+    {
+        var builder = new StringBuilder();
+        builder.Append('{');
+        AppendJsonStringProperty(builder, "type", "object", true);
+        AppendJsonRawProperty(builder, "properties", BuildSegmentSchemaPropertiesJson(allowedModels));
+        AppendJsonRawProperty(builder, "required", BuildJsonStringArray("id", "type", "model", "prompt", "durationHintSeconds"));
+        builder.Append('}');
+        return builder.ToString();
+    }
+
+    private static string BuildSegmentSchemaPropertiesJson(string[] allowedModels)
+    {
+        var builder = new StringBuilder();
+        builder.Append('{');
+        AppendJsonRawProperty(builder, "id", BuildSimpleTypeSchemaJson("integer"), true);
+        AppendJsonRawProperty(builder, "type", BuildEnumSchemaJson("LOCOMOTION", "INTERACTION", "IDLE"));
+        AppendJsonRawProperty(builder, "model", BuildEnumSchemaJson(allowedModels));
+        AppendJsonRawProperty(builder, "prompt", BuildSimpleTypeSchemaJson("string"));
+        AppendJsonRawProperty(builder, "durationHintSeconds", BuildSimpleTypeSchemaJson("number"));
+        AppendJsonRawProperty(builder, "anchorStart", BuildNullableStringSchemaJson());
+        AppendJsonRawProperty(builder, "anchorEnd", BuildNullableStringSchemaJson());
+        AppendJsonRawProperty(builder, "anchorStay", BuildNullableStringSchemaJson());
+        builder.Append('}');
+        return builder.ToString();
+    }
+
+    private static string BuildTransitionsSchemaJson()
+    {
+        var builder = new StringBuilder();
+        builder.Append('{');
+        AppendJsonStringProperty(builder, "type", "array", true);
+        AppendJsonRawProperty(builder, "items", BuildTransitionSchemaItemJson());
+        builder.Append('}');
+        return builder.ToString();
+    }
+
+    private static string BuildTransitionSchemaItemJson()
+    {
+        var builder = new StringBuilder();
+        builder.Append('{');
+        AppendJsonStringProperty(builder, "type", "object", true);
+        AppendJsonRawProperty(builder, "properties", BuildTransitionSchemaPropertiesJson());
+        AppendJsonRawProperty(builder, "required", BuildJsonStringArray("afterSegmentId", "prompt", "durationHintSeconds"));
+        builder.Append('}');
+        return builder.ToString();
+    }
+
+    private static string BuildTransitionSchemaPropertiesJson()
+    {
+        var builder = new StringBuilder();
+        builder.Append('{');
+        AppendJsonRawProperty(builder, "afterSegmentId", BuildSimpleTypeSchemaJson("integer"), true);
+        AppendJsonRawProperty(builder, "prompt", BuildSimpleTypeSchemaJson("string"));
+        AppendJsonRawProperty(builder, "durationHintSeconds", BuildSimpleTypeSchemaJson("number"));
+        builder.Append('}');
+        return builder.ToString();
+    }
+
+    private static string BuildSimpleTypeSchemaJson(string type)
+    {
+        var builder = new StringBuilder();
+        builder.Append('{');
+        AppendJsonStringProperty(builder, "type", type, true);
+        builder.Append('}');
+        return builder.ToString();
+    }
+
+    private static string BuildNullableStringSchemaJson()
+    {
+        return "{\"type\":[\"string\",\"null\"]}";
+    }
+
+    private static string BuildEnumSchemaJson(params string[] values)
+    {
+        var builder = new StringBuilder();
+        builder.Append('{');
+        AppendJsonStringProperty(builder, "type", "string", true);
+        AppendJsonRawProperty(builder, "enum", BuildJsonStringArray(values));
+        builder.Append('}');
+        return builder.ToString();
+    }
+
+    private static string BuildJsonStringArray(params string[] values)
+    {
+        var builder = new StringBuilder();
+        builder.Append('[');
+        for (var index = 0; index < values.Length; index++)
+        {
+            if (index > 0)
+                builder.Append(',');
+            AppendJsonStringValue(builder, values[index] ?? string.Empty);
+        }
+        builder.Append(']');
+        return builder.ToString();
+    }
+
+    private static void AppendMessagesJson(StringBuilder builder, string systemPrompt, string userPrompt)
+    {
+        builder.Append("\"messages\":[");
+        builder.Append('{');
+        AppendJsonStringProperty(builder, "role", "system", true);
+        AppendJsonStringProperty(builder, "content", systemPrompt);
+        builder.Append('}');
+        builder.Append(',');
+        builder.Append('{');
+        AppendJsonStringProperty(builder, "role", "user", true);
+        AppendJsonStringProperty(builder, "content", userPrompt);
+        builder.Append('}');
+        builder.Append(']');
+    }
+
+    private static void AppendJsonStringProperty(StringBuilder builder, string name, string value, bool isFirst = false)
+    {
+        if (!isFirst)
+            builder.Append(',');
+
+        AppendJsonStringValue(builder, name);
+        builder.Append(':');
+        AppendJsonStringValue(builder, value ?? string.Empty);
+    }
+
+    private static void AppendJsonRawProperty(StringBuilder builder, string name, string rawJson, bool isFirst = false)
+    {
+        if (!isFirst)
+            builder.Append(',');
+
+        AppendJsonStringValue(builder, name);
+        builder.Append(':');
+        builder.Append(rawJson);
+    }
+
+    private static void AppendJsonStringValue(StringBuilder builder, string value)
+    {
+        builder.Append('"');
+        if (!string.IsNullOrEmpty(value))
+        {
+            foreach (var ch in value)
+            {
+                switch (ch)
+                {
+                    case '\\':
+                        builder.Append("\\\\");
+                        break;
+                    case '"':
+                        builder.Append("\\\"");
+                        break;
+                    case '\n':
+                        builder.Append("\\n");
+                        break;
+                    case '\r':
+                        builder.Append("\\r");
+                        break;
+                    case '\t':
+                        builder.Append("\\t");
+                        break;
+                    default:
+                        if (char.IsControl(ch))
+                            builder.Append("\\u").Append(((int)ch).ToString("x4", CultureInfo.InvariantCulture));
+                        else
+                            builder.Append(ch);
+                        break;
+                }
+            }
+        }
+        builder.Append('"');
+    }
+
     private static string BuildSystemPrompt(
         IReadOnlyDictionary<string, MotionAnchorSnapshot> anchors,
         MotionGenEditorSettings settings,
-        IReadOnlyList<MotionModel> availableModels)
+        IReadOnlyList<MotionModel> availableModels,
+        bool isLocalPlanner)
     {
         var promptAsset = AssetDatabase.LoadAssetAtPath<TextAsset>(PromptAssetPath);
         var template = promptAsset != null && !string.IsNullOrWhiteSpace(promptAsset.text)
             ? promptAsset.text
             : "You are a motion sequence planner. Output only valid JSON.";
         var allowedModelsText = string.Join(", ", availableModels.Select(GetPlannerModelToken));
-        return template
+        var prompt = template
             .Replace("{anchor_dict}", BuildAnchorDictionaryText(anchors))
             .Replace("{model_guidance}", BuildModelGuidanceText(availableModels))
             .Replace("{available_models}", allowedModelsText)
             .Replace("{default_model}", GetPlannerModelToken(settings != null ? settings.model : MotionModel.T2MGpt));
+
+        if (isLocalPlanner)
+        {
+            prompt += "\n\nLOCAL RUNTIME CONSTRAINTS:\n"
+                + "17. Be concise to keep local inference fast, but do not collapse distinct beats.\n"
+                + "18. Keep sequenceSummary under 18 words and styleContext under 12 words.\n"
+                + "19. Keep each segment prompt under 12 words using compact model-friendly phrasing.\n"
+                + "20. Keep each transition prompt under 8 words.\n"
+                + "21. Do not omit required segments or transitions just to save tokens.\n"
+                + "22. Preserve each major beat from the user prompt as its own segment unless two beats are truly the same body action.\n"
+                + "23. Prefer null for unused anchors and avoid repeating anchors inside locomotion prompts.\n"
+                + "24. Emit minified JSON on a single line without indentation or extra whitespace.";
+        }
+
+        return prompt;
     }
 
     private static IReadOnlyList<MotionModel> ResolveAvailableModels(
@@ -260,16 +685,16 @@ public static class MotionGenLLMDecomposer
                     builder.AppendLine("- T2M_GPT: use for straightforward atomic whole-body motion and simple locomotion such as walking, running, jogging, marching, or direct travel beats with one clear verb.");
                     break;
                 case MotionModel.Momask:
-                    builder.AppendLine("- MOMASK: use for punchy, high-energy, contact-rich, or interaction-heavy motions such as grabbing, opening, throwing, rolling, crouching, dancing, jumping, kicking, or other sharp action beats.");
+                    builder.AppendLine("- MOMASK: use for punchy, high-energy, contact-rich, or interaction-heavy motions such as grabbing, opening, sitting down, standing up, throwing, rolling, crouching, dancing, jumping, kicking, or other sharp action beats.");
                     break;
                 case MotionModel.Mdm:
-                    builder.AppendLine("- MDM: use for smooth natural continuity such as idles, waiting, settling, recovery, cautious motion, turning-in-place, bridge segments, or motions that should feel like in-betweening.");
+                    builder.AppendLine("- MDM: use for true idle or smooth continuity such as waiting, breathing, recovery, cautious bridge motion, turning-in-place, or other in-between segments that stay mostly stationary.");
                     break;
             }
         }
 
         builder.AppendLine("Choose the best model for each segment independently. Mixing models inside one plan is valid and often preferred.");
-        builder.AppendLine("If uncertain: simple locomotion -> T2M_GPT, sharp interaction/action -> MOMASK, smooth idle/bridge/settle -> MDM.");
+        builder.AppendLine("If uncertain: simple locomotion -> T2M_GPT, object/posture interaction -> MOMASK, true idle/bridge/recovery -> MDM.");
         return builder.ToString().TrimEnd();
     }
 
@@ -364,7 +789,7 @@ public static class MotionGenLLMDecomposer
         MotionModel defaultModel,
         IReadOnlyList<MotionModel> availableModels)
     {
-        var segmentType = MapSegmentType(wireSegment?.type);
+        var segmentType = RefineSegmentType(MapSegmentType(wireSegment?.type), wireSegment?.prompt);
         return new MotionCompositionSegment
         {
             id = wireSegment?.id ?? 0,
@@ -372,10 +797,25 @@ public static class MotionGenLLMDecomposer
             model = ResolveSegmentModel(wireSegment, segmentType, defaultModel, availableModels),
             prompt = wireSegment?.prompt ?? string.Empty,
             durationHintSeconds = Mathf.Clamp(wireSegment == null || wireSegment.durationHintSeconds <= 0f ? 2.0f : wireSegment.durationHintSeconds, 0.25f, 8.0f),
-            anchorStart = string.IsNullOrWhiteSpace(wireSegment?.anchorStart) ? null : wireSegment.anchorStart.Trim(),
-            anchorEnd = string.IsNullOrWhiteSpace(wireSegment?.anchorEnd) ? null : wireSegment.anchorEnd.Trim(),
-            anchorStay = string.IsNullOrWhiteSpace(wireSegment?.anchorStay) ? null : wireSegment.anchorStay.Trim(),
+            anchorStart = NormalizePlannerAnchorName(wireSegment?.anchorStart),
+            anchorEnd = NormalizePlannerAnchorName(wireSegment?.anchorEnd),
+            anchorStay = NormalizePlannerAnchorName(wireSegment?.anchorStay),
         };
+    }
+
+    private static MotionCompositionSegmentKind RefineSegmentType(MotionCompositionSegmentKind segmentType, string prompt)
+    {
+        var normalizedPrompt = NormalizeWhitespace(prompt);
+        if (string.IsNullOrWhiteSpace(normalizedPrompt))
+            return segmentType;
+
+        if (segmentType == MotionCompositionSegmentKind.Idle
+            && ContainsAnyTerm(normalizedPrompt, "sit", "sit down", "settle into", "lower into", "stand up", "open", "close", "grab", "pick up", "place", "push", "pull", "reach", "touch", "press", "crouch", "kneel"))
+        {
+            return MotionCompositionSegmentKind.Interaction;
+        }
+
+        return segmentType;
     }
 
     private static MotionModel ResolveSegmentModel(
@@ -398,11 +838,11 @@ public static class MotionGenLLMDecomposer
     {
         var normalizedPrompt = NormalizeWhitespace(prompt);
 
-        if (ContainsAnyTerm(normalizedPrompt, "idle", "pause", "wait", "hold", "stand still", "look around", "breathe", "settle", "recover", "transition", "ease", "gently", "carefully", "cautiously", "turn in place", "pivot"))
-            return MotionModel.Mdm;
-
         if (ContainsAnyTerm(normalizedPrompt, "grab", "pick up", "place", "open", "close", "push", "pull", "throw", "catch", "roll", "jump", "kick", "punch", "dance", "spin", "twirl", "duck", "crouch", "sit", "stand up", "climb", "vault", "slide"))
             return MotionModel.Momask;
+
+        if (ContainsAnyTerm(normalizedPrompt, "idle", "pause", "wait", "hold", "stand still", "look around", "breathe", "recover", "transition", "ease", "gently", "carefully", "cautiously", "turn in place", "pivot"))
+            return MotionModel.Mdm;
 
         return segmentType switch
         {
@@ -471,6 +911,42 @@ public static class MotionGenLLMDecomposer
         }
     }
 
+    private static void PropagateAnchors(MotionCompositionPlan plan)
+    {
+        if (plan?.segments == null || plan.segments.Count < 2)
+            return;
+
+        for (var index = 1; index < plan.segments.Count; index++)
+        {
+            var current = plan.segments[index];
+            var previous = plan.segments[index - 1];
+            if (current == null || previous == null)
+                continue;
+
+            if (current.type != MotionCompositionSegmentKind.Locomotion)
+                continue;
+
+            if (!string.IsNullOrWhiteSpace(current.anchorStart))
+                continue;
+
+            if (string.IsNullOrWhiteSpace(current.anchorEnd))
+                continue;
+
+            var previousAnchor = ResolveEndAnchor(previous);
+            if (!string.IsNullOrWhiteSpace(previousAnchor))
+                current.anchorStart = previousAnchor.Trim();
+        }
+    }
+
+    private static string ResolveEndAnchor(MotionCompositionSegment segment)
+    {
+        if (!string.IsNullOrWhiteSpace(segment.anchorEnd))
+            return segment.anchorEnd;
+        if (!string.IsNullOrWhiteSpace(segment.anchorStay))
+            return segment.anchorStay;
+        return null;
+    }
+
     private static void NormalizePlanPrompts(MotionCompositionPlan plan, IReadOnlyDictionary<string, MotionAnchorSnapshot> anchors)
     {
         if (plan?.segments == null)
@@ -516,6 +992,9 @@ public static class MotionGenLLMDecomposer
             "$1 forward",
             RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
+        if (segment.type == MotionCompositionSegmentKind.Interaction)
+            prompt = SimplifyInteractionPrompt(prompt);
+
         if (segment.type == MotionCompositionSegmentKind.Locomotion)
         {
             foreach (var anchorName in CollectRelevantAnchorNames(segment, anchors))
@@ -526,12 +1005,58 @@ public static class MotionGenLLMDecomposer
                 @"\b(?:up\s+to|to|toward|towards|through|into|inside(?:\s+of)?|past|around|across|from|near|by|at|onto|over|under)\b\s+(?:the|a|an|my|their)\s+(?:door|gate|table|chair|room|hallway|corridor|opening|entrance|exit|stairs|staircase)\b",
                 string.Empty,
                 RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+
+            prompt = EnsureExplicitForwardLocomotionPrompt(prompt);
         }
 
         prompt = NormalizeWhitespace(prompt.Trim(' ', ',', '.', ';', ':', '-'));
         return string.IsNullOrWhiteSpace(prompt)
             ? DefaultPromptForSegment(segment.type, originalPrompt)
             : prompt;
+    }
+
+    private static string SimplifyInteractionPrompt(string prompt)
+    {
+        if (string.IsNullOrWhiteSpace(prompt))
+            return prompt;
+
+        var simplified = Regex.Replace(
+            prompt,
+            @"\b(sit(?:s|ting)?\s+down)(?:\s+and)?\s+settle(?:s|d|ing)?(?:\s+(?:into|onto|on))?(?:\s+(?:the|a|an))?\s+(?:chair|seat|stool|bench|sofa|couch)\b",
+            "$1",
+            RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+
+        simplified = Regex.Replace(
+            simplified,
+            @"\b(sit(?:s|ting)?\s+down)(?:\s+(?:into|onto|on))(?:\s+(?:the|a|an))?\s+(?:chair|seat|stool|bench|sofa|couch)\b",
+            "$1",
+            RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+
+        simplified = Regex.Replace(
+            simplified,
+            @"\bsettle(?:s|d|ing)?(?:\s+(?:into|onto|on))(?:\s+(?:the|a|an))?\s+(?:chair|seat|stool|bench|sofa|couch)\b",
+            "sit down",
+            RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+
+        return simplified;
+    }
+
+    private static string EnsureExplicitForwardLocomotionPrompt(string prompt)
+    {
+        if (string.IsNullOrWhiteSpace(prompt))
+            return prompt;
+
+        if (ContainsAnyTerm(prompt, "forward", "backward", "backwards", "sideways", "left", "right", "in place", "in-place", "clockwise", "counterclockwise", "upstairs", "downstairs"))
+            return prompt;
+
+        var match = Regex.Match(
+            prompt,
+            @"\b(walk(?:s|ing)?|run(?:s|ning)?|jog(?:s|ging)?|shuffle(?:s|ing)?|crawl(?:s|ing)?|step(?:s|ping)?|move(?:s|ing)?)\b",
+            RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+        if (!match.Success)
+            return prompt;
+
+        return prompt.Insert(match.Index + match.Length, " forward");
     }
 
     private static IEnumerable<string> CollectRelevantAnchorNames(MotionCompositionSegment segment, IReadOnlyDictionary<string, MotionAnchorSnapshot> anchors)
@@ -590,9 +1115,34 @@ public static class MotionGenLLMDecomposer
         }
 
         if (type == MotionCompositionSegmentKind.Interaction)
+        {
+            if (ContainsAnyTerm(prompt, "sit", "sit down", "settle into"))
+                return "a person sits down";
+            if (ContainsAnyTerm(prompt, "stand up", "rise"))
+                return "a person stands up";
             return "a person interacts with an object";
+        }
 
         return "a person pauses briefly";
+    }
+
+    private static string NormalizePlannerAnchorName(string value)
+    {
+        var normalized = NormalizeWhitespace(value);
+        if (string.IsNullOrWhiteSpace(normalized))
+            return null;
+
+        return normalized.ToUpperInvariant() switch
+        {
+            "NONE" => null,
+            "NULL" => null,
+            "NIL" => null,
+            "N/A" => null,
+            "NA" => null,
+            "UNSET" => null,
+            "NO ANCHOR" => null,
+            _ => normalized,
+        };
     }
 
     private static bool ContainsWord(string text, string word)
@@ -635,16 +1185,141 @@ public static class MotionGenLLMDecomposer
 
     private static string ExtractJsonObject(string content)
     {
-        var trimmed = content.Trim();
-        if (trimmed.StartsWith("```") && trimmed.EndsWith("```", StringComparison.Ordinal))
-        {
-            var firstBrace = trimmed.IndexOf('{');
-            var lastBrace = trimmed.LastIndexOf('}');
-            if (firstBrace >= 0 && lastBrace > firstBrace)
-                return trimmed.Substring(firstBrace, lastBrace - firstBrace + 1);
-        }
+        var trimmed = StripMarkdownCodeFences(content).Trim();
+        if (TryExtractBalancedJsonObject(trimmed, out var json))
+            return json;
 
         return trimmed;
+    }
+
+    private static int[] ResolveMaxTokenBudgets(bool isLocalPlanner)
+    {
+        return isLocalPlanner
+            ? LocalPlannerMaxTokenBudgets
+            : RemotePlannerMaxTokenBudgets;
+    }
+
+    private static bool CanRetryTruncatedPlan(
+        bool isLocalPlanner,
+        int attemptIndex,
+        int attemptCount,
+        string finishReason,
+        string content)
+    {
+        return isLocalPlanner
+            && attemptIndex < attemptCount - 1
+            && IsLikelyTruncatedPlanResponse(finishReason, content);
+    }
+
+    private static string BuildTruncatedPlanRetryMessage(int maxTokens)
+    {
+        return $"Local planner response was cut off at the {maxTokens}-token limit. Retrying with a larger output budget...";
+    }
+
+    private static string BuildLocalPlannerWaitMessage(int attemptNumber, int attemptCount, int maxTokens)
+    {
+        return $"Waiting for local planner response... attempt {attemptNumber}/{attemptCount} (up to {maxTokens} output tokens).";
+    }
+
+    private static string BuildLocalPlannerStillWaitingMessage(int attemptNumber, int attemptCount, int maxTokens, TimeSpan elapsed)
+    {
+        var elapsedSeconds = Math.Max(1, (int)Math.Round(elapsed.TotalSeconds));
+        return $"Still waiting for local planner response... attempt {attemptNumber}/{attemptCount}, {elapsedSeconds}s elapsed (up to {maxTokens} output tokens).";
+    }
+
+    private static bool IsLikelyTruncatedPlanResponse(string finishReason, string content)
+    {
+        if (string.Equals(finishReason, "length", StringComparison.OrdinalIgnoreCase))
+            return true;
+
+        var trimmed = StripMarkdownCodeFences(content).Trim();
+        if (trimmed.IndexOf('{') < 0)
+            return false;
+
+        return !TryExtractBalancedJsonObject(trimmed, out _);
+    }
+
+    private static string StripMarkdownCodeFences(string content)
+    {
+        var trimmed = (content ?? string.Empty).Trim();
+        if (!trimmed.StartsWith("```", StringComparison.Ordinal))
+            return trimmed;
+
+        var firstNewline = trimmed.IndexOf('\n');
+        if (firstNewline < 0)
+            return trimmed;
+
+        var withoutHeader = trimmed.Substring(firstNewline + 1);
+        var lastFence = withoutHeader.LastIndexOf("```", StringComparison.Ordinal);
+        return lastFence >= 0
+            ? withoutHeader.Substring(0, lastFence)
+            : withoutHeader;
+    }
+
+    private static bool TryExtractBalancedJsonObject(string content, out string json)
+    {
+        json = null;
+        if (string.IsNullOrWhiteSpace(content))
+            return false;
+
+        var startIndex = content.IndexOf('{');
+        if (startIndex < 0)
+            return false;
+
+        var depth = 0;
+        var inString = false;
+        var isEscaped = false;
+
+        for (var index = startIndex; index < content.Length; index++)
+        {
+            var ch = content[index];
+            if (isEscaped)
+            {
+                isEscaped = false;
+                continue;
+            }
+
+            if (inString)
+            {
+                if (ch == '\\')
+                {
+                    isEscaped = true;
+                    continue;
+                }
+
+                if (ch == '"')
+                    inString = false;
+
+                continue;
+            }
+
+            if (ch == '"')
+            {
+                inString = true;
+                continue;
+            }
+
+            if (ch == '{')
+            {
+                depth++;
+                continue;
+            }
+
+            if (ch != '}')
+                continue;
+
+            depth--;
+            if (depth == 0)
+            {
+                json = content.Substring(startIndex, index - startIndex + 1);
+                return true;
+            }
+
+            if (depth < 0)
+                return false;
+        }
+
+        return false;
     }
 
     private static string NormalizePlanJsonKeys(string json)

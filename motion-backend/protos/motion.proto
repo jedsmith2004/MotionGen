@@ -16,6 +16,8 @@ service MotionService {
   rpc GenerateBatch (BatchGenerateRequest) returns (BatchGenerateReply);
   rpc Edit (EditRequest) returns (EditReply);
   rpc EditBatch (BatchEditRequest) returns (BatchEditReply);
+  rpc Inbetween (InbetweenRequest) returns (GenerateReply);
+  rpc InbetweenBatch (BatchInbetweenRequest) returns (BatchInbetweenReply);
   rpc Compose (ComposeRequest) returns (ComposeReply);
 }
 
@@ -110,6 +112,34 @@ message BatchEditRequest {
 }
 
 message BatchEditReply {
+  repeated GenerateReply items = 1;
+}
+
+message InbetweenRequest {
+  string prompt = 1;
+  int32 fps = 2;
+  float fill_duration_seconds = 3;
+  int32 seed = 4;
+  MotionFormat format = 5;
+  MotionModel model = 6;
+  MotionJointSequence start_pose = 7;
+  MotionJointSequence end_pose = 8;
+}
+
+message BatchInbetweenRequest {
+  string prompt = 1;
+  int32 fps = 2;
+  float fill_duration_seconds = 3;
+  int32 count = 4;
+  bool use_random_seed = 5;
+  int32 seed = 6;
+  MotionFormat format = 7;
+  MotionModel model = 8;
+  MotionJointSequence start_pose = 9;
+  MotionJointSequence end_pose = 10;
+}
+
+message BatchInbetweenReply {
   repeated GenerateReply items = 1;
 }
 

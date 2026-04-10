@@ -32,6 +32,7 @@ public class MotionGenPostProcessSettings
     public bool enableRootSmoothing = true;
     public int rootSmoothingWindow = 2;
     public float rootSmoothingBlend = 0.45f;
+    public bool useGaussianSmoothing = true;
 
     public bool enableMotionSmoothing = true;
     public int motionSmoothingWindow = 2;
@@ -45,6 +46,10 @@ public class MotionGenPostProcessSettings
     public float contactMinDuration = 0.12f;
     public int ikIterations = 6;
 
+    public bool enableGroundEnforcement = true;
+    public float groundPlaneY = 0f;
+    public float maxRootYDropFraction = 0.15f;
+
     public void EnsureDefaults()
     {
         rootSmoothingWindow = Mathf.Clamp(rootSmoothingWindow, 1, 12);
@@ -55,6 +60,7 @@ public class MotionGenPostProcessSettings
         contactHeightThreshold = Mathf.Max(0.001f, contactHeightThreshold);
         contactMinDuration = Mathf.Max(0.04f, contactMinDuration);
         ikIterations = Mathf.Clamp(ikIterations, 1, 20);
+        maxRootYDropFraction = Mathf.Clamp(maxRootYDropFraction, 0.01f, 0.5f);
     }
 
     public MotionGenPostProcessSettings Clone()
@@ -64,6 +70,7 @@ public class MotionGenPostProcessSettings
             enableRootSmoothing = enableRootSmoothing,
             rootSmoothingWindow = rootSmoothingWindow,
             rootSmoothingBlend = rootSmoothingBlend,
+            useGaussianSmoothing = useGaussianSmoothing,
             enableMotionSmoothing = enableMotionSmoothing,
             motionSmoothingWindow = motionSmoothingWindow,
             motionSmoothingBlend = motionSmoothingBlend,
@@ -73,7 +80,10 @@ public class MotionGenPostProcessSettings
             contactVelocityThreshold = contactVelocityThreshold,
             contactHeightThreshold = contactHeightThreshold,
             contactMinDuration = contactMinDuration,
-            ikIterations = ikIterations
+            ikIterations = ikIterations,
+            enableGroundEnforcement = enableGroundEnforcement,
+            groundPlaneY = groundPlaneY,
+            maxRootYDropFraction = maxRootYDropFraction
         };
     }
 }

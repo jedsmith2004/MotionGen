@@ -1,6 +1,8 @@
 import argparse
 import hashlib
 import json
+import os
+import subprocess
 import tarfile
 import shutil
 import sys
@@ -9,6 +11,14 @@ import urllib.request
 import zipfile
 from pathlib import Path, PurePosixPath
 from typing import Any, Dict, List
+
+
+BACKEND_ROOT = Path(__file__).resolve().parent.parent
+SERVER_ROOT = BACKEND_ROOT / "server"
+if str(SERVER_ROOT) not in sys.path:
+    sys.path.insert(0, str(SERVER_ROOT))
+
+from runtime_env import load_backend_environment
 
 
 def _load_manifest(path: Path) -> Dict[str, Any]:
@@ -91,6 +101,115 @@ def _remove_existing_path(path: Path) -> None:
     path.unlink()
 
 
+def _normalize_windows_path_fragment(value: str) -> str:
+    return (value or "").replace("\\", "/").strip().lower()
+
+
+def _is_local_llm_model(model: Dict[str, Any]) -> bool:
+    install_root = _normalize_windows_path_fragment((model.get("install_root", "") or ""))
+    if "tools/local-llm" in install_root:
+        return True
+
+    for entry in model.get("required_files", []):
+        rel_path = _normalize_windows_path_fragment((entry.get("path", "") or entry.get("glob", "")))
+        if "tools/local-llm" in rel_path or rel_path.endswith("llama-server.exe"):
+            return True
+
+    return False
+
+
+def _load_windows_processes_by_name(process_name: str) -> List[Dict[str, Any]]:
+    if os.name != "nt":
+        return []
+
+    powershell_script = (
+        "$ErrorActionPreference='Stop';"
+        f"$procs = Get-CimInstance Win32_Process -Filter \"name = '{process_name}'\" | "
+        "Select-Object ProcessId, ExecutablePath, CommandLine;"
+        "if ($null -eq $procs) { '[]' } else { $procs | ConvertTo-Json -Compress }"
+    )
+
+    try:
+        result = subprocess.run(
+            ["powershell", "-NoProfile", "-Command", powershell_script],
+            capture_output=True,
+            text=True,
+            timeout=20,
+        )
+    except (FileNotFoundError, subprocess.TimeoutExpired, OSError):
+        return []
+
+    if result.returncode != 0:
+        return []
+
+    payload = (result.stdout or "[]").strip() or "[]"
+    try:
+        parsed = json.loads(payload)
+    except json.JSONDecodeError:
+        return []
+
+    if isinstance(parsed, dict):
+        return [parsed]
+    if isinstance(parsed, list):
+        return [entry for entry in parsed if isinstance(entry, dict)]
+    return []
+
+
+def _stop_windows_local_llm_processes(backend_root: Path, model: Dict[str, Any]) -> None:
+    if os.name != "nt" or not _is_local_llm_model(model):
+        return
+
+    install_root = (model.get("install_root", "") or "").strip()
+    if not install_root:
+        return
+
+    install_abs = (backend_root / install_root).resolve()
+    normalized_install_root = _normalize_windows_path_fragment(str(install_abs))
+    normalized_runtime_exe = _normalize_windows_path_fragment(str((install_abs / "runtime" / "llama-server.exe").resolve()))
+    stopped_pids: List[str] = []
+
+    for process in _load_windows_processes_by_name("llama-server.exe"):
+        pid = process.get("ProcessId")
+        command_line = _normalize_windows_path_fragment(str(process.get("CommandLine") or ""))
+        executable_path = _normalize_windows_path_fragment(str(process.get("ExecutablePath") or ""))
+
+        if normalized_install_root not in command_line \
+            and normalized_install_root not in executable_path \
+            and normalized_runtime_exe not in command_line \
+            and normalized_runtime_exe not in executable_path:
+            continue
+
+        try:
+            result = subprocess.run(
+                ["taskkill", "/PID", str(pid), "/F", "/T"],
+                capture_output=True,
+                text=True,
+                timeout=20,
+            )
+        except (FileNotFoundError, subprocess.TimeoutExpired, OSError):
+            continue
+
+        if result.returncode == 0:
+            stopped_pids.append(str(pid))
+
+    if stopped_pids:
+        print(
+            "Stopped running local planner processes before install: " + ", ".join(stopped_pids),
+            flush=True,
+        )
+
+
+def _format_permission_denied_error(model: Dict[str, Any], artifact_name: str, output_rel: str, ex: PermissionError) -> str:
+    target = ex.filename or output_rel or artifact_name
+    target_display = str(target)
+    message = f"Permission denied while installing '{artifact_name}' to '{target_display}'."
+
+    if _is_local_llm_model(model):
+        message += " Close any running MotionGen local planner processes and retry. The installer now tries to stop local llama-server.exe instances automatically, but Windows may still be holding a runtime file open."
+
+    return message
+
+
 def _resolve_archive_format(artifact: Dict[str, Any], downloaded_path: Path) -> str:
     archive_format = (artifact.get("archive_format", "") or "").strip().lower()
     if archive_format in ("zip", "tar", "tar.gz", "tgz"):
@@ -139,7 +258,9 @@ def _extract_archive(archive_path: Path, destination_root: Path, artifact: Dict[
 
     if archive_format == "zip":
         with zipfile.ZipFile(archive_path) as archive:
-            for member in archive.infolist():
+            members = archive.infolist()
+            total = len(members)
+            for i, member in enumerate(members, 1):
                 rel_path = _resolve_archive_member_path(member.filename, strip_prefix)
                 if rel_path is None:
                     continue
@@ -152,11 +273,16 @@ def _extract_archive(archive_path: Path, destination_root: Path, artifact: Dict[
                 destination.parent.mkdir(parents=True, exist_ok=True)
                 with archive.open(member, "r") as source, destination.open("wb") as handle:
                     shutil.copyfileobj(source, handle)
+
+                if total > 100 and i % max(1, total // 20) == 0:
+                    print(f"Extracting... {i}/{total} files ({100.0*i/total:.0f}%)", flush=True)
         return
 
     tar_mode = "r:gz" if archive_format in ("tar.gz", "tgz") else "r:"
     with tarfile.open(archive_path, tar_mode) as archive:
-        for member in archive.getmembers():
+        members = archive.getmembers()
+        total = len(members)
+        for i, member in enumerate(members, 1):
             rel_path = _resolve_archive_member_path(member.name, strip_prefix)
             if rel_path is None:
                 continue
@@ -178,6 +304,9 @@ def _extract_archive(archive_path: Path, destination_root: Path, artifact: Dict[
             with source, destination.open("wb") as handle:
                 shutil.copyfileobj(source, handle)
 
+            if total > 100 and i % max(1, total // 20) == 0:
+                print(f"Extracting... {i}/{total} files ({100.0*i/total:.0f}%)", flush=True)
+
 
 def _install_file_artifact(artifact: Dict[str, Any], backend_root: Path, downloaded_path: Path) -> None:
     output_rel = (artifact.get("output_path", "") or "").strip()
@@ -194,23 +323,47 @@ def _install_archive_artifact(artifact: Dict[str, Any], backend_root: Path, down
     destination_root = backend_root if output_rel in ("", ".") else backend_root / output_rel
     destination_root.mkdir(parents=True, exist_ok=True)
 
-    with tempfile.TemporaryDirectory(prefix="motiongen_model_extract_") as tmp_dir:
-        extracted_root = Path(tmp_dir) / "extracted"
-        extracted_root.mkdir(parents=True, exist_ok=True)
-        _extract_archive(downloaded_path, extracted_root, artifact)
-
-        extracted_children = list(extracted_root.iterdir())
-        if not extracted_children:
-            raise RuntimeError(f"Archive '{artifact.get('name', downloaded_path.name)}' contained no installable files.")
-
-        for child in extracted_children:
-            destination = destination_root / child.name
-            _remove_existing_path(destination)
-            shutil.move(str(child), str(destination))
+    # Extract directly into the destination to avoid a slow temp-dir copy pass.
+    _extract_archive(downloaded_path, destination_root, artifact)
+    print(f"Extraction complete.", flush=True)
 
 
-def _download_to(url: str, destination: Path) -> None:
-    with urllib.request.urlopen(url) as response:
+def _resolve_github_asset_url(url: str, token: str) -> str:
+    """For private GitHub repos, convert a /releases/download/ URL to an API asset URL."""
+    import re
+    # Match: https://github.com/{owner}/{repo}/releases/download/{tag}/{filename}
+    m = re.match(
+        r"https://github\.com/([^/]+)/([^/]+)/releases/download/([^/]+)/(.+)", url
+    )
+    if not m:
+        return url  # Not a GitHub release URL, return as-is
+
+    owner, repo, tag, filename = m.groups()
+    api_url = f"https://api.github.com/repos/{owner}/{repo}/releases/tags/{tag}"
+    req = urllib.request.Request(api_url, headers={
+        "Authorization": f"token {token}",
+        "Accept": "application/vnd.github+json",
+        "User-Agent": "MotionGen-ModelManager",
+    })
+    with urllib.request.urlopen(req) as resp:
+        release = json.loads(resp.read())
+
+    for asset in release.get("assets", []):
+        if asset.get("name") == filename:
+            return asset["url"]  # Returns the API URL for the asset
+
+    raise RuntimeError(f"Asset '{filename}' not found in release '{tag}'")
+
+
+def _download_to(url: str, destination: Path, token: str = "") -> None:
+    headers: Dict[str, str] = {"User-Agent": "MotionGen-ModelManager"}
+    actual_url = url
+    if token and "github.com" in url:
+        actual_url = _resolve_github_asset_url(url, token)
+        headers["Authorization"] = f"token {token}"
+        headers["Accept"] = "application/octet-stream"
+    req = urllib.request.Request(actual_url, headers=headers)
+    with urllib.request.urlopen(req) as response:
         total = int(response.headers.get("Content-Length") or 0)
         downloaded = 0
         with destination.open("wb") as handle:
@@ -222,12 +375,58 @@ def _download_to(url: str, destination: Path) -> None:
                 downloaded += len(chunk)
                 if total > 0:
                     pct = (downloaded / total) * 100.0
-                    print(f"Downloading... {pct:0.1f}% ({downloaded}/{total} bytes)")
+                    print(f"Downloading... {pct:0.1f}% ({downloaded}/{total} bytes)", flush=True)
                 else:
-                    print(f"Downloading... {downloaded} bytes")
+                    print(f"Downloading... {downloaded} bytes", flush=True)
 
 
-def _install_model(manifest: Dict[str, Any], backend_root: Path, model_id: str, base_url: str) -> Dict[str, Any]:
+def _uninstall_model(manifest: Dict[str, Any], backend_root: Path, model_id: str) -> Dict[str, Any]:
+    model = next((item for item in manifest.get("models", []) if item.get("id") == model_id), None)
+    if model is None:
+        raise RuntimeError(f"Unknown model id: {model_id}")
+
+    install_root = (model.get("install_root", "") or "").strip()
+    if not install_root:
+        raise RuntimeError(f"Model '{model_id}' has no install_root defined.")
+
+    install_abs = backend_root / install_root
+    if not install_abs.exists():
+        print(f"Nothing to remove (not found: {install_abs})", flush=True)
+        return _normalize_status(model, backend_root)
+
+    # Derive the set of top-level subdirectories to remove from the
+    # required_files paths so we don't nuke an entire git-submodule directory
+    # (which may contain source code that isn't part of the model archive).
+    install_root_posix = PurePosixPath(install_root.replace("\\", "/"))
+    subdirs_to_remove: set[str] = set()
+    for entry in model.get("required_files", []):
+        rel_path = (entry.get("path", "") or entry.get("glob", "")).strip()
+        if not rel_path:
+            continue
+        try:
+            relative = PurePosixPath(rel_path.replace("\\", "/")).relative_to(install_root_posix)
+        except ValueError:
+            continue
+        if relative.parts:
+            subdirs_to_remove.add(relative.parts[0])
+
+    if subdirs_to_remove:
+        for subdir in sorted(subdirs_to_remove):
+            target = install_abs / subdir
+            if target.exists():
+                if target.is_dir() and not target.is_symlink():
+                    shutil.rmtree(target)
+                else:
+                    target.unlink()
+                print(f"Removed {target}", flush=True)
+    else:
+        shutil.rmtree(install_abs)
+        print(f"Removed {install_abs}", flush=True)
+
+    return _normalize_status(model, backend_root)
+
+
+def _install_model(manifest: Dict[str, Any], backend_root: Path, model_id: str, base_url: str, token: str = "") -> Dict[str, Any]:
     model = next((item for item in manifest.get("models", []) if item.get("id") == model_id), None)
     if model is None:
         raise RuntimeError(f"Unknown model id: {model_id}")
@@ -237,6 +436,7 @@ def _install_model(manifest: Dict[str, Any], backend_root: Path, model_id: str, 
         raise RuntimeError(f"Model '{model_id}' has no artifacts in manifest.")
 
     current_status = _normalize_status(model, backend_root)
+    _stop_windows_local_llm_processes(backend_root, model)
 
     for artifact in artifacts:
         artifact_kind = _artifact_kind(artifact)
@@ -252,7 +452,7 @@ def _install_model(manifest: Dict[str, Any], backend_root: Path, model_id: str, 
 
         if artifact_kind == "archive":
             if current_status.get("status") == "installed" and not expected_sha:
-                print(f"Skipping {artifact_name} (required files already present)")
+                print(f"Skipping {artifact_name} (required files already present)", flush=True)
                 continue
         else:
             if not output_rel:
@@ -263,12 +463,12 @@ def _install_model(manifest: Dict[str, Any], backend_root: Path, model_id: str, 
 
             if output_abs.exists():
                 if not expected_sha:
-                    print(f"Skipping {output_rel} (already present)")
+                    print(f"Skipping {output_rel} (already present)", flush=True)
                     continue
 
                 current_sha = _sha256(output_abs)
                 if current_sha == expected_sha:
-                    print(f"Skipping {output_rel} (already present, checksum OK)")
+                    print(f"Skipping {output_rel} (already present, checksum OK)", flush=True)
                     continue
 
         url = _resolve_url(artifact, base_url)
@@ -279,11 +479,11 @@ def _install_model(manifest: Dict[str, Any], backend_root: Path, model_id: str, 
             )
 
         target_label = output_rel or "."
-        print(f"Installing {artifact_name} -> {target_label}")
+        print(f"Installing {artifact_name} -> {target_label}", flush=True)
 
         with tempfile.TemporaryDirectory(prefix="motiongen_model_dl_") as tmp_dir:
             tmp_path = Path(tmp_dir) / "artifact.bin"
-            _download_to(url, tmp_path)
+            _download_to(url, tmp_path, token=token)
 
             if expected_sha:
                 actual_sha = _sha256(tmp_path)
@@ -292,14 +492,73 @@ def _install_model(manifest: Dict[str, Any], backend_root: Path, model_id: str, 
                         f"Checksum mismatch for {artifact_name}. expected={expected_sha} actual={actual_sha}"
                     )
 
-            if artifact_kind == "archive":
-                _install_archive_artifact(artifact, backend_root, tmp_path)
-            else:
-                _install_file_artifact(artifact, backend_root, tmp_path)
+            try:
+                if artifact_kind == "archive":
+                    _install_archive_artifact(artifact, backend_root, tmp_path)
+                else:
+                    _install_file_artifact(artifact, backend_root, tmp_path)
+            except PermissionError as ex:
+                raise RuntimeError(_format_permission_denied_error(model, artifact_name, output_rel, ex)) from ex
 
         current_status = _normalize_status(model, backend_root)
 
+    _repair_git_submodule(backend_root, model)
+
     return _normalize_status(model, backend_root)
+
+
+def _repair_git_submodule(backend_root: Path, model: Dict[str, Any]) -> None:
+    """Re-initialise the git submodule for a model if its source tree is missing."""
+    install_root = (model.get("install_root", "") or "").strip()
+    if not install_root:
+        return
+
+    install_abs = backend_root / install_root
+
+    # Heuristic: if a .git file (submodule marker) doesn't exist inside
+    # install_root, check whether the *parent repo* tracks it as a submodule.
+    git_marker = install_abs / ".git"
+    if git_marker.exists():
+        return  # Already checked out
+
+    # Walk up to find the repo root
+    repo_root: Path | None = None
+    candidate = backend_root
+    for _ in range(10):
+        if (candidate / ".git").exists():
+            repo_root = candidate
+            break
+        parent = candidate.parent
+        if parent == candidate:
+            break
+        candidate = parent
+
+    if repo_root is None:
+        return
+
+    try:
+        result = subprocess.run(
+            ["git", "submodule", "status", install_root.replace("\\", "/")],
+            cwd=str(repo_root),
+            capture_output=True,
+            text=True,
+            timeout=10,
+        )
+        # Prefix '-' means not initialised; prefix ' ' means initialised
+        if result.returncode != 0 or not result.stdout.strip().startswith("-"):
+            return
+
+        print(f"Re-initialising git submodule at {install_root}...", flush=True)
+        subprocess.run(
+            ["git", "submodule", "update", "--init", install_root.replace("\\", "/")],
+            cwd=str(repo_root),
+            capture_output=True,
+            text=True,
+            timeout=120,
+        )
+        print("Submodule restored.", flush=True)
+    except (FileNotFoundError, subprocess.TimeoutExpired, OSError):
+        pass  # git not available or timed out — skip silently
 
 
 def main() -> int:
@@ -317,10 +576,21 @@ def main() -> int:
         default="",
         help="Optional base URL used when artifact.url is empty (appended with artifact output_path).",
     )
+    install_parser.add_argument(
+        "--token",
+        default="",
+        help="GitHub personal access token for private repo release downloads.",
+    )
+
+    uninstall_parser = subparsers.add_parser("uninstall", help="Uninstall a model by removing its install_root")
+    uninstall_parser.add_argument("--manifest", required=True, help="Path to backend manifest")
+    uninstall_parser.add_argument("--model", required=True, help="Model id to uninstall")
 
     args = parser.parse_args()
     manifest_path = Path(args.manifest).resolve()
     backend_root = manifest_path.parent.parent
+
+    load_backend_environment(backend_root)
 
     try:
         manifest = _load_manifest(manifest_path)
@@ -333,7 +603,18 @@ def main() -> int:
             return 0
 
         if args.command == "install":
-            status = _install_model(manifest, backend_root, args.model, args.base_url)
+            token = args.token or os.environ.get("GITHUB_CLASSIC_TOKEN", "") or os.environ.get("GITHUB_TOKEN", "")
+            status = _install_model(manifest, backend_root, args.model, args.base_url, token=token)
+            payload = {
+                "ok": True,
+                "model": args.model,
+                "status": status,
+            }
+            print(json.dumps(payload))
+            return 0
+
+        if args.command == "uninstall":
+            status = _uninstall_model(manifest, backend_root, args.model)
             payload = {
                 "ok": True,
                 "model": args.model,

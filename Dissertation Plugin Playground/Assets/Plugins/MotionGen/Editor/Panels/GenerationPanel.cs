@@ -12,63 +12,89 @@ using UnityEngine.UIElements;
 
 public class GenerationPanel
 {
-    private readonly MotionGenWindowV2 _window;
+    private readonly MotionGenWindow _window;
     private VisualElement _root;
     private VisualElement _simpleForm;
     private VisualElement _composeForm;
+    private VisualElement _inbetweenForm;
     private Button _modeSimpleBtn;
     private Button _modeComposeBtn;
+    private Button _modeInbetweenBtn;
     private bool _isComposeMode;
+
+    private enum Mode { Simple, Compose, InBetween }
+    private Mode _activeMode = Mode.Simple;
 
     // Simple form controls
     private TextField _promptField;
-    private EnumField _modelField;
+    private VisualElement _modelContainer;
+    private PopupField<MotionModel> _modelPopup;
     private IntegerField _fpsField;
     private FloatField _durationField;
     private IntegerField _versionsField;
     private TextField _seedField;
     private TextField _exportPathField;
     private Toggle _autoApplyField;
+    private Toggle _autoDecomposeField;
     private TextField _nameField;
     private Button _generateBtn;
     private Label _statusLabel;
 
-    public GenerationPanel(MotionGenWindowV2 window)
+    // In-between form controls
+    private VisualElement _inbetweenStartBox;
+    private VisualElement _inbetweenEndBox;
+    private Label _inbetweenStartLabel;
+    private Label _inbetweenEndLabel;
+    private Button _clearEndpointsBtn;
+    private TextField _inbetweenPromptField;
+    private FloatField _inbetweenDurationField;
+    private IntegerField _inbetweenVariantsField;
+    private TextField _inbetweenSeedField;
+    private Button _generateInbetweenBtn;
+    private Label _inbetweenStatusLabel;
+    private bool _isGeneratingInbetween;
+
+    public GenerationPanel(MotionGenWindow window)
     {
         _window = window;
     }
 
     public void Bind(VisualElement container)
     {
-        var tree = MotionGenWindowV2.LoadUxml("GenerationPanel");
+        var tree = MotionGenWindow.LoadUxml("GenerationPanel");
         if (tree != null)
             tree.CloneTree(container);
 
         _root = container;
         _simpleForm = _root.Q("gen__simple-form");
         _composeForm = _root.Q("gen__compose-form");
+        _inbetweenForm = _root.Q("gen__inbetween-form");
 
         // Mode toggle
         _modeSimpleBtn = _root.Q<Button>("gen__mode-simple");
         _modeComposeBtn = _root.Q<Button>("gen__mode-compose");
-        _modeSimpleBtn?.RegisterCallback<ClickEvent>(_ => SetMode(false));
-        _modeComposeBtn?.RegisterCallback<ClickEvent>(_ => SetMode(true));
+        _modeInbetweenBtn = _root.Q<Button>("gen__mode-inbetween");
+        _modeSimpleBtn?.RegisterCallback<ClickEvent>(_ => SetMode(Mode.Simple));
+        _modeComposeBtn?.RegisterCallback<ClickEvent>(_ => SetMode(Mode.Compose));
+        _modeInbetweenBtn?.RegisterCallback<ClickEvent>(_ => SetMode(Mode.InBetween));
 
         // Simple form fields
         _promptField = _root.Q<TextField>("gen__prompt");
-        _modelField = _root.Q<EnumField>("gen__model");
+        _modelContainer = _root.Q("gen__model-container");
         _fpsField = _root.Q<IntegerField>("gen__fps");
         _durationField = _root.Q<FloatField>("gen__duration");
         _versionsField = _root.Q<IntegerField>("gen__versions");
         _seedField = _root.Q<TextField>("gen__seed");
         _exportPathField = _root.Q<TextField>("gen__export-path");
         _autoApplyField = _root.Q<Toggle>("gen__auto-apply");
+        _autoDecomposeField = _root.Q<Toggle>("gen__auto-decompose");
         _nameField = _root.Q<TextField>("gen__name");
         _generateBtn = _root.Q<Button>("gen__generate-btn");
         _statusLabel = _root.Q<Label>("gen__status");
 
-        // Initialize model enum field
-        _modelField?.Init(_window.Settings.model);
+        // Initialize model popup with installed models
+        RebuildModelPopup();
+        _window.InstalledModelsChanged += RebuildModelPopup;
 
         // Load current settings
         LoadFromSettings();
@@ -87,7 +113,97 @@ public class GenerationPanel
         // Generate button
         _generateBtn?.RegisterCallback<ClickEvent>(evt => { var __ = GenerateAsync(); });
 
-        SetMode(false);
+        // In-between form
+        _inbetweenStartBox = _root.Q("gen__inbetween-start-box");
+        _inbetweenEndBox = _root.Q("gen__inbetween-end-box");
+        _inbetweenStartLabel = _root.Q<Label>("gen__inbetween-start-label");
+        _inbetweenEndLabel = _root.Q<Label>("gen__inbetween-end-label");
+        _clearEndpointsBtn = _root.Q<Button>("gen__inbetween-clear-btn");
+        _inbetweenPromptField = _root.Q<TextField>("gen__inbetween-prompt");
+        _inbetweenDurationField = _root.Q<FloatField>("gen__inbetween-duration");
+        _inbetweenVariantsField = _root.Q<IntegerField>("gen__inbetween-variants");
+        _inbetweenSeedField = _root.Q<TextField>("gen__inbetween-seed");
+        _generateInbetweenBtn = _root.Q<Button>("gen__inbetween-generate-btn");
+        _inbetweenStatusLabel = _root.Q<Label>("gen__inbetween-status");
+
+        _clearEndpointsBtn?.RegisterCallback<ClickEvent>(_ => _window.ClearInbetweenEndpoints());
+        _generateInbetweenBtn?.RegisterCallback<ClickEvent>(_ => { var __ = GenerateInbetweenAsync(); });
+        ConfigureInbetweenDropTarget(_inbetweenStartBox, assignStart: true);
+        ConfigureInbetweenDropTarget(_inbetweenEndBox, assignStart: false);
+
+        SetMode(Mode.Simple);
+    }
+
+    private void ConfigureInbetweenDropTarget(VisualElement target, bool assignStart)
+    {
+        if (target == null)
+            return;
+
+        target.tooltip = "Drop a MotionGen library clip or any AnimationClip asset here.";
+
+        target.RegisterCallback<DragUpdatedEvent>(evt =>
+        {
+            if (!TryResolveDraggedInbetweenEndpoint(out _, out _, out _))
+                return;
+
+            DragAndDrop.visualMode = DragAndDropVisualMode.Copy;
+            SetInbetweenDropTargetState(target, isActive: true);
+            evt.StopPropagation();
+        });
+
+        target.RegisterCallback<DragLeaveEvent>(_ => SetInbetweenDropTargetState(target, isActive: false));
+        target.RegisterCallback<DragPerformEvent>(evt =>
+        {
+            SetInbetweenDropTargetState(target, isActive: false);
+
+            if (!TryResolveDraggedInbetweenEndpoint(out var session, out var item, out var clip))
+                return;
+
+            DragAndDrop.AcceptDrag();
+
+            if (item != null && session != null)
+                _window.AssignInbetweenEndpoint(session, item, assignStart);
+            else if (clip != null)
+                _window.AssignInbetweenEndpoint(clip, assignStart);
+
+            RefreshInbetweenState();
+            evt.StopPropagation();
+        });
+    }
+
+    private bool TryResolveDraggedInbetweenEndpoint(out MotionGenGenerationSession session, out MotionGenGenerationItem item, out AnimationClip clip)
+    {
+        session = null;
+        item = null;
+        clip = null;
+
+        var payload = DragAndDrop.GetGenericData(MotionGenWindow.InbetweenDragPayloadKey) as MotionGenWindow.InbetweenDragPayload;
+        if (payload != null && !string.IsNullOrWhiteSpace(payload.itemId))
+        {
+            session = _window.History?.sessions?.FirstOrDefault(candidate =>
+                candidate != null && string.Equals(candidate.id, payload.sessionId, StringComparison.OrdinalIgnoreCase));
+            item = _window.FindHistoryItem(payload.sessionId, payload.itemId);
+            if (item != null)
+                return true;
+        }
+
+        clip = DragAndDrop.objectReferences?.OfType<AnimationClip>().FirstOrDefault();
+        return clip != null;
+    }
+
+    private static void SetInbetweenDropTargetState(VisualElement target, bool isActive)
+    {
+        if (target == null)
+            return;
+
+        var borderColor = isActive ? new Color(0.30f, 0.68f, 0.96f, 1f) : new Color(1f, 1f, 1f, 0.08f);
+        var backgroundColor = isActive ? new Color(0.20f, 0.39f, 0.56f, 0.14f) : Color.clear;
+
+        target.style.borderTopColor = borderColor;
+        target.style.borderRightColor = borderColor;
+        target.style.borderBottomColor = borderColor;
+        target.style.borderLeftColor = borderColor;
+        target.style.backgroundColor = backgroundColor;
     }
 
     private void LoadFromSettings()
@@ -111,7 +227,7 @@ public class GenerationPanel
         if (s == null) return;
 
         s.prompt = _promptField?.value ?? s.prompt;
-        if (_modelField?.value is MotionModel m) s.model = m;
+        if (_modelPopup != null) s.model = _modelPopup.value;
         s.fps = Mathf.Max(1, _fpsField?.value ?? s.fps);
         s.durationSeconds = Mathf.Max(0.1f, _durationField?.value ?? s.durationSeconds);
         s.versionCount = Mathf.Max(1, _versionsField?.value ?? s.versionCount);
@@ -122,32 +238,84 @@ public class GenerationPanel
         s.generationName = _nameField?.value ?? s.generationName;
     }
 
-    private void SetMode(bool compose)
+    private void SetMode(Mode mode)
     {
-        _isComposeMode = compose;
+        _activeMode = mode;
+        _isComposeMode = mode == Mode.Compose;
 
         _modeSimpleBtn?.RemoveFromClassList("mg-generation__mode-btn--active");
         _modeComposeBtn?.RemoveFromClassList("mg-generation__mode-btn--active");
+        _modeInbetweenBtn?.RemoveFromClassList("mg-generation__mode-btn--active");
 
-        if (compose)
-        {
-            _modeComposeBtn?.AddToClassList("mg-generation__mode-btn--active");
-            _simpleForm?.AddToClassList("mg-hidden");
-            _composeForm?.RemoveFromClassList("mg-hidden");
+        _simpleForm?.AddToClassList("mg-hidden");
+        _composeForm?.AddToClassList("mg-hidden");
+        _inbetweenForm?.AddToClassList("mg-hidden");
 
-            // Embed composition panel inside the compose-form container
-            if (_composeForm != null)
-            {
-                _composeForm.Clear();
-                _window.BindCompositionInline(_composeForm);
-            }
-        }
-        else
+        switch (mode)
         {
-            _modeSimpleBtn?.AddToClassList("mg-generation__mode-btn--active");
-            _simpleForm?.RemoveFromClassList("mg-hidden");
-            _composeForm?.AddToClassList("mg-hidden");
+            case Mode.Compose:
+                _modeComposeBtn?.AddToClassList("mg-generation__mode-btn--active");
+                _composeForm?.RemoveFromClassList("mg-hidden");
+                if (_composeForm != null)
+                {
+                    _composeForm.Clear();
+                    _window.BindCompositionInline(_composeForm);
+                }
+                break;
+
+            case Mode.InBetween:
+                _modeInbetweenBtn?.AddToClassList("mg-generation__mode-btn--active");
+                _inbetweenForm?.RemoveFromClassList("mg-hidden");
+                RefreshInbetweenState();
+                break;
+
+            default:
+                _modeSimpleBtn?.AddToClassList("mg-generation__mode-btn--active");
+                _simpleForm?.RemoveFromClassList("mg-hidden");
+                break;
         }
+    }
+
+    public void SwitchToInbetweenMode()
+    {
+        SetMode(Mode.InBetween);
+    }
+
+    public void RefreshInbetweenState()
+    {
+        var startClip = _window.ResolveInbetweenStartClip(out var startSession, out var startItem, out var startDisplayName);
+        var endClip = _window.ResolveInbetweenEndClip(out var endSession, out var endItem, out var endDisplayName);
+
+        if (_inbetweenStartLabel != null)
+            _inbetweenStartLabel.text = BuildInbetweenEndpointLabel(startItem, startSession, startClip, startDisplayName);
+
+        if (_inbetweenEndLabel != null)
+            _inbetweenEndLabel.text = BuildInbetweenEndpointLabel(endItem, endSession, endClip, endDisplayName);
+
+        _clearEndpointsBtn?.SetEnabled(startItem != null || endItem != null || startClip != null || endClip != null);
+
+        var momaskAvailable = _window.InstalledModels.Count == 0 || _window.IsModelInstalled(MotionModel.Momask);
+        var canGenerate = !_isGeneratingInbetween
+            && startClip != null
+            && endClip != null
+            && _window.SelectedAnimator != null
+            && _window.SelectedAnimator.isHuman
+            && momaskAvailable;
+        _generateInbetweenBtn?.SetEnabled(canGenerate);
+    }
+
+    private static string BuildInbetweenEndpointLabel(MotionGenGenerationItem item, MotionGenGenerationSession session, AnimationClip clip, string displayName)
+    {
+        var resolvedName = !string.IsNullOrWhiteSpace(displayName)
+            ? displayName
+            : item?.displayName ?? item?.clipName ?? clip?.name;
+
+        if (string.IsNullOrWhiteSpace(resolvedName))
+            return "Drop a clip here";
+
+        return item != null
+            ? $"{resolvedName} ({session?.generationName ?? "session"})"
+            : $"{resolvedName} (Unity asset)";
     }
 
     private void SetStatus(string message, string type = "info")
@@ -156,9 +324,38 @@ public class GenerationPanel
         _statusLabel.text = message ?? "";
         _statusLabel.RemoveFromClassList("mg-hidden");
         _statusLabel.RemoveFromClassList("mg-status--info");
+        _statusLabel.RemoveFromClassList("mg-status--warning");
         _statusLabel.RemoveFromClassList("mg-status--error");
         _statusLabel.RemoveFromClassList("mg-status--success");
         _statusLabel.AddToClassList($"mg-status--{type}");
+    }
+
+    private void RebuildModelPopup()
+    {
+        if (_modelContainer == null) return;
+        _modelContainer.Clear();
+
+        var installed = _window.InstalledModels;
+        var choices = new List<MotionModel>();
+        foreach (MotionModel m in Enum.GetValues(typeof(MotionModel)))
+        {
+            if (installed.Count == 0 || installed.Contains(m))
+                choices.Add(m);
+        }
+
+        if (choices.Count == 0)
+            choices.Add(MotionModel.T2MGpt);
+
+        var current = _window.Settings.model;
+        if (!choices.Contains(current))
+            current = choices[0];
+
+        _modelPopup = new PopupField<MotionModel>(
+            "Model", choices, current,
+            m => MotionGenWindow.GetMotionModelDisplayName(m),
+            m => MotionGenWindow.GetMotionModelDisplayName(m));
+
+        _modelContainer.Add(_modelPopup);
     }
 
     private void SetGenerating(bool generating)
@@ -182,6 +379,30 @@ public class GenerationPanel
             return;
         }
 
+        // If auto-decompose is checked, run full decompose+generate pipeline without switching mode
+        if (_autoDecomposeField != null && _autoDecomposeField.value)
+        {
+            SetGenerating(true);
+            SetStatus("Auto-decomposing and generating...", "info");
+            _window.Status = "Auto-decomposing...";
+            try
+            {
+                await _window.AutoDecomposeAndGenerateAsync(s.prompt);
+                SetStatus("Composition complete.", "success");
+            }
+            catch (Exception ex)
+            {
+                SetStatus("Auto-decompose failed.", "error");
+                _window.Status = "Auto-decompose failed.";
+                Debug.LogError($"[MotionGen] Auto-decompose and generate failed: {ex}");
+            }
+            finally
+            {
+                SetGenerating(false);
+            }
+            return;
+        }
+
         if (!TryResolveSeed(s.seedText, out var useRandomSeed, out var baseSeed))
         {
             SetStatus("Seed must be blank or a valid integer.", "warning");
@@ -190,7 +411,7 @@ public class GenerationPanel
 
         var generationName = _window.ResolveGenerationName();
         var exportDirectory = _window.ResolveExportDirectory();
-        var mirrorRootAssetPath = MotionGenWindowV2.NormalizeMirrorRootAssetPath(s.defaultMirrorRootAssetPath);
+        var mirrorRootAssetPath = MotionGenWindow.NormalizeMirrorRootAssetPath(s.defaultMirrorRootAssetPath);
 
         s.EnsureDefaults();
         s.Save();
@@ -209,16 +430,22 @@ public class GenerationPanel
 
             var session = SaveGenerationBatch(generationName, exportDirectory, mirrorRootAssetPath, reply, useRandomSeed, baseSeed);
             _window.History.AddSession(session);
+            _window.TryAutoAnalyseSessionQuality(session, persistHistory: true, out var qualityMessage);
             _window.ExpandAndSelectLatest(session);
 
-            var autoApplyClip = MotionGenWindowV2.LoadPreferredClip(session.items.FirstOrDefault());
+            var autoApplyClip = MotionGenWindow.LoadPreferredClip(session.items.FirstOrDefault());
             if (s.autoApplyOnGenerate && _window.SelectedAnimator != null && autoApplyClip != null)
                 _window.ApplyGeneratedClip(autoApplyClip);
 
             _window.RefreshLibrary();
             _window.ShowClipInspector(session.id, session.items[0].id);
-            SetStatus($"Generated {session.items.Count} {MotionGenWindowV2.GetMotionModelDisplayName(s.model)} motion(s).", "success");
-            _window.Status = $"Generated {session.items.Count} motion(s).";
+            var statusMessage = MotionGenWindow.CombineStatusMessage(
+                $"Generated {session.items.Count} {MotionGenWindow.GetMotionModelDisplayName(s.model)} motion(s).",
+                qualityMessage);
+            SetStatus(statusMessage, "success");
+            _window.Status = MotionGenWindow.CombineStatusMessage(
+                $"Generated {session.items.Count} motion(s).",
+                qualityMessage);
         }
         catch (RpcException ex)
         {
@@ -245,8 +472,8 @@ public class GenerationPanel
         Directory.CreateDirectory(exportDirectory);
 
         var sessionId = $"{DateTime.UtcNow:yyyyMMdd_HHmmss_fff}_{Guid.NewGuid():N}".Substring(0, 24);
-        var mirrorSessionAssetPath = MotionGenWindowV2.EnsureAssetFolder(
-            $"{mirrorRootAssetPath}/{MotionGenWindowV2.SanitizeFileName(generationName)}_{sessionId}");
+        var mirrorSessionAssetPath = MotionGenWindow.EnsureAssetFolder(
+            $"{mirrorRootAssetPath}/{MotionGenWindow.SanitizeFileName(generationName)}_{sessionId}");
 
         var session = new MotionGenGenerationSession
         {
@@ -269,8 +496,8 @@ public class GenerationPanel
             if (itemReply.Format != MotionFormat.Bvh)
                 throw new InvalidOperationException($"Unexpected response format: {itemReply.Format}");
 
-            var baseName = MotionGenWindowV2.BuildVersionBaseName(generationName, i);
-            var externalPath = MotionGenWindowV2.GetUniqueExternalFilePath(Path.Combine(exportDirectory, $"{baseName}.bvh"));
+            var baseName = MotionGenWindow.BuildVersionBaseName(generationName, i);
+            var externalPath = MotionGenWindow.GetUniqueExternalFilePath(Path.Combine(exportDirectory, $"{baseName}.bvh"));
             var mirrorBvhAssetPath = AssetDatabase.GenerateUniqueAssetPath($"{mirrorSessionAssetPath}/{baseName}.bvh");
 
             File.WriteAllBytes(externalPath, itemReply.Data.ToByteArray());
@@ -285,7 +512,7 @@ public class GenerationPanel
             if (!BvhToAnimConverter.TryConvertBvhAssetToAnim(pending.mirrorBvhAssetPath, out var clip, out var clipAssetPath))
                 throw new InvalidOperationException($"BVH import failed for {pending.mirrorBvhAssetPath}.");
 
-            var meta = MotionGenWindowV2.ParseMeta(pending.replyItem.Meta);
+            var meta = MotionGenWindow.ParseMeta(pending.replyItem.Meta);
             session.items.Add(new MotionGenGenerationItem
             {
                 id = Guid.NewGuid().ToString("N"),
@@ -314,6 +541,262 @@ public class GenerationPanel
         }
         useRandomSeed = false;
         return int.TryParse(text, out baseSeed);
+    }
+
+    // ── In-between generation ──
+
+    private void SetInbetweenStatus(string message, string type = "info")
+    {
+        if (_inbetweenStatusLabel == null) return;
+        _inbetweenStatusLabel.text = message ?? "";
+        _inbetweenStatusLabel.RemoveFromClassList("mg-hidden");
+        _inbetweenStatusLabel.RemoveFromClassList("mg-status--info");
+        _inbetweenStatusLabel.RemoveFromClassList("mg-status--warning");
+        _inbetweenStatusLabel.RemoveFromClassList("mg-status--error");
+        _inbetweenStatusLabel.RemoveFromClassList("mg-status--success");
+        _inbetweenStatusLabel.AddToClassList($"mg-status--{type}");
+    }
+
+    private void SetGeneratingInbetween(bool generating)
+    {
+        _isGeneratingInbetween = generating;
+        _window.IsGenerating = generating;
+        if (_generateInbetweenBtn != null)
+            _generateInbetweenBtn.text = generating ? "Generating..." : "▶ Generate In-Between";
+        RefreshInbetweenState();
+    }
+
+    private async Task GenerateInbetweenAsync()
+    {
+        var startClip = _window.ResolveInbetweenStartClip(out var startSession, out var startItem, out var startDisplayName);
+        var endClip = _window.ResolveInbetweenEndClip(out var endSession, out var endItem, out var endDisplayName);
+
+        if (startClip == null || endClip == null)
+        {
+            SetInbetweenStatus("Select both a start clip and an end clip from the Library first.", "warning");
+            return;
+        }
+
+        if (_window.SelectedAnimator == null || !_window.SelectedAnimator.isHuman)
+        {
+            SetInbetweenStatus("Select a humanoid Animator in the scene to sample start and end poses.", "warning");
+            return;
+        }
+
+        if (_window.InstalledModels.Count > 0 && !_window.IsModelInstalled(MotionModel.Momask))
+        {
+            SetInbetweenStatus("MoMask must be installed before generating an in-between clip.", "warning");
+            return;
+        }
+
+        var prompt = _inbetweenPromptField?.value?.Trim() ?? "";
+        if (string.IsNullOrWhiteSpace(prompt))
+        {
+            SetInbetweenStatus("Enter a prompt describing the transition motion.", "warning");
+            return;
+        }
+
+        var fillDuration = Mathf.Max(0.1f, _inbetweenDurationField?.value ?? 0.75f);
+        var variantCount = Mathf.Max(1, _inbetweenVariantsField?.value ?? 1);
+        var seedText = _inbetweenSeedField?.value ?? "";
+
+        if (!TryResolveSeed(seedText, out var useRandomSeed, out var baseSeed))
+        {
+            SetInbetweenStatus("Seed must be blank or a valid integer.", "warning");
+            return;
+        }
+
+        var sampleFps = Mathf.Max(1, _window.Settings.fps);
+        var startSampleTime = Mathf.Max(0f, MotionGenWindow.GetClipLength(startClip) - (1f / sampleFps));
+        if (!MotionGenPoseSampler.TrySamplePoseAtTime(startClip, _window.SelectedAnimator, startSampleTime, sampleFps, out var startPose, out var startError))
+        {
+            SetInbetweenStatus(startError ?? "Failed to sample the start pose.", "error");
+            return;
+        }
+
+        if (!MotionGenPoseSampler.TrySamplePoseAtTime(endClip, _window.SelectedAnimator, 0f, sampleFps, out var endPose, out var endError))
+        {
+            SetInbetweenStatus(endError ?? "Failed to sample the end pose.", "error");
+            return;
+        }
+
+        var generationName = BuildInbetweenGenerationName(
+            startDisplayName ?? startItem?.displayName ?? startItem?.clipName ?? startClip.name,
+            endDisplayName ?? endItem?.displayName ?? endItem?.clipName ?? endClip.name);
+        var exportDirectory = _window.ResolveExportDirectory();
+        var mirrorRootAssetPath = MotionGenWindow.NormalizeMirrorRootAssetPath(_window.Settings.defaultMirrorRootAssetPath);
+
+        SetGeneratingInbetween(true);
+        SetInbetweenStatus("Generating in-between variants...", "info");
+        _window.Status = "Generating in-between variants...";
+
+        try
+        {
+            using var client = new MotionClient(_window.Settings.serverHost, _window.Settings.serverPort);
+            var reply = await client.InbetweenBatchAsync(
+                prompt,
+                _window.Settings.fps,
+                fillDuration,
+                variantCount,
+                useRandomSeed,
+                baseSeed,
+                startPose,
+                endPose);
+
+            if (reply?.Items == null || reply.Items.Count == 0)
+                throw new InvalidOperationException("Backend returned no in-between motions.");
+
+            var startClipAssetPath = startItem != null
+                ? MotionGenWindow.GetPreferredClipAssetPath(startItem) ?? startItem.clipAssetPath
+                : AssetDatabase.GetAssetPath(startClip);
+            var endClipAssetPath = endItem != null
+                ? MotionGenWindow.GetPreferredClipAssetPath(endItem) ?? endItem.clipAssetPath
+                : AssetDatabase.GetAssetPath(endClip);
+
+            var session = SaveInbetweenBatch(
+                generationName,
+                exportDirectory,
+                mirrorRootAssetPath,
+                reply,
+                useRandomSeed,
+                baseSeed,
+                startSession,
+                startItem,
+                endSession,
+                endItem,
+                startClipAssetPath,
+                endClipAssetPath,
+                prompt,
+                fillDuration);
+
+            _window.History.AddSession(session);
+            _window.TryAutoAnalyseSessionQuality(session, persistHistory: true, out var qualityMessage);
+            _window.ExpandAndSelectLatest(session);
+
+            var autoApplyClip = MotionGenWindow.LoadPreferredClip(session.items.FirstOrDefault());
+            if (_window.Settings.autoApplyOnGenerate && _window.SelectedAnimator != null && autoApplyClip != null)
+                _window.ApplyGeneratedClip(autoApplyClip);
+
+            _window.RefreshLibrary();
+            _window.ShowClipInspector(session.id, session.items[0].id);
+
+            var statusMessage = MotionGenWindow.CombineStatusMessage(
+                $"Generated {session.items.Count} in-between variant(s).",
+                qualityMessage);
+            SetInbetweenStatus(statusMessage, "success");
+            _window.Status = statusMessage;
+        }
+        catch (RpcException ex)
+        {
+            SetInbetweenStatus($"In-between RPC failed: {ex.StatusCode}", "error");
+            _window.Status = $"In-between RPC failed: {ex.StatusCode}";
+            Debug.LogError($"[MotionGen] In-between RPC failed: {ex.StatusCode} - {ex.Status.Detail}");
+        }
+        catch (Exception ex)
+        {
+            SetInbetweenStatus("In-between generation failed.", "error");
+            _window.Status = "In-between generation failed.";
+            Debug.LogError($"[MotionGen] In-between generation failed: {ex}");
+        }
+        finally
+        {
+            SetGeneratingInbetween(false);
+        }
+    }
+
+    private MotionGenGenerationSession SaveInbetweenBatch(
+        string generationName,
+        string exportDirectory,
+        string mirrorRootAssetPath,
+        BatchInbetweenReply reply,
+        bool useRandomSeed,
+        int baseSeed,
+        MotionGenGenerationSession startSession,
+        MotionGenGenerationItem startItem,
+        MotionGenGenerationSession endSession,
+        MotionGenGenerationItem endItem,
+        string startClipAssetPath,
+        string endClipAssetPath,
+        string prompt,
+        float fillDuration)
+    {
+        Directory.CreateDirectory(exportDirectory);
+
+        var sessionId = $"{DateTime.UtcNow:yyyyMMdd_HHmmss_fff}_{Guid.NewGuid():N}".Substring(0, 24);
+        var mirrorSessionAssetPath = MotionGenWindow.EnsureAssetFolder(
+            $"{mirrorRootAssetPath}/{MotionGenWindow.SanitizeFileName(generationName)}_{sessionId}");
+
+        var session = new MotionGenGenerationSession
+        {
+            id = sessionId,
+            generationName = generationName,
+            prompt = prompt,
+            exportDirectory = exportDirectory,
+            mirrorDirectoryAssetPath = mirrorSessionAssetPath,
+            createdAtUtc = DateTime.UtcNow.ToString("O"),
+            versionCount = reply.Items.Count,
+            usedRandomSeed = useRandomSeed,
+            baseSeed = baseSeed,
+        };
+
+        var pendingWrites = new List<(GenerateReply replyItem, string baseName, string externalPath, string mirrorBvhAssetPath)>();
+
+        for (var index = 0; index < reply.Items.Count; index++)
+        {
+            var itemReply = reply.Items[index];
+            if (itemReply?.Data == null || itemReply.Data.Length == 0)
+                continue;
+
+            if (itemReply.Format != MotionFormat.Bvh)
+                throw new InvalidOperationException($"Unexpected format: {itemReply.Format}");
+
+            var baseName = MotionGenWindow.BuildVersionBaseName(generationName, index);
+            var externalPath = MotionGenWindow.GetUniqueExternalFilePath(Path.Combine(exportDirectory, $"{baseName}.bvh"));
+            var mirrorBvhAssetPath = AssetDatabase.GenerateUniqueAssetPath($"{mirrorSessionAssetPath}/{baseName}.bvh");
+            File.WriteAllBytes(externalPath, itemReply.Data.ToByteArray());
+            File.WriteAllBytes(Path.GetFullPath(mirrorBvhAssetPath), itemReply.Data.ToByteArray());
+            pendingWrites.Add((itemReply, baseName, externalPath, mirrorBvhAssetPath));
+        }
+
+        AssetDatabase.Refresh();
+
+        foreach (var pending in pendingWrites)
+        {
+            if (!BvhToAnimConverter.TryConvertBvhAssetToAnim(pending.mirrorBvhAssetPath, out var clip, out var clipAssetPath))
+                throw new InvalidOperationException($"BVH import failed for {pending.mirrorBvhAssetPath}.");
+
+            var meta = MotionGenWindow.ParseMeta(pending.replyItem.Meta);
+            session.items.Add(new MotionGenGenerationItem
+            {
+                id = Guid.NewGuid().ToString("N"),
+                displayName = pending.baseName,
+                clipName = clip != null ? clip.name : pending.baseName,
+                externalBvhPath = pending.externalPath,
+                mirroredBvhAssetPath = pending.mirrorBvhAssetPath,
+                clipAssetPath = clipAssetPath,
+                backendFilename = pending.replyItem.Filename,
+                metaJson = pending.replyItem.Meta,
+                resolvedSeed = meta != null && meta.resolved_seed != 0 ? meta.resolved_seed : meta?.seed ?? 0,
+                isInbetweenResult = true,
+                inbetweenStartSessionId = startSession?.id,
+                inbetweenStartItemId = startItem?.id,
+                inbetweenStartClipAssetPath = startClipAssetPath,
+                inbetweenEndSessionId = endSession?.id,
+                inbetweenEndItemId = endItem?.id,
+                inbetweenEndClipAssetPath = endClipAssetPath,
+                inbetweenPrompt = prompt,
+                inbetweenFillDurationSeconds = fillDuration,
+            });
+        }
+
+        return session;
+    }
+
+    private static string BuildInbetweenGenerationName(string startName, string endName)
+    {
+        var sanitizedStartName = MotionGenWindow.SanitizeFileName(startName);
+        var sanitizedEndName = MotionGenWindow.SanitizeFileName(endName);
+        return $"{sanitizedStartName}_to_{sanitizedEndName}_inbetween";
     }
 }
 #endif

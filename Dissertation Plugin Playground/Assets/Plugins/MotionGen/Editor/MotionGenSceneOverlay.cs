@@ -5,9 +5,9 @@ using UnityEngine;
 
 public class MotionGenSceneOverlay
 {
-    private readonly MotionGenWindowV2 _window;
+    private readonly MotionGenWindow _window;
 
-    public MotionGenSceneOverlay(MotionGenWindowV2 window)
+    public MotionGenSceneOverlay(MotionGenWindow window)
     {
         _window = window;
     }
@@ -23,7 +23,7 @@ public class MotionGenSceneOverlay
         if (animator == null) return;
 
         var item = _window.GetSelectedHistoryItem();
-        var clip = MotionGenWindowV2.LoadSourceClip(item);
+        var clip = MotionGenWindow.LoadSourceClip(item);
         if (clip == null) return;
 
         DrawGeneratedPathOverlay(pathTool);

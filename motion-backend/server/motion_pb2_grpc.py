@@ -64,6 +64,16 @@ class MotionServiceStub(object):
                 request_serializer=motion__pb2.BatchEditRequest.SerializeToString,
                 response_deserializer=motion__pb2.BatchEditReply.FromString,
                 _registered_method=True)
+        self.Inbetween = channel.unary_unary(
+                '/motion.MotionService/Inbetween',
+                request_serializer=motion__pb2.InbetweenRequest.SerializeToString,
+                response_deserializer=motion__pb2.GenerateReply.FromString,
+                _registered_method=True)
+        self.InbetweenBatch = channel.unary_unary(
+                '/motion.MotionService/InbetweenBatch',
+                request_serializer=motion__pb2.BatchInbetweenRequest.SerializeToString,
+                response_deserializer=motion__pb2.BatchInbetweenReply.FromString,
+                _registered_method=True)
         self.Compose = channel.unary_unary(
                 '/motion.MotionService/Compose',
                 request_serializer=motion__pb2.ComposeRequest.SerializeToString,
@@ -113,6 +123,18 @@ class MotionServiceServicer(object):
         context.set_details('Method not implemented!')
         raise NotImplementedError('Method not implemented!')
 
+    def Inbetween(self, request, context):
+        """Missing associated documentation comment in .proto file."""
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def InbetweenBatch(self, request, context):
+        """Missing associated documentation comment in .proto file."""
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
     def Compose(self, request, context):
         """Missing associated documentation comment in .proto file."""
         context.set_code(grpc.StatusCode.UNIMPLEMENTED)
@@ -151,6 +173,16 @@ def add_MotionServiceServicer_to_server(servicer, server):
                     servicer.EditBatch,
                     request_deserializer=motion__pb2.BatchEditRequest.FromString,
                     response_serializer=motion__pb2.BatchEditReply.SerializeToString,
+            ),
+            'Inbetween': grpc.unary_unary_rpc_method_handler(
+                    servicer.Inbetween,
+                    request_deserializer=motion__pb2.InbetweenRequest.FromString,
+                    response_serializer=motion__pb2.GenerateReply.SerializeToString,
+            ),
+            'InbetweenBatch': grpc.unary_unary_rpc_method_handler(
+                    servicer.InbetweenBatch,
+                    request_deserializer=motion__pb2.BatchInbetweenRequest.FromString,
+                    response_serializer=motion__pb2.BatchInbetweenReply.SerializeToString,
             ),
             'Compose': grpc.unary_unary_rpc_method_handler(
                     servicer.Compose,
@@ -320,6 +352,60 @@ class MotionService(object):
             '/motion.MotionService/EditBatch',
             motion__pb2.BatchEditRequest.SerializeToString,
             motion__pb2.BatchEditReply.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def Inbetween(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/motion.MotionService/Inbetween',
+            motion__pb2.InbetweenRequest.SerializeToString,
+            motion__pb2.GenerateReply.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def InbetweenBatch(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/motion.MotionService/InbetweenBatch',
+            motion__pb2.BatchInbetweenRequest.SerializeToString,
+            motion__pb2.BatchInbetweenReply.FromString,
             options,
             channel_credentials,
             insecure,

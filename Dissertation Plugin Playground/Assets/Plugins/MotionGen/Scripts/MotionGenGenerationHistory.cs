@@ -27,6 +27,7 @@ public class MotionGenGenerationItem
     public string backendFilename;
     public string metaJson;
     public int resolvedSeed;
+    public MotionQualityReport qualityReport;
     public bool pathEditLockY = true;
     public List<MotionGenPathEditKey> pathEditKeys = new List<MotionGenPathEditKey>();
     public bool postProcessingEnabled;
@@ -44,6 +45,16 @@ public class MotionGenGenerationItem
     public string sourceClipAssetPath;
     public string editPrompt;
     public List<MotionGenEditRangeRecord> editRanges = new List<MotionGenEditRangeRecord>();
+    public bool isInbetweenResult;
+    public string inbetweenStartSessionId;
+    public string inbetweenStartItemId;
+    public string inbetweenStartClipAssetPath;
+    public string inbetweenEndSessionId;
+    public string inbetweenEndItemId;
+    public string inbetweenEndClipAssetPath;
+    public string inbetweenPrompt;
+    public float inbetweenFillDurationSeconds;
+    public bool isConcatenationResult;
     public bool isCompositionResult;
     public string compositionRole;
     public int compositionSegmentId = -1;

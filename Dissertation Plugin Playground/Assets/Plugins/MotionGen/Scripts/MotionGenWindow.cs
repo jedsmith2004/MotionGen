@@ -270,6 +270,7 @@ public partial class MotionGenWindow : EditorWindow
     {
         EditorGUILayout.LabelField("Library", EditorStyles.boldLabel);
 
+        var selectedSession = GetSelectedHistorySession();
         EditorGUILayout.BeginHorizontal();
         if (GUILayout.Button("Refresh"))
         {
@@ -283,6 +284,23 @@ public partial class MotionGenWindow : EditorWindow
             _history.PruneMissingEntries();
             EnsureValidSelection();
             _status = "Removed missing generation entries.";
+        }
+
+        using (new EditorGUI.DisabledScope(_selectedAnimator == null || !CanAnalyseSession(selectedSession)))
+        {
+            if (GUILayout.Button("Reanalyse Selected"))
+            {
+                if (TryAnalyseSessionQuality(selectedSession, persistHistory: true, out var qualityMessage))
+                {
+                    ExpandAndSelectLatest(selectedSession);
+                    RequestPreviewRefresh();
+                    _status = qualityMessage;
+                }
+                else if (!string.IsNullOrWhiteSpace(qualityMessage))
+                {
+                    _status = qualityMessage;
+                }
+            }
         }
         EditorGUILayout.EndHorizontal();
 
@@ -353,6 +371,8 @@ public partial class MotionGenWindow : EditorWindow
             if (!string.IsNullOrWhiteSpace(item.compositionAnchorStay))
                 EditorGUILayout.LabelField("Stay Anchor", item.compositionAnchorStay);
         }
+
+        DrawQualitySummary(item);
 
         _selectedPreviewTexture = clip != null
             ? AssetPreview.GetAssetPreview(clip) ?? AssetPreview.GetMiniThumbnail(clip)
@@ -482,10 +502,10 @@ public partial class MotionGenWindow : EditorWindow
             return;
 
         var isSelected = session.id == _selectedSessionId && item.id == _selectedGenerationItemId;
-        var itemLabel = BuildGenerationItemLabel(item);
+        var itemContent = BuildGenerationItemContent(item);
         EditorGUILayout.BeginHorizontal();
 
-        if (GUILayout.Toggle(isSelected, itemLabel, "Button"))
+        if (GUILayout.Toggle(isSelected, itemContent, "Button"))
         {
             _selectedSessionId = session.id;
             _selectedGenerationItemId = item.id;
@@ -529,6 +549,74 @@ public partial class MotionGenWindow : EditorWindow
         return item.isCompositionResult && string.Equals(item.compositionRole, "segment", StringComparison.OrdinalIgnoreCase)
             ? $"{item.displayName}  |  {modelLabel}"
             : item.displayName;
+    }
+
+    private static GUIContent BuildGenerationItemContent(MotionGenGenerationItem item)
+    {
+        var label = BuildGenerationItemLabel(item);
+        var badge = BuildQualityBadgeText(item?.qualityReport);
+        if (!string.IsNullOrWhiteSpace(badge))
+            label = $"{badge}  {label}";
+
+        return new GUIContent(label, BuildQualityTooltip(item?.qualityReport));
+    }
+
+    private static string BuildQualityBadgeText(MotionQualityReport report)
+    {
+        return report != null && report.analysed && report.qualityRank > 0
+            ? $"#{report.qualityRank}"
+            : string.Empty;
+    }
+
+    private static string BuildQualityTooltip(MotionQualityReport report)
+    {
+        if (report == null || !report.analysed)
+            return string.Empty;
+
+        return string.Join(
+            "\n",
+            $"Rank: #{report.qualityRank}",
+            $"Composite: {report.compositeScore:0.000} (lower is better)",
+            $"Foot skating: {report.footSkatingDistance:0.000} m/s",
+            $"Motion jerk: {report.motionJerk:0.000}",
+            $"Root drift: {report.rootDrift:0.000} m",
+            $"Ground penetration: {report.groundPenetration * 100f:0.0}%",
+            $"Intent: {report.promptIntent}");
+    }
+
+    private void DrawQualitySummary(MotionGenGenerationItem item)
+    {
+        var report = item?.qualityReport;
+        if (report == null || !report.analysed)
+            return;
+
+        EditorGUILayout.Space();
+        EditorGUILayout.BeginVertical("box");
+        EditorGUILayout.LabelField("Quality", EditorStyles.boldLabel);
+        EditorGUILayout.LabelField("Rank", report.qualityRank > 0 ? $"#{report.qualityRank}" : "Unranked");
+        EditorGUILayout.LabelField("Composite Score", report.compositeScore.ToString("0.000"));
+        EditorGUILayout.LabelField("Prompt Intent", report.promptIntent.ToString());
+        DrawQualityMetricBar("Foot Skating", $"{report.footSkatingDistance:0.000} m/s", report.normalizedFootSkatingDistance);
+        DrawQualityMetricBar("Motion Jerk", report.motionJerk.ToString("0.000"), report.normalizedMotionJerk);
+        DrawQualityMetricBar("Root Drift", $"{report.rootDrift:0.000} m", report.normalizedRootDrift);
+        DrawQualityMetricBar("Ground Penetration", $"{report.groundPenetration * 100f:0.0}%", report.normalizedGroundPenetration);
+        EditorGUILayout.HelpBox("Bars show relative quality within the current session. Higher bars are better; lower raw values are better.", MessageType.None);
+        EditorGUILayout.EndVertical();
+    }
+
+    private static void DrawQualityMetricBar(string label, string valueText, float normalizedBadness)
+    {
+        EditorGUILayout.LabelField(label, valueText);
+        var rect = GUILayoutUtility.GetRect(18f, 18f, "TextField");
+        var relativeQuality = 1f - Mathf.Clamp01(normalizedBadness);
+        EditorGUI.ProgressBar(rect, relativeQuality, $"{relativeQuality * 100f:0}%");
+    }
+
+    private static string CombineStatusMessage(string baseMessage, string detail)
+    {
+        return string.IsNullOrWhiteSpace(detail)
+            ? baseMessage
+            : $"{baseMessage} {detail}";
     }
 
     private static string GetGenerationItemModelLabel(MotionGenGenerationItem item, MotionReplyMeta meta)
@@ -703,6 +791,7 @@ public partial class MotionGenWindow : EditorWindow
                 editRanges);
 
             _history.AddSession(session);
+            TryAutoAnalyseSessionQuality(session, persistHistory: true, out var qualityMessage);
             ExpandAndSelectLatest(session);
 
             var autoApplyClip = LoadPreferredClip(session.items.FirstOrDefault());
@@ -710,7 +799,7 @@ public partial class MotionGenWindow : EditorWindow
                 ApplyGeneratedClip(autoApplyClip);
 
             _activeTab = MotionGenTab.Library;
-            _status = $"Generated {session.items.Count} edited motion version(s).";
+            _status = CombineStatusMessage($"Generated {session.items.Count} edited motion version(s).", qualityMessage);
         }
         catch (RpcException ex)
         {
@@ -1352,6 +1441,7 @@ public partial class MotionGenWindow : EditorWindow
 
             var session = SaveGenerationBatch(generationName, exportDirectory, mirrorRootAssetPath, reply, useRandomSeed, baseSeed);
             _history.AddSession(session);
+            TryAutoAnalyseSessionQuality(session, persistHistory: true, out var qualityMessage);
             ExpandAndSelectLatest(session);
 
             var autoApplyClip = LoadPreferredClip(session.items.FirstOrDefault());
@@ -1359,7 +1449,7 @@ public partial class MotionGenWindow : EditorWindow
                 ApplyGeneratedClip(autoApplyClip);
 
             _activeTab = MotionGenTab.Library;
-            _status = $"Generated {session.items.Count} {_settings.model} motion version(s).";
+            _status = CombineStatusMessage($"Generated {session.items.Count} {_settings.model} motion version(s).", qualityMessage);
             Debug.Log($"[MotionGen] Batch generate OK | model={_settings.model} | count={session.items.Count}");
         }
         catch (RpcException ex)
@@ -1679,6 +1769,114 @@ public partial class MotionGenWindow : EditorWindow
             .Where(session => session != null && session.id == _selectedSessionId)
             .SelectMany(session => session.items)
             .FirstOrDefault(item => item != null && item.id == _selectedGenerationItemId);
+    }
+
+    private MotionGenGenerationSession GetSelectedHistorySession()
+    {
+        EnsureValidSelection();
+        return _history?.sessions?.FirstOrDefault(session => session != null && session.id == _selectedSessionId);
+    }
+
+    private bool CanAnalyseSession(MotionGenGenerationSession session)
+    {
+        return session != null
+            && !session.isCompositionSession
+            && session.items != null
+            && session.items.Any(item => item != null && LoadPreferredClip(item) != null);
+    }
+
+    private bool TryAutoAnalyseSessionQuality(MotionGenGenerationSession session, bool persistHistory, out string message)
+    {
+        message = null;
+
+        var qualitySettings = _settings?.qualitySettings;
+        if (qualitySettings == null || !qualitySettings.enableAutoAnalysis || session == null || session.isCompositionSession)
+            return false;
+
+        if (_selectedAnimator == null || !_selectedAnimator.isHuman)
+        {
+            message = "Quality ranking skipped because no humanoid Animator is selected.";
+            return false;
+        }
+
+        if (!TryAnalyseSessionQuality(session, persistHistory, out message))
+            return false;
+
+        message = session.items != null && session.items.Count > 1
+            ? $"Auto-ranked {session.items.Count} variants."
+            : message;
+        return true;
+    }
+
+    private bool TryAnalyseSessionQuality(MotionGenGenerationSession session, bool persistHistory, out string message)
+    {
+        message = null;
+
+        if (session == null)
+        {
+            message = "No session is selected for quality analysis.";
+            return false;
+        }
+
+        if (session.isCompositionSession)
+        {
+            message = "Quality ranking is only available for generated or edited variant batches.";
+            return false;
+        }
+
+        if (_selectedAnimator == null || !_selectedAnimator.isHuman)
+        {
+            message = "Quality analysis requires a selected humanoid Animator in the scene.";
+            return false;
+        }
+
+        var qualitySettings = _settings?.qualitySettings?.Clone() ?? new MotionQualitySettings();
+        qualitySettings.EnsureDefaults();
+
+        var analysableItems = session.items
+            .Where(item => item != null && LoadPreferredClip(item) != null)
+            .ToList();
+
+        if (analysableItems.Count == 0)
+        {
+            message = "The selected session does not contain any analysable clips.";
+            return false;
+        }
+
+        foreach (var item in analysableItems)
+        {
+            var clip = LoadPreferredClip(item);
+            var prompt = !string.IsNullOrWhiteSpace(item.editPrompt) ? item.editPrompt : session.prompt;
+            if (!MotionGenQualityAnalyser.TryAnalyse(clip, _selectedAnimator, qualitySettings, prompt, out var report, out var error))
+            {
+                message = error ?? $"Quality analysis failed for {item.displayName}.";
+                return false;
+            }
+
+            item.qualityReport = report;
+        }
+
+        MotionGenQualityAnalyser.ApplyCompositeScores(analysableItems.Select(item => item.qualityReport).ToList(), qualitySettings);
+
+        if (analysableItems.Count > 1)
+        {
+            var rankLookup = analysableItems
+                .Where(item => item.qualityReport != null)
+                .ToDictionary(item => item.id, item => item.qualityReport.qualityRank);
+
+            session.items = session.items
+                .OrderBy(item => item != null && rankLookup.TryGetValue(item.id, out var rank) ? rank : int.MaxValue)
+                .ThenBy(item => item?.displayName)
+                .ToList();
+        }
+
+        if (persistHistory)
+            _history?.Save();
+
+        message = analysableItems.Count > 1
+            ? $"Analysed {analysableItems.Count} variants and updated their ranking."
+            : $"Analysed {analysableItems.Count} variant.";
+        return true;
     }
 
     private void PersistPathEditState(MotionGenGenerationItem item)

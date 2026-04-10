@@ -14,7 +14,8 @@ from typing import Iterator, List, Optional, Tuple
 import numpy as np
 import torch
 
-from model_paths import MDM_DIR, MOMASK_DIR, mdm_path, momask_path
+from edit_splice import compute_edit_window
+from model_paths import MDM_DIR, MOMASK_DIR, mdm_path, momask_path, serialized_cwd
 
 with momask_path():
     from visualization.joints2bvh import Joint2BVHConvertor  # type: ignore[reportMissingImports]
@@ -22,12 +23,8 @@ with momask_path():
 
 @contextmanager
 def _pushd(path: Path) -> Iterator[None]:
-    previous_cwd = Path.cwd()
-    try:
-        os.chdir(path)
+    with serialized_cwd(path):
         yield
-    finally:
-        os.chdir(previous_cwd)
 
 
 @contextmanager
@@ -42,27 +39,15 @@ def _temporary_argv(argv: list[str]) -> Iterator[None]:
 
 class MDMBvhGenerator:
     def __init__(self) -> None:
-        fast_model_path = MDM_DIR / "save" / "humanml_enc_512_50steps" / "model000750000.pt"
-        fallback_model_path = MDM_DIR / "save" / "humanml_trans_enc_512" / "model000200000.pt"
-        default_model_path = fast_model_path if fast_model_path.exists() else fallback_model_path
-
-        configured_model_path = Path(
-            os.getenv(
-                "MDM_MODEL_PATH",
-                str(default_model_path),
-            )
-        )
-        if not configured_model_path.is_absolute():
-            configured_model_path = MDM_DIR.parents[1] / configured_model_path
-
         self._loaded = False
-        self._model_path = configured_model_path
+        self._model_path: Optional[Path] = None
         self._guidance_param = float(os.getenv("MDM_GUIDANCE_PARAM", "2.5"))
         self._device_index = int(os.getenv("MDM_DEVICE", "0"))
         self._use_ema = os.getenv("MDM_USE_EMA", "").lower() in ("1", "true", "yes")
         self._native_fps = 20
         self._max_motion_seconds = float(os.getenv("MDM_MAX_MOTION_SECONDS", "9.8"))
         self._load_lock = threading.Lock()
+        self._inference_lock = threading.Lock()
         self._quiet_load = os.getenv("MDM_VERBOSE_LOAD", "").lower() not in ("1", "true", "yes")
 
         self._args = None
@@ -87,6 +72,27 @@ class MDMBvhGenerator:
         buffer = io.StringIO()
         with redirect_stdout(buffer), redirect_stderr(buffer):
             yield buffer
+
+    def _resolve_model_path(self) -> None:
+        """Resolve the MDM checkpoint path at load time (not construction time)
+        so that models installed after the server starts are picked up."""
+        if self._model_path is not None:
+            return
+
+        fast_model_path = MDM_DIR / "save" / "humanml_enc_512_50steps" / "model000750000.pt"
+        fallback_model_path = MDM_DIR / "save" / "humanml_trans_enc_512" / "model000200000.pt"
+        default_model_path = fast_model_path if fast_model_path.exists() else fallback_model_path
+
+        configured_model_path = Path(
+            os.getenv(
+                "MDM_MODEL_PATH",
+                str(default_model_path),
+            )
+        )
+        if not configured_model_path.is_absolute():
+            configured_model_path = MDM_DIR.parents[1] / configured_model_path
+
+        self._model_path = configured_model_path
 
     def _validate_runtime_layout(self) -> None:
         missing: list[str] = []
@@ -165,6 +171,7 @@ class MDMBvhGenerator:
 
             try:
                 with self._capture_vendor_output() as captured_output, mdm_path(), _pushd(MDM_DIR):
+                    self._resolve_model_path()
                     self._validate_runtime_layout()
                     args = self._build_base_args()
 
@@ -238,52 +245,53 @@ class MDMBvhGenerator:
         assert self._collate is not None
         assert self._recover_from_ric is not None
 
-        torch.manual_seed(seed)
-        np.random.seed(seed)
+        with self._inference_lock:
+            torch.manual_seed(seed)
+            np.random.seed(seed)
 
-        n_frames = max(4, min(196, int(round(max(duration_seconds, 0.2) * self._native_fps))))
-        motion_shape = (1, self._sample_model.njoints, self._sample_model.nfeats, n_frames)
+            n_frames = max(4, min(196, int(round(max(duration_seconds, 0.2) * self._native_fps))))
+            motion_shape = (1, self._sample_model.njoints, self._sample_model.nfeats, n_frames)
 
-        _, model_kwargs = self._collate(
-            [
-                {
-                    "inp": torch.zeros(n_frames),
-                    "tokens": None,
-                    "lengths": n_frames,
-                    "text": prompt,
-                }
-            ]
-        )
-        model_kwargs["y"] = {
-            key: value.to(self._dist_util.dev()) if torch.is_tensor(value) else value
-            for key, value in model_kwargs["y"].items()
-        }
+            _, model_kwargs = self._collate(
+                [
+                    {
+                        "inp": torch.zeros(n_frames),
+                        "tokens": None,
+                        "lengths": n_frames,
+                        "text": prompt,
+                    }
+                ]
+            )
+            model_kwargs["y"] = {
+                key: value.to(self._dist_util.dev()) if torch.is_tensor(value) else value
+                for key, value in model_kwargs["y"].items()
+            }
 
-        if getattr(self._args, "cond_mask_prob", 0.0) > 0:
-            model_kwargs["y"]["scale"] = (
-                torch.ones(self._args.batch_size, device=self._dist_util.dev()) * self._args.guidance_param
+            if getattr(self._args, "cond_mask_prob", 0.0) > 0:
+                model_kwargs["y"]["scale"] = (
+                    torch.ones(self._args.batch_size, device=self._dist_util.dev()) * self._args.guidance_param
+                )
+
+            model_kwargs["y"]["text_embed"] = self._sample_model.encode_text(model_kwargs["y"]["text"])
+
+            sample = self._diffusion.p_sample_loop(
+                self._sample_model,
+                motion_shape,
+                clip_denoised=False,
+                model_kwargs=model_kwargs,
+                skip_timesteps=0,
+                init_image=None,
+                progress=False,
+                dump_steps=None,
+                noise=None,
+                const_noise=False,
             )
 
-        model_kwargs["y"]["text_embed"] = self._sample_model.encode_text(model_kwargs["y"]["text"])
-
-        sample = self._diffusion.p_sample_loop(
-            self._sample_model,
-            motion_shape,
-            clip_denoised=False,
-            model_kwargs=model_kwargs,
-            skip_timesteps=0,
-            init_image=None,
-            progress=False,
-            dump_steps=None,
-            noise=None,
-            const_noise=False,
-        )
-
-        sample = self._data.dataset.t2m_dataset.inv_transform(sample.cpu().permute(0, 2, 3, 1)).float()
-        sample = self._recover_from_ric(sample, 22)
-        sample = sample.view(-1, *sample.shape[2:]).permute(0, 2, 3, 1)
-        joints = sample[0].permute(2, 0, 1).detach().cpu().numpy().astype(np.float32)
-        return joints
+            sample = self._data.dataset.t2m_dataset.inv_transform(sample.cpu().permute(0, 2, 3, 1)).float()
+            sample = self._recover_from_ric(sample, 22)
+            sample = sample.view(-1, *sample.shape[2:]).permute(0, 2, 3, 1)
+            joints = sample[0].permute(2, 0, 1).detach().cpu().numpy().astype(np.float32)
+            return joints
 
     def _convert_joints_to_motion_features(self, source_joints: np.ndarray) -> np.ndarray:
         if source_joints.ndim != 3 or source_joints.shape[1] != 22 or source_joints.shape[2] != 3:
@@ -349,7 +357,7 @@ class MDMBvhGenerator:
         source_joints: np.ndarray,
         source_fps: int,
         edit_ranges: List[Tuple[float, float]],
-    ) -> np.ndarray:
+    ) -> Tuple[np.ndarray, float]:
         self._ensure_loaded()
 
         assert self._args is not None
@@ -359,67 +367,85 @@ class MDMBvhGenerator:
         assert self._dist_util is not None
         assert self._recover_from_ric is not None
 
-        torch.manual_seed(seed)
-        np.random.seed(seed)
+        with self._inference_lock:
+            torch.manual_seed(seed)
+            np.random.seed(seed)
 
-        source_features = self._convert_joints_to_motion_features(source_joints)
-        if source_features.shape[0] < 4:
-            raise RuntimeError("source_motion is too short for MDM editing after HumanML conversion.")
+            native_fps = max(1, int(source_fps or self._native_fps))
+            source_features = self._convert_joints_to_motion_features(source_joints)
+            if source_features.shape[0] < 4:
+                raise RuntimeError("source_motion is too short for MDM editing after HumanML conversion.")
 
-        max_frames = 196
-        motion_length = max(4, min(max_frames, int(source_features.shape[0])))
-        motion_length = max(4, (motion_length // 4) * 4)
+            max_frames = 196
+            win_start, win_end = compute_edit_window(
+                total_frames=source_features.shape[0],
+                max_frames=max_frames,
+                edit_ranges=edit_ranges,
+                fps=native_fps,
+            )
+            window_features = source_features[win_start:win_end]
+            motion_length = max(4, min(max_frames, int(window_features.shape[0])))
+            motion_length = max(4, (motion_length // 4) * 4)
 
-        trimmed = source_features[:motion_length]
-        normalized = (trimmed - self._data.dataset.mean) / self._data.dataset.std
-        padded = np.zeros((max_frames, normalized.shape[1]), dtype=np.float32)
-        padded[:motion_length] = normalized
+            window_features = window_features[:motion_length]
+            normalized = (window_features - self._data.dataset.mean) / self._data.dataset.std
+            padded = np.zeros((max_frames, normalized.shape[1]), dtype=np.float32)
+            padded[:motion_length] = normalized
 
-        device = self._dist_util.dev()
-        input_motion = torch.from_numpy(padded.T).unsqueeze(0).unsqueeze(2).to(device)
-        lengths = torch.LongTensor([motion_length]).to(device)
-        frame_mask = (torch.arange(max_frames, device=device).unsqueeze(0) < lengths.unsqueeze(1)).unsqueeze(1).unsqueeze(1)
+            device = self._dist_util.dev()
+            input_motion = torch.from_numpy(padded.T).unsqueeze(0).unsqueeze(2).to(device)
+            lengths = torch.LongTensor([motion_length]).to(device)
+            frame_mask = (torch.arange(max_frames, device=device).unsqueeze(0) < lengths.unsqueeze(1)).unsqueeze(1).unsqueeze(1)
 
-        model_kwargs = {
-            "y": {
-                "lengths": lengths,
-                "mask": frame_mask,
-                "text": [prompt],
-                "inpainted_motion": input_motion,
-                "inpainting_mask": self._build_in_between_mask(
-                    max_frames=max_frames,
-                    motion_length_frames=motion_length,
-                    source_fps=max(1, int(source_fps or self._native_fps)),
-                    edit_ranges=edit_ranges,
-                    device=device,
-                ),
+            # Remap edit ranges to window-relative times.
+            window_start_seconds = win_start / float(native_fps)
+            remapped_ranges = [
+                (max(0.0, s - window_start_seconds), max(0.0, e - window_start_seconds))
+                for s, e in edit_ranges
+            ]
+
+            model_kwargs = {
+                "y": {
+                    "lengths": lengths,
+                    "mask": frame_mask,
+                    "text": [prompt],
+                    "inpainted_motion": input_motion,
+                    "inpainting_mask": self._build_in_between_mask(
+                        max_frames=max_frames,
+                        motion_length_frames=motion_length,
+                        source_fps=native_fps,
+                        edit_ranges=remapped_ranges,
+                        device=device,
+                    ),
+                }
             }
-        }
 
-        if getattr(self._args, "cond_mask_prob", 0.0) > 0:
-            guidance_scale = self._args.guidance_param if prompt.strip() else 0.0
-            model_kwargs["y"]["scale"] = torch.ones(1, device=device) * guidance_scale
+            if getattr(self._args, "cond_mask_prob", 0.0) > 0:
+                guidance_scale = self._args.guidance_param if prompt.strip() else 0.0
+                model_kwargs["y"]["scale"] = torch.ones(1, device=device) * guidance_scale
 
-        model_kwargs["y"]["text_embed"] = self._sample_model.encode_text(model_kwargs["y"]["text"])
+            model_kwargs["y"]["text_embed"] = self._sample_model.encode_text(model_kwargs["y"]["text"])
 
-        sample = self._diffusion.p_sample_loop(
-            self._sample_model,
-            (1, self._sample_model.njoints, self._sample_model.nfeats, max_frames),
-            clip_denoised=False,
-            model_kwargs=model_kwargs,
-            skip_timesteps=0,
-            init_image=None,
-            progress=False,
-            dump_steps=None,
-            noise=None,
-            const_noise=False,
-        )
+            sample = self._diffusion.p_sample_loop(
+                self._sample_model,
+                (1, self._sample_model.njoints, self._sample_model.nfeats, max_frames),
+                clip_denoised=False,
+                model_kwargs=model_kwargs,
+                skip_timesteps=0,
+                init_image=None,
+                progress=False,
+                dump_steps=None,
+                noise=None,
+                const_noise=False,
+            )
 
-        sample = self._data.dataset.t2m_dataset.inv_transform(sample.cpu().permute(0, 2, 3, 1)).float()
-        sample = self._recover_from_ric(sample, 22)
-        sample = sample.view(-1, *sample.shape[2:]).permute(0, 2, 3, 1)
-        joints = sample[0].permute(2, 0, 1).detach().cpu().numpy().astype(np.float32)
-        return joints[:motion_length]
+            sample = self._data.dataset.t2m_dataset.inv_transform(sample.cpu().permute(0, 2, 3, 1)).float()
+            sample = self._recover_from_ric(sample, 22)
+            sample = sample.view(-1, *sample.shape[2:]).permute(0, 2, 3, 1)
+            joints = sample[0].permute(2, 0, 1).detach().cpu().numpy().astype(np.float32)
+            joints = joints[:motion_length]
+
+            return joints, window_start_seconds
 
     @torch.no_grad()
     def edit_bvh(
@@ -431,7 +457,7 @@ class MDMBvhGenerator:
         source_fps: int,
         edit_ranges: List[Tuple[float, float]],
     ) -> Tuple[bytes, str, str]:
-        joints = self.edit_joints(
+        joints, window_start_seconds = self.edit_joints(
             prompt=prompt,
             seed=seed,
             source_joints=source_joints,
@@ -453,6 +479,7 @@ class MDMBvhGenerator:
                 "native_joint_count": int(joints.shape[1]),
                 "source_native_frame_count": int(source_joints.shape[0]),
                 "source_fps": int(source_fps),
+                "window_start_seconds": float(window_start_seconds),
                 "edit_mode": "in_between",
                 "edit_ranges": [[float(start), float(end)] for start, end in edit_ranges],
                 "checkpoint": str(self._model_path),

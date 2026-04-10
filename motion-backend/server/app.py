@@ -3,26 +3,87 @@ import os
 import random
 import threading
 from concurrent import futures
-from typing import List, Tuple
+from dataclasses import dataclass
+from pathlib import Path
+from typing import List
+
+_BACKEND_ROOT = Path(__file__).resolve().parent.parent
+
+from runtime_env import load_backend_environment
 
 import grpc
 import numpy as np
 import torch
-from dotenv import load_dotenv
 
 import motion_pb2
 import motion_pb2_grpc
 from mdm_bvh import MDMBvhGenerator
 from momask_bvh import MoMaskBvhGenerator
+from service_utils import (
+    MAX_INBETWEEN_DURATION_SECONDS as _MAX_INBETWEEN_DURATION_SECONDS,
+    MAX_COMPOSE_SEGMENTS as _MAX_COMPOSE_SEGMENTS,
+    build_batch_filename as _build_batch_filename,
+    model_name as _model_name,
+    normalize_edit_ranges as _normalize_edit_ranges,
+    normalize_optional_text as _normalize_optional_text,
+    parse_joint_sequence as _parse_joint_sequence,
+    resolve_generator as _resolve_generator,
+    resolve_seed as _resolve_seed,
+    validate_batch_count as _validate_batch_count,
+    validate_duration_seconds as _validate_duration_seconds,
+    validate_fps as _validate_fps,
+    validate_generator as _validate_generator,
+    validate_prompt as _validate_prompt,
+    validate_seed as _validate_seed,
+    validate_transition_duration as _validate_transition_duration,
+    with_batch_meta as _with_batch_meta,
+    wrap_generation_exception as _wrap_generation_exception,
+)
 from t2mgpt_exact_bvh import T2MGPTExactBvhGenerator
 
-load_dotenv(os.path.join(os.path.dirname(__file__), "..", ".env"))
+load_backend_environment(_BACKEND_ROOT)
 
 _GENERATORS = {
     motion_pb2.T2M_GPT: T2MGPTExactBvhGenerator(),
     motion_pb2.MOMASK: MoMaskBvhGenerator(),
     motion_pb2.MDM: MDMBvhGenerator(),
 }
+
+_UNKNOWN_BACKEND_VERSION = "unknown"
+
+
+def _load_backend_version() -> str:
+    override = (os.getenv("MOTIONGEN_BACKEND_VERSION") or "").strip()
+    if override:
+        return override
+
+    manifest_path = _BACKEND_ROOT / "packaging" / "backend_manifest.json"
+    try:
+        with manifest_path.open("r", encoding="utf-8") as handle:
+            manifest = json.load(handle)
+    except (OSError, json.JSONDecodeError):
+        return _UNKNOWN_BACKEND_VERSION
+
+    version = str(manifest.get("version") or "").strip()
+    return version or _UNKNOWN_BACKEND_VERSION
+
+
+_BACKEND_VERSION = _load_backend_version()
+
+
+@dataclass(frozen=True)
+class _ComposeSegment:
+    id: int
+    prompt: str
+    duration_seconds: float
+    seed: int
+
+
+@dataclass(frozen=True)
+class _ComposeTransition:
+    after_segment_id: int
+    prompt: str
+    duration_seconds: float
 
 
 def _should_preload_mdm() -> bool:
@@ -52,29 +113,37 @@ class MotionService(motion_pb2_grpc.MotionServiceServicer):
         cuda_available = torch.cuda.is_available()
         device_name = torch.cuda.get_device_name(0) if cuda_available else "CPU"
         return motion_pb2.PingResponse(
-            version="0.1.0",
+            version=_BACKEND_VERSION,
             cuda_available=cuda_available,
             device_name=device_name,
         )
 
     def Generate(self, request, context):
-        generator = _resolve_generator(request.model)
-        if generator is None:
-            context.set_code(grpc.StatusCode.INVALID_ARGUMENT)
-            context.set_details(f"Unsupported motion model: {_model_name(request.model)}.")
-            return motion_pb2.GenerateReply()
-
-        if request.format not in (motion_pb2.BVH, 0):
-            context.set_code(grpc.StatusCode.INVALID_ARGUMENT)
-            context.set_details("Only BVH output is supported by the active MotionGen pipeline.")
-            return motion_pb2.GenerateReply()
+        generator, error_reply = _validate_generator(
+            model=request.model,
+            output_format=request.format,
+            generators=_GENERATORS,
+            context=context,
+            empty_reply=motion_pb2.GenerateReply(),
+            require_edit=False,
+        )
+        if error_reply is not None:
+            return error_reply
 
         try:
+            prompt = _validate_prompt(request.prompt)
+            fps = _validate_fps(request.fps, field_name="fps")
+            duration_seconds = _validate_duration_seconds(
+                request.duration_seconds,
+                field_name="duration_seconds",
+                default=2.0,
+            )
+            seed = _validate_seed(request.seed, field_name="seed")
             data, filename, meta = generator.generate_bvh(
-                prompt=request.prompt,
-                fps=request.fps or 20,
-                duration_seconds=request.duration_seconds or 2.0,
-                seed=request.seed,
+                prompt=prompt,
+                fps=fps,
+                duration_seconds=duration_seconds,
+                seed=seed,
             )
             return motion_pb2.GenerateReply(
                 format=motion_pb2.BVH,
@@ -82,92 +151,79 @@ class MotionService(motion_pb2_grpc.MotionServiceServicer):
                 meta=meta,
                 filename=filename,
             )
-        except (RuntimeError, ModuleNotFoundError, ImportError) as ex:
-            context.set_code(grpc.StatusCode.FAILED_PRECONDITION)
-            context.set_details(str(ex))
-            return motion_pb2.GenerateReply()
         except Exception as ex:
-            context.set_code(grpc.StatusCode.INTERNAL)
-            context.set_details(str(ex))
-            return motion_pb2.GenerateReply()
+            return _wrap_generation_exception(context, ex, motion_pb2.GenerateReply())
 
     def GenerateBatch(self, request, context):
-        generator = _resolve_generator(request.model)
-        if generator is None:
-            context.set_code(grpc.StatusCode.INVALID_ARGUMENT)
-            context.set_details(f"Unsupported motion model: {_model_name(request.model)}.")
-            return motion_pb2.BatchGenerateReply()
-
-        if request.format not in (motion_pb2.BVH, 0):
-            context.set_code(grpc.StatusCode.INVALID_ARGUMENT)
-            context.set_details("Only BVH output is supported by the active MotionGen pipeline.")
-            return motion_pb2.BatchGenerateReply()
-
-        count = max(1, int(request.count or 1))
-        use_random_seed = request.use_random_seed
-        base_seed = int(request.seed)
-        rng = random.SystemRandom()
-        items = []
+        generator, error_reply = _validate_generator(
+            model=request.model,
+            output_format=request.format,
+            generators=_GENERATORS,
+            context=context,
+            empty_reply=motion_pb2.BatchGenerateReply(),
+            require_edit=False,
+        )
+        if error_reply is not None:
+            return error_reply
 
         try:
+            prompt = _validate_prompt(request.prompt)
+            fps = _validate_fps(request.fps, field_name="fps")
+            duration_seconds = _validate_duration_seconds(
+                request.duration_seconds,
+                field_name="duration_seconds",
+                default=2.0,
+            )
+            count = _validate_batch_count(request.count, field_name="count")
+            use_random_seed = request.use_random_seed
+            base_seed = _validate_seed(request.seed, field_name="seed")
+            rng = random.SystemRandom()
+            items = []
+
             for index in range(count):
-                resolved_seed = rng.randint(0, 2_147_483_647) if use_random_seed else base_seed + index
+                resolved_seed = _resolve_seed(index, base_seed, use_random_seed, rng)
                 data, filename, meta = generator.generate_bvh(
-                    prompt=request.prompt,
-                    fps=request.fps or 20,
-                    duration_seconds=request.duration_seconds or 2.0,
+                    prompt=prompt,
+                    fps=fps,
+                    duration_seconds=duration_seconds,
                     seed=resolved_seed,
                 )
-
-                meta_dict = _try_parse_meta(meta)
-                meta_dict["batch_index"] = index
-                meta_dict["batch_count"] = count
-                meta_dict["resolved_seed"] = resolved_seed
-                meta_dict["seed_mode"] = "random" if use_random_seed else "incrementing"
 
                 items.append(
                     motion_pb2.GenerateReply(
                         format=motion_pb2.BVH,
                         data=data,
-                        meta=json.dumps(meta_dict),
+                        meta=_with_batch_meta(meta, index, count, resolved_seed, use_random_seed),
                         filename=_build_batch_filename(filename, index, resolved_seed),
                     )
                 )
 
             return motion_pb2.BatchGenerateReply(items=items)
-        except (RuntimeError, ModuleNotFoundError, ImportError) as ex:
-            context.set_code(grpc.StatusCode.FAILED_PRECONDITION)
-            context.set_details(str(ex))
-            return motion_pb2.BatchGenerateReply()
         except Exception as ex:
-            context.set_code(grpc.StatusCode.INTERNAL)
-            context.set_details(str(ex))
-            return motion_pb2.BatchGenerateReply()
+            return _wrap_generation_exception(context, ex, motion_pb2.BatchGenerateReply())
 
     def Edit(self, request, context):
-        generator = _resolve_generator(request.model)
-        if generator is None:
-            context.set_code(grpc.StatusCode.INVALID_ARGUMENT)
-            context.set_details(f"Unsupported motion model: {_model_name(request.model)}.")
-            return motion_pb2.EditReply()
-
-        if not hasattr(generator, "edit_bvh"):
-            context.set_code(grpc.StatusCode.INVALID_ARGUMENT)
-            context.set_details(f"Model {_model_name(request.model)} does not support text-guided editing.")
-            return motion_pb2.EditReply()
-
-        if request.format not in (motion_pb2.BVH, 0):
-            context.set_code(grpc.StatusCode.INVALID_ARGUMENT)
-            context.set_details("Only BVH output is supported by the active MotionGen pipeline.")
-            return motion_pb2.EditReply()
+        generator, error_reply = _validate_generator(
+            model=request.model,
+            output_format=request.format,
+            generators=_GENERATORS,
+            context=context,
+            empty_reply=motion_pb2.EditReply(),
+            require_edit=True,
+        )
+        if error_reply is not None:
+            return error_reply
 
         try:
+            prompt = _validate_prompt(request.prompt)
             source_joints, source_fps = _parse_joint_sequence(request.source_motion)
             edit_ranges = _normalize_edit_ranges(request.edit_ranges)
+            fps = _validate_fps(request.fps, field_name="fps", default=source_fps or 20)
+            seed = _validate_seed(request.seed, field_name="seed")
             data, filename, meta = generator.edit_bvh(
-                prompt=request.prompt,
-                fps=request.fps or source_fps or 20,
-                seed=int(request.seed),
+                prompt=prompt,
+                fps=fps,
+                seed=seed,
                 source_joints=source_joints,
                 source_fps=source_fps,
                 edit_ranges=edit_ranges,
@@ -180,119 +236,191 @@ class MotionService(motion_pb2_grpc.MotionServiceServicer):
                     filename=filename,
                 )
             )
-        except ValueError as ex:
-            context.set_code(grpc.StatusCode.INVALID_ARGUMENT)
-            context.set_details(str(ex))
-            return motion_pb2.EditReply()
-        except (RuntimeError, ModuleNotFoundError, ImportError) as ex:
-            context.set_code(grpc.StatusCode.FAILED_PRECONDITION)
-            context.set_details(str(ex))
-            return motion_pb2.EditReply()
         except Exception as ex:
-            context.set_code(grpc.StatusCode.INTERNAL)
-            context.set_details(str(ex))
-            return motion_pb2.EditReply()
+            return _wrap_generation_exception(context, ex, motion_pb2.EditReply())
 
     def EditBatch(self, request, context):
-        generator = _resolve_generator(request.model)
-        if generator is None:
-            context.set_code(grpc.StatusCode.INVALID_ARGUMENT)
-            context.set_details(f"Unsupported motion model: {_model_name(request.model)}.")
-            return motion_pb2.BatchEditReply()
-
-        if not hasattr(generator, "edit_bvh"):
-            context.set_code(grpc.StatusCode.INVALID_ARGUMENT)
-            context.set_details(f"Model {_model_name(request.model)} does not support text-guided editing.")
-            return motion_pb2.BatchEditReply()
-
-        if request.format not in (motion_pb2.BVH, 0):
-            context.set_code(grpc.StatusCode.INVALID_ARGUMENT)
-            context.set_details("Only BVH output is supported by the active MotionGen pipeline.")
-            return motion_pb2.BatchEditReply()
-
-        count = max(1, int(request.count or 1))
-        use_random_seed = request.use_random_seed
-        base_seed = int(request.seed)
-        rng = random.SystemRandom()
-        items = []
+        generator, error_reply = _validate_generator(
+            model=request.model,
+            output_format=request.format,
+            generators=_GENERATORS,
+            context=context,
+            empty_reply=motion_pb2.BatchEditReply(),
+            require_edit=True,
+        )
+        if error_reply is not None:
+            return error_reply
 
         try:
+            prompt = _validate_prompt(request.prompt)
             source_joints, source_fps = _parse_joint_sequence(request.source_motion)
             edit_ranges = _normalize_edit_ranges(request.edit_ranges)
+            fps = _validate_fps(request.fps, field_name="fps", default=source_fps or 20)
+            count = _validate_batch_count(request.count, field_name="count")
+            use_random_seed = request.use_random_seed
+            base_seed = _validate_seed(request.seed, field_name="seed")
+            rng = random.SystemRandom()
+            items = []
 
             for index in range(count):
-                resolved_seed = rng.randint(0, 2_147_483_647) if use_random_seed else base_seed + index
+                resolved_seed = _resolve_seed(index, base_seed, use_random_seed, rng)
                 data, filename, meta = generator.edit_bvh(
-                    prompt=request.prompt,
-                    fps=request.fps or source_fps or 20,
+                    prompt=prompt,
+                    fps=fps,
                     seed=resolved_seed,
                     source_joints=source_joints,
                     source_fps=source_fps,
                     edit_ranges=edit_ranges,
                 )
 
-                meta_dict = _try_parse_meta(meta)
-                meta_dict["batch_index"] = index
-                meta_dict["batch_count"] = count
-                meta_dict["resolved_seed"] = resolved_seed
-                meta_dict["seed_mode"] = "random" if use_random_seed else "incrementing"
-
                 items.append(
                     motion_pb2.GenerateReply(
                         format=motion_pb2.BVH,
                         data=data,
-                        meta=json.dumps(meta_dict),
+                        meta=_with_batch_meta(meta, index, count, resolved_seed, use_random_seed),
                         filename=_build_batch_filename(filename, index, resolved_seed),
                     )
                 )
 
             return motion_pb2.BatchEditReply(items=items)
-        except ValueError as ex:
-            context.set_code(grpc.StatusCode.INVALID_ARGUMENT)
-            context.set_details(str(ex))
-            return motion_pb2.BatchEditReply()
-        except (RuntimeError, ModuleNotFoundError, ImportError) as ex:
-            context.set_code(grpc.StatusCode.FAILED_PRECONDITION)
-            context.set_details(str(ex))
-            return motion_pb2.BatchEditReply()
         except Exception as ex:
-            context.set_code(grpc.StatusCode.INTERNAL)
-            context.set_details(str(ex))
-            return motion_pb2.BatchEditReply()
+            return _wrap_generation_exception(context, ex, motion_pb2.BatchEditReply())
 
-    def Compose(self, request, context):
-        generator = _resolve_generator(request.model)
-        if generator is None:
-            context.set_code(grpc.StatusCode.INVALID_ARGUMENT)
-            context.set_details(f"Unsupported motion model: {_model_name(request.model)}.")
-            return motion_pb2.ComposeReply()
-
-        if request.format not in (motion_pb2.BVH, 0):
-            context.set_code(grpc.StatusCode.INVALID_ARGUMENT)
-            context.set_details("Only BVH output is supported by the active MotionGen pipeline.")
-            return motion_pb2.ComposeReply()
-
-        if not hasattr(generator, "joints_to_bvh"):
-            context.set_code(grpc.StatusCode.FAILED_PRECONDITION)
-            context.set_details(f"Model {_model_name(request.model)} cannot export composed joints to BVH.")
-            return motion_pb2.ComposeReply()
-
-        segments = list(request.segments)
-        if len(segments) == 0:
-            context.set_code(grpc.StatusCode.INVALID_ARGUMENT)
-            context.set_details("Compose requires at least one segment.")
-            return motion_pb2.ComposeReply()
-
-        fps = max(1, int(request.fps or 20))
-        use_random_seed = request.use_random_seed
-        base_seed = int(request.seed)
-        rng = random.SystemRandom()
+    def Inbetween(self, request, context):
+        generator, error_reply = _validate_generator(
+            model=request.model,
+            output_format=request.format,
+            generators=_GENERATORS,
+            context=context,
+            empty_reply=motion_pb2.GenerateReply(),
+            require_edit=False,
+            require_inbetween=True,
+        )
+        if error_reply is not None:
+            return error_reply
 
         try:
+            prompt = _validate_prompt(request.prompt)
+            start_joints, start_fps = _parse_joint_sequence(
+                request.start_pose,
+                field_name="start_pose",
+                min_frame_count=1,
+            )
+            end_joints, end_fps = _parse_joint_sequence(
+                request.end_pose,
+                field_name="end_pose",
+                min_frame_count=1,
+            )
+            fps = _validate_fps(request.fps, field_name="fps", default=max(start_fps, end_fps, 20))
+            fill_duration_seconds = _validate_duration_seconds(
+                request.fill_duration_seconds,
+                field_name="fill_duration_seconds",
+                default=1.0,
+                max_value=_MAX_INBETWEEN_DURATION_SECONDS,
+            )
+            seed = _validate_seed(request.seed, field_name="seed")
+            data, filename, meta = generator.inbetween_bvh(
+                prompt=prompt,
+                fps=fps,
+                fill_duration_seconds=fill_duration_seconds,
+                seed=seed,
+                start_joints=start_joints,
+                end_joints=end_joints,
+            )
+            return motion_pb2.GenerateReply(
+                format=motion_pb2.BVH,
+                data=data,
+                meta=meta,
+                filename=filename,
+            )
+        except Exception as ex:
+            return _wrap_generation_exception(context, ex, motion_pb2.GenerateReply())
+
+    def InbetweenBatch(self, request, context):
+        generator, error_reply = _validate_generator(
+            model=request.model,
+            output_format=request.format,
+            generators=_GENERATORS,
+            context=context,
+            empty_reply=motion_pb2.BatchInbetweenReply(),
+            require_edit=False,
+            require_inbetween=True,
+        )
+        if error_reply is not None:
+            return error_reply
+
+        try:
+            prompt = _validate_prompt(request.prompt)
+            start_joints, start_fps = _parse_joint_sequence(
+                request.start_pose,
+                field_name="start_pose",
+                min_frame_count=1,
+            )
+            end_joints, end_fps = _parse_joint_sequence(
+                request.end_pose,
+                field_name="end_pose",
+                min_frame_count=1,
+            )
+            fps = _validate_fps(request.fps, field_name="fps", default=max(start_fps, end_fps, 20))
+            fill_duration_seconds = _validate_duration_seconds(
+                request.fill_duration_seconds,
+                field_name="fill_duration_seconds",
+                default=1.0,
+                max_value=_MAX_INBETWEEN_DURATION_SECONDS,
+            )
+            count = _validate_batch_count(request.count, field_name="count")
+            use_random_seed = request.use_random_seed
+            base_seed = _validate_seed(request.seed, field_name="seed")
+            rng = random.SystemRandom()
+            items = []
+
+            for index in range(count):
+                resolved_seed = _resolve_seed(index, base_seed, use_random_seed, rng)
+                data, filename, meta = generator.inbetween_bvh(
+                    prompt=prompt,
+                    fps=fps,
+                    fill_duration_seconds=fill_duration_seconds,
+                    seed=resolved_seed,
+                    start_joints=start_joints,
+                    end_joints=end_joints,
+                )
+
+                items.append(
+                    motion_pb2.GenerateReply(
+                        format=motion_pb2.BVH,
+                        data=data,
+                        meta=_with_batch_meta(meta, index, count, resolved_seed, use_random_seed),
+                        filename=_build_batch_filename(filename, index, resolved_seed),
+                    )
+                )
+
+            return motion_pb2.BatchInbetweenReply(items=items)
+        except Exception as ex:
+            return _wrap_generation_exception(context, ex, motion_pb2.BatchInbetweenReply())
+
+    def Compose(self, request, context):
+        generator, error_reply = _validate_generator(
+            model=request.model,
+            output_format=request.format,
+            generators=_GENERATORS,
+            context=context,
+            empty_reply=motion_pb2.ComposeReply(),
+            require_edit=False,
+            require_bvh_export=True,
+        )
+        if error_reply is not None:
+            return error_reply
+
+        try:
+            segments = _normalize_compose_segments(list(request.segments))
+            transition_lookup = _normalize_compose_transitions(list(request.transitions), segments)
+            fps = _validate_fps(request.fps, field_name="fps")
+            use_random_seed = request.use_random_seed
+            base_seed = _validate_seed(request.seed, field_name="seed")
+            rng = random.SystemRandom()
             segment_joints = []
             segment_replies = []
             resolved_seeds = []
-            transition_lookup = {int(entry.after_segment_id): entry for entry in request.transitions}
 
             for index, segment in enumerate(segments):
                 resolved_seed = _resolve_segment_seed(segment, index, base_seed, use_random_seed, rng)
@@ -310,9 +438,9 @@ class MotionService(motion_pb2_grpc.MotionServiceServicer):
                         "requested_fps": fps,
                         "native_frame_count": int(joints.shape[0]),
                         "native_joint_count": int(joints.shape[1]),
-                        "duration_seconds_request": float(segment.duration_seconds or 0.0),
+                        "duration_seconds_request": segment.duration_seconds,
                         "composition_role": "segment",
-                        "composition_segment_id": int(segment.id),
+                        "composition_segment_id": segment.id,
                         "composition_segment_index": index,
                         "composition_segment_count": len(segments),
                     }
@@ -362,107 +490,76 @@ class MotionService(motion_pb2_grpc.MotionServiceServicer):
                         "model": _model_name(request.model),
                         "segment_count": len(segments),
                         "resolved_seeds": resolved_seeds,
-                        "transition_count": len(request.transitions),
+                        "transition_count": len(transition_lookup),
                         "fps": fps,
                     }
                 ),
             )
-        except ValueError as ex:
-            context.set_code(grpc.StatusCode.INVALID_ARGUMENT)
-            context.set_details(str(ex))
-            return motion_pb2.ComposeReply()
-        except (RuntimeError, ModuleNotFoundError, ImportError) as ex:
-            context.set_code(grpc.StatusCode.FAILED_PRECONDITION)
-            context.set_details(str(ex))
-            return motion_pb2.ComposeReply()
         except Exception as ex:
-            context.set_code(grpc.StatusCode.INTERNAL)
-            context.set_details(str(ex))
-            return motion_pb2.ComposeReply()
+            return _wrap_generation_exception(context, ex, motion_pb2.ComposeReply())
 
 
-def _build_batch_filename(filename: str, index: int, seed: int) -> str:
-    stem, ext = os.path.splitext(filename or "generated.bvh")
-    safe_ext = ext or ".bvh"
-    safe_stem = stem or "generated"
-    return f"{safe_stem}_v{index + 1:03d}_s{seed}{safe_ext}"
+def _normalize_compose_segments(segments: list[motion_pb2.CompositionSegment]) -> List[_ComposeSegment]:
+    if not segments:
+        raise ValueError("Compose requires at least one segment.")
+    if len(segments) > _MAX_COMPOSE_SEGMENTS:
+        raise ValueError(f"Compose supports at most {_MAX_COMPOSE_SEGMENTS} segments per request.")
 
-
-def _try_parse_meta(meta: str) -> dict:
-    if not meta:
-        return {}
-
-    try:
-        parsed = json.loads(meta)
-    except json.JSONDecodeError:
-        return {"raw_meta": meta}
-
-    return parsed if isinstance(parsed, dict) else {"raw_meta": meta}
-
-
-def _resolve_generator(model: int):
-    if model in _GENERATORS:
-        return _GENERATORS[model]
-
-    if model == 0:
-        return _GENERATORS[motion_pb2.T2M_GPT]
-
-    return None
-
-
-def _model_name(model: int) -> str:
-    try:
-        return motion_pb2.MotionModel.Name(model)
-    except ValueError:
-        return str(model)
-
-
-def _parse_joint_sequence(source_motion: motion_pb2.MotionJointSequence):
-    import numpy as np
-
-    if source_motion is None:
-        raise ValueError("source_motion is required for editing.")
-
-    frame_count = int(source_motion.frame_count)
-    joint_count = int(source_motion.joint_count)
-    source_fps = max(1, int(source_motion.fps or 20))
-
-    if frame_count < 4:
-        raise ValueError("source_motion.frame_count must be at least 4.")
-    if joint_count != 22:
-        raise ValueError("source_motion.joint_count must be 22 for MoMask editing.")
-
-    expected_values = frame_count * joint_count * 3
-    values = list(source_motion.joint_positions)
-    if len(values) != expected_values:
-        raise ValueError(
-            f"source_motion.joint_positions length mismatch: expected {expected_values}, got {len(values)}."
+    normalized: List[_ComposeSegment] = []
+    seen_ids: set[int] = set()
+    for index, segment in enumerate(segments):
+        segment_id = int(segment.id)
+        if segment_id in seen_ids:
+            raise ValueError(f"segments[{index}].id must be unique.")
+        seen_ids.add(segment_id)
+        normalized.append(
+            _ComposeSegment(
+                id=segment_id,
+                prompt=_validate_prompt(segment.prompt, field_name=f"segments[{index}].prompt"),
+                duration_seconds=_validate_duration_seconds(
+                    segment.duration_seconds,
+                    field_name=f"segments[{index}].duration_seconds",
+                    default=2.0,
+                ),
+                seed=_validate_seed(segment.seed, field_name=f"segments[{index}].seed"),
+            )
         )
-
-    joints = np.asarray(values, dtype=np.float32).reshape(frame_count, joint_count, 3)
-    return joints, source_fps
-
-
-def _normalize_edit_ranges(edit_ranges: List[motion_pb2.EditRange]) -> List[Tuple[float, float]]:
-    if not edit_ranges:
-        raise ValueError("At least one edit range is required.")
-
-    normalized: List[Tuple[float, float]] = []
-    for entry in edit_ranges:
-        start = max(0.0, float(entry.start_seconds))
-        end = max(start, float(entry.end_seconds))
-        if end <= start:
-            continue
-        normalized.append((start, end))
-
-    if not normalized:
-        raise ValueError("Edit ranges must contain at least one non-empty interval.")
 
     return normalized
 
 
-def _resolve_segment_seed(segment: motion_pb2.CompositionSegment, index: int, base_seed: int, use_random_seed: bool, rng) -> int:
-    explicit_seed = int(segment.seed)
+def _normalize_compose_transitions(
+    transitions: list[motion_pb2.CompositionTransition],
+    segments: List[_ComposeSegment],
+) -> dict[int, _ComposeTransition]:
+    if len(transitions) > max(0, len(segments) - 1):
+        raise ValueError("Compose cannot include more transitions than segment boundaries.")
+
+    valid_after_segment_ids = {segment.id for segment in segments[:-1]}
+    lookup: dict[int, _ComposeTransition] = {}
+    for index, transition in enumerate(transitions):
+        after_segment_id = int(transition.after_segment_id)
+        if after_segment_id not in valid_after_segment_ids:
+            raise ValueError(
+                f"transitions[{index}].after_segment_id must reference an existing non-terminal segment id."
+            )
+        if after_segment_id in lookup:
+            raise ValueError(f"transitions[{index}].after_segment_id must be unique.")
+
+        lookup[after_segment_id] = _ComposeTransition(
+            after_segment_id=after_segment_id,
+            prompt=_normalize_optional_text(transition.prompt, field_name=f"transitions[{index}].prompt"),
+            duration_seconds=_validate_transition_duration(
+                transition.duration_seconds,
+                field_name=f"transitions[{index}].duration_seconds",
+            ),
+        )
+
+    return lookup
+
+
+def _resolve_segment_seed(segment: _ComposeSegment, index: int, base_seed: int, use_random_seed: bool, rng) -> int:
+    explicit_seed = segment.seed
     if explicit_seed != 0:
         return explicit_seed
 
@@ -472,30 +569,26 @@ def _resolve_segment_seed(segment: motion_pb2.CompositionSegment, index: int, ba
     return base_seed + index
 
 
-def _generate_segment_joints(generator, model: int, segment: motion_pb2.CompositionSegment, resolved_seed: int) -> np.ndarray:
-    prompt = (segment.prompt or "").strip()
-    if not prompt:
-        raise ValueError("Composition segments must include a prompt.")
-
+def _generate_segment_joints(generator, model: int, segment: _ComposeSegment, resolved_seed: int) -> np.ndarray:
     if not hasattr(generator, "generate_exact_joints"):
         raise RuntimeError(f"Model {_model_name(model)} does not expose exact joints for composition.")
 
     if model in (motion_pb2.MOMASK, motion_pb2.MDM):
         return generator.generate_exact_joints(
-            prompt=prompt,
-            duration_seconds=float(segment.duration_seconds or 0.0),
+            prompt=segment.prompt,
+            duration_seconds=segment.duration_seconds,
             seed=resolved_seed,
         )
 
-    return generator.generate_exact_joints(prompt=prompt, seed=resolved_seed)
+    return generator.generate_exact_joints(prompt=segment.prompt, seed=resolved_seed)
 
 
 def _stitch_segments(
     *,
     generator,
-    segments: List[motion_pb2.CompositionSegment],
+    segments: List[_ComposeSegment],
     segment_joints: List[np.ndarray],
-    transition_lookup: dict,
+    transition_lookup: dict[int, _ComposeTransition],
     fps: int,
     base_seed: int,
 ):
@@ -588,7 +681,7 @@ def _refine_transition_with_edit(generator, prompt: str, fps: int, base_seed: in
     if total_frames % 4 != 0:
         return None
 
-    edited = generator.edit_joints(
+    edited, _ = generator.edit_joints(
         prompt=prompt,
         seed=base_seed,
         source_joints=source,
