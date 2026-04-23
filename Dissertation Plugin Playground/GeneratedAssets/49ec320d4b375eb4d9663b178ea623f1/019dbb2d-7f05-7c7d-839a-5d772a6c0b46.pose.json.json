@@ -1,0 +1,12 @@
+{
+    "asset": "49ec320d4b375eb4d9663b178ea623f1",
+    "fileName": "019dbb2d-7f05-7c7d-839a-5d772a6c0b46.pose.json",
+    "prompt": "a person walking forward",
+    "negativePrompt": "",
+    "model": "9e46c009-67d8-4254-a3a0-32e3168247ee",
+    "modelName": "Text to Motion",
+    "customSeed": 788400961,
+    "w3CTraceId": "c4eb6a1b9a086d129b787034387e906f",
+    "feedback": 0,
+    "isTrimmed": false
+}

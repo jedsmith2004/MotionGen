@@ -22,12 +22,12 @@ MonoBehaviour:
   serverHost: 127.0.0.1
   serverPort: 50051
   autoApplyOnGenerate: 1
-  defaultExportDirectory: 
+  defaultExportDirectory: L:\Coding\University\Dissertation\Dissertation Plugin Playground\MotionGenExports
   defaultMirrorRootAssetPath: Assets/MotionGen/Generated/Mirrored
   defaultGenerationNamePrefix: motiongen
-  backendRootPath: 
-  backendManifestPath: 
-  backendPythonExecutable: 
+  backendRootPath: L:\Coding\University\Dissertation\motion-backend
+  backendManifestPath: L:\Coding\University\Dissertation\motion-backend\packaging\backend_manifest.json
+  backendPythonExecutable: L:\Coding\University\Dissertation\motion-backend\env\.venv\Scripts\python.exe
   modelDownloadBaseUrl: 
   qualitySettings:
     enableAutoAnalysis: 1
@@ -37,13 +37,14 @@ MonoBehaviour:
     weightJerk: 0.25
     weightDrift: 0.25
     weightPenetration: 0.15
-  compositionPrompt: 
-  llmEndpoint: 
-  llmApiKey: 
+  compositionPrompt: A person walks forward, stops, waves once with their right hand,
+    then does a handstand
+  llmEndpoint: https://api.openai.com/v1/chat/completions
+  llmApiKey: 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
   llmModelName: gpt-4o-mini
   localLlmEnabled: 0
   localLlmAutoStart: 1
-  localLlmExecutablePath: 
+  localLlmExecutablePath: L:\Coding\University\Dissertation\motion-backend\tools\local-llm\runtime\llama-server.exe
   localLlmHfRepo: ggml-org/gemma-4-E2B-it-GGUF
   localLlmHfToken: 
   localLlmPort: 8080
