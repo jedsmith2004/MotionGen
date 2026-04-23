@@ -60,6 +60,34 @@ public static class MotionGenPoseSampler
             out error);
     }
 
+    public static bool TrySampleEndpointWindow(AnimationClip clip, Animator animator, int sampleFrameCount, int fps, bool useTail,
+        out MotionJointSequence sequence, out string error)
+    {
+        sequence = null;
+        error = null;
+
+        if (clip == null)
+        {
+            error = "A source clip is required to sample pose data.";
+            return false;
+        }
+
+        var resolvedFps = Mathf.Max(1, fps);
+        var resolvedFrameCount = Mathf.Max(1, sampleFrameCount);
+        var clipLength = MotionGenWindow.GetClipLength(clip);
+        var frameDuration = 1f / resolvedFps;
+        var windowDuration = Mathf.Max(0f, (resolvedFrameCount - 1) * frameDuration);
+        var firstSampleTime = useTail
+            ? Mathf.Max(0f, clipLength - windowDuration)
+            : 0f;
+
+        var sampleTimes = new List<float>(resolvedFrameCount);
+        for (var frame = 0; frame < resolvedFrameCount; frame++)
+            sampleTimes.Add(Mathf.Min(clipLength, firstSampleTime + (frame * frameDuration)));
+
+        return TrySampleAtTimes(clip, animator, resolvedFps, sampleTimes, out sequence, out error);
+    }
+
     private static bool TrySampleAtTimes(AnimationClip clip, Animator animator, int fps, IReadOnlyList<float> sampleTimes,
         out MotionJointSequence sequence, out string error)
     {

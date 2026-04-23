@@ -186,8 +186,7 @@ public class CompositionPanel
                 throw new InvalidOperationException(plannerReady.message ?? "Local planner is unavailable.");
         }
 
-        if (_modelStatus == null && !_isRefreshingModelStatus)
-            await RefreshModelStatusAsync();
+        await RefreshModelStatusAsync();
 
         // Decompose: prefer LLM, fall back to local heuristic
         MotionCompositionPlan plan = null;
@@ -200,7 +199,7 @@ public class CompositionPanel
                     prompt,
                     anchors,
                     settings,
-                    _modelStatus,
+                    BuildPlannerModelStatusSnapshot(),
                     message => UpdatePlannerProgress(message));
                 if (result.ok && result.plan?.segments != null && result.plan.segments.Count > 0)
                     plan = result.plan;
@@ -574,14 +573,13 @@ public class CompositionPanel
             SetStatus(settings.localLlmEnabled ? "Local planner ready. Sending decomposition request..." : "Decomposing composition prompt...", "info");
             _window.Status = settings.localLlmEnabled ? "Waiting for local planner response..." : "Decomposing...";
 
-            if (_modelStatus == null && !_isRefreshingModelStatus)
-                await RefreshModelStatusAsync();
+            await RefreshModelStatusAsync();
 
             var result = await MotionGenLLMDecomposer.TryDecomposeAsync(
                 prompt,
                 anchors,
                 settings,
-                _modelStatus,
+                BuildPlannerModelStatusSnapshot(),
                 message => UpdatePlannerProgress(message));
             if (!result.ok)
             {
@@ -747,10 +745,36 @@ public class CompositionPanel
         try
         {
             var result = await MotionGenLocalBackendManager.QueryModelStatusAsync(_window.Settings);
-            if (result.ok) _modelStatus = result.snapshot;
+            if (result.ok)
+            {
+                _modelStatus = result.snapshot;
+                _window.UpdateInstalledModels(_modelStatus);
+            }
         }
         catch (Exception ex) { Debug.LogWarning($"[MotionGen] Model status refresh failed: {ex.Message}"); }
         finally { _isRefreshingModelStatus = false; }
+    }
+
+    private MotionGenModelStatusSnapshot BuildPlannerModelStatusSnapshot()
+    {
+        if (_modelStatus?.models != null && _modelStatus.models.Length > 0)
+            return _modelStatus;
+
+        var installed = _window?.InstalledModels;
+        if (installed == null || installed.Count == 0)
+            return _modelStatus;
+
+        return new MotionGenModelStatusSnapshot
+        {
+            models = installed
+                .Select(model => new MotionGenModelStatusItem
+                {
+                    id = model.ToString(),
+                    display_name = MotionGenWindow.GetMotionModelDisplayName(model),
+                    status = "installed",
+                })
+                .ToArray()
+        };
     }
 
     // Save composition session
@@ -765,7 +789,7 @@ public class CompositionPanel
 
         var sessionId = $"{DateTime.UtcNow:yyyyMMdd_HHmmss_fff}_{Guid.NewGuid():N}".Substring(0, 24);
         var mirrorSessionAssetPath = MotionGenWindow.EnsureAssetFolder(
-            $"{mirrorRootAssetPath}/{MotionGenWindow.SanitizeFileName(generationName)}_{sessionId}");
+            $"{mirrorRootAssetPath}/{MotionGenWindow.BuildSessionFolderName(generationName, sessionId)}");
 
         var session = new MotionGenGenerationSession
         {
@@ -790,7 +814,7 @@ public class CompositionPanel
             var itemReply = segmentReplies[i].reply;
             if (itemReply?.Data == null || itemReply.Data.Length == 0) continue;
             var planSegment = segmentReplies[i].segment;
-            var baseName = $"{MotionGenWindow.SanitizeFileName(generationName)}_seg{i + 1:00}";
+            var baseName = MotionGenWindow.BuildSegmentBaseName(generationName, i);
             var externalPath = MotionGenWindow.GetUniqueExternalFilePath(Path.Combine(exportDirectory, baseName + ".bvh"));
             var mirrorBvhAssetPath = AssetDatabase.GenerateUniqueAssetPath($"{mirrorSessionAssetPath}/{baseName}.bvh");
             File.WriteAllBytes(externalPath, itemReply.Data.ToByteArray());
@@ -832,7 +856,7 @@ public class CompositionPanel
         }
 
         var composedClipAssetPath = AssetDatabase.GenerateUniqueAssetPath(
-            $"{mirrorSessionAssetPath}/{MotionGenWindow.SanitizeFileName(generationName)}_composed.anim");
+            $"{mirrorSessionAssetPath}/{MotionGenWindow.BuildComposedBaseName(generationName)}.anim");
 
         if (!MotionGenSpatialComposer.TryComposeClipAsset(plan, segmentClips, anchors, _window.SelectedAnimator,
                 composedClipAssetPath, _window.Settings.fps, out var composedClip, out var composeError))

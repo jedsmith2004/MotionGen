@@ -3,6 +3,8 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using Grpc.Core;
@@ -19,6 +21,9 @@ public class MotionGenWindow : EditorWindow
     private const string PlaybackStateName = "MotionGen";
     private const int DefaultPathKeyCount = 4;
     private const int PathSampleCount = 40;
+    private const int MaxGeneratedSessionFolderNameLength = 64;
+    private const int MaxGeneratedAssetBaseNameLength = 64;
+    private const int GeneratedNameHashLength = 8;
 
     // ── Shared state ──
     private MotionGenEditorSettings _settings;
@@ -211,6 +216,7 @@ public class MotionGenWindow : EditorWindow
 
     private void OnDisable()
     {
+        _clipInspectorPanel?.Cleanup();
         StopScenePreview();
         EditorApplication.update -= OnEditorUpdate;
         if (_sceneOverlay != null)
@@ -265,6 +271,71 @@ public class MotionGenWindow : EditorWindow
     public void RefreshLibrary()
     {
         _libraryPanel?.Refresh();
+    }
+
+    public bool TryCreateInbetweenConcatenationSession(
+        MotionGenGenerationSession transitionSession,
+        bool preserveTransitionSourceReference,
+        out MotionGenGenerationSession session,
+        out string error)
+    {
+        session = null;
+        error = null;
+
+        if (_libraryPanel == null)
+        {
+            error = "The library tools are unavailable.";
+            return false;
+        }
+
+        return _libraryPanel.TryCreateConcatenatedInbetweenSession(
+            transitionSession,
+            transitionSession?.items,
+            preserveTransitionSourceReference,
+            out session,
+            out error);
+    }
+
+    public void DeleteTransientSessionAssets(MotionGenGenerationSession session)
+    {
+        if (session == null)
+            return;
+
+        var deletedAnyAssets = false;
+
+        foreach (var item in session.items ?? Enumerable.Empty<MotionGenGenerationItem>())
+        {
+            if (item == null)
+                continue;
+
+            if (!TryDeleteItemAssets(item, out var error))
+            {
+                if (!string.IsNullOrWhiteSpace(error))
+                    Debug.LogWarning($"[MotionGen] Unable to clean up transient in-between asset '{item.displayName}': {error}");
+                continue;
+            }
+
+            deletedAnyAssets = true;
+        }
+
+        if (!string.IsNullOrWhiteSpace(session.mirrorDirectoryAssetPath))
+        {
+            if (!TryDeleteAssetPath(session.mirrorDirectoryAssetPath, out var folderError))
+            {
+                if (!string.IsNullOrWhiteSpace(folderError))
+                    Debug.LogWarning($"[MotionGen] Unable to clean up transient in-between folder '{session.mirrorDirectoryAssetPath}': {folderError}");
+            }
+            else
+            {
+                deletedAnyAssets = true;
+            }
+        }
+
+        if (deletedAnyAssets)
+        {
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh();
+        }
     }
 
     public int CountDependentItems(MotionGenGenerationSession session, MotionGenGenerationItem item)
@@ -1288,9 +1359,67 @@ public class MotionGenWindow : EditorWindow
         return string.IsNullOrWhiteSpace(sanitized) ? "motiongen" : sanitized;
     }
 
+    public static string BuildSessionFolderName(string generationName, string sessionId)
+    {
+        return BuildSuffixedFileSystemName(
+            generationName,
+            "_" + SanitizeFileName(sessionId),
+            MaxGeneratedSessionFolderNameLength);
+    }
+
+    public static string BuildFileSystemBaseName(string generationName)
+    {
+        return ShortenFileSystemName(generationName, MaxGeneratedAssetBaseNameLength);
+    }
+
     public static string BuildVersionBaseName(string generationName, int index)
     {
-        return $"{SanitizeFileName(generationName)}_v{index + 1:000}";
+        return BuildSuffixedFileSystemName(
+            generationName,
+            $"_v{index + 1:000}",
+            MaxGeneratedAssetBaseNameLength);
+    }
+
+    public static string BuildSegmentBaseName(string generationName, int index)
+    {
+        return BuildSuffixedFileSystemName(
+            generationName,
+            $"_seg{index + 1:00}",
+            MaxGeneratedAssetBaseNameLength);
+    }
+
+    public static string BuildComposedBaseName(string generationName)
+    {
+        return BuildSuffixedFileSystemName(
+            generationName,
+            "_composed",
+            MaxGeneratedAssetBaseNameLength);
+    }
+
+    private static string BuildSuffixedFileSystemName(string value, string suffix, int maxLength)
+    {
+        var safeSuffix = SanitizeFileName(suffix);
+        var maxBaseLength = Math.Max(1, maxLength - safeSuffix.Length);
+        return ShortenFileSystemName(value, maxBaseLength) + safeSuffix;
+    }
+
+    private static string ShortenFileSystemName(string value, int maxLength)
+    {
+        var sanitized = SanitizeFileName(value);
+        if (sanitized.Length <= maxLength)
+            return sanitized;
+
+        var hashSuffix = "_" + ComputeGeneratedNameHash(sanitized);
+        var prefixLength = Math.Max(1, maxLength - hashSuffix.Length);
+        return sanitized.Substring(0, prefixLength) + hashSuffix;
+    }
+
+    private static string ComputeGeneratedNameHash(string value)
+    {
+        using var md5 = MD5.Create();
+        var hashBytes = md5.ComputeHash(Encoding.UTF8.GetBytes(value));
+        var hash = BitConverter.ToString(hashBytes).Replace("-", string.Empty).ToLowerInvariant();
+        return hash.Substring(0, GeneratedNameHashLength);
     }
 
     private void UpdateReferencedSourcePaths(string oldClipAssetPath, string newClipAssetPath)

@@ -469,6 +469,7 @@ public class LibraryPanel
     {
         ConcatenateInbetween(_window.GetSelectedSession(), _window.GetSelectedHistoryItem());
     }
+
     private void ConcatenateInbetween(MotionGenGenerationSession transitionSession, MotionGenGenerationItem transitionItem)
     {
         if (transitionItem == null || !transitionItem.isInbetweenResult)
@@ -477,40 +478,18 @@ public class LibraryPanel
             return;
         }
 
-        var transitionClip = MotionGenWindow.LoadPreferredClip(transitionItem);
-        if (transitionClip == null)
-        {
-            _window.Status = "The selected in-between result is missing its clip asset.";
-            return;
-        }
-
-        if (!TryResolveEndpointClip(transitionItem, useStart: true, out var startClip, out var startLabel, out var error)
-            || !TryResolveEndpointClip(transitionItem, useStart: false, out var endClip, out var endLabel, out error))
-        {
-            _window.Status = error ?? "Unable to resolve the source clips for this in-between result.";
-            return;
-        }
-
-        var generationName = BuildConcatenationName(startLabel, endLabel);
-        var exportDirectory = _window.ResolveExportDirectory();
-        var mirrorRootAssetPath = MotionGenWindow.NormalizeMirrorRootAssetPath(_window.Settings.defaultMirrorRootAssetPath);
-        var transitionMeta = MotionGenWindow.ParseMeta(transitionItem.metaJson);
-
         try
         {
-            var session = SaveConcatenatedSession(
-                generationName,
-                exportDirectory,
-                mirrorRootAssetPath,
-                transitionSession,
-                transitionItem,
-                startClip,
-                transitionClip,
-                endClip,
-                transitionMeta?.start_anchor_frames ?? 0,
-                transitionMeta?.end_anchor_frames ?? 0,
-                startLabel,
-                endLabel);
+            if (!TryCreateConcatenatedInbetweenSession(
+                    transitionSession,
+                    new[] { transitionItem },
+                    preserveTransitionSourceReference: true,
+                    out var session,
+                    out var error))
+            {
+                _window.Status = error ?? "Unable to resolve the source clips for this in-between result.";
+                return;
+            }
 
             _window.History.AddSession(session);
             _window.TryAutoAnalyseSessionQuality(session, persistHistory: true, out var qualityMessage);
@@ -532,58 +511,131 @@ public class LibraryPanel
         }
     }
 
-    private MotionGenGenerationSession SaveConcatenatedSession(
-        string generationName,
-        string exportDirectory,
-        string mirrorRootAssetPath,
+    public bool TryCreateConcatenatedInbetweenSession(
         MotionGenGenerationSession transitionSession,
-        MotionGenGenerationItem transitionItem,
-        AnimationClip startClip,
-        AnimationClip transitionClip,
-        AnimationClip endClip,
-        int trimTransitionStartFrames,
-        int trimTransitionEndFrames,
-        string startLabel,
-        string endLabel)
+        IEnumerable<MotionGenGenerationItem> transitionItems,
+        bool preserveTransitionSourceReference,
+        out MotionGenGenerationSession session,
+        out string error)
     {
+        session = null;
+        error = null;
+
+        var candidateItems = transitionItems?
+            .Where(item => item != null && item.isInbetweenResult)
+            .ToList();
+
+        if (candidateItems == null || candidateItems.Count == 0)
+        {
+            error = "Select at least one in-between result before concatenating clips.";
+            return false;
+        }
+
+        if (!TryResolveEndpointClip(candidateItems[0], useStart: true, out _, out var startLabel, out error)
+            || !TryResolveEndpointClip(candidateItems[0], useStart: false, out _, out var endLabel, out error))
+        {
+            error ??= "Unable to resolve the source clips for this in-between result.";
+            return false;
+        }
+
+        var generationName = BuildConcatenationName(startLabel, endLabel);
+        var exportDirectory = _window.ResolveExportDirectory();
+        var mirrorRootAssetPath = MotionGenWindow.NormalizeMirrorRootAssetPath(_window.Settings.defaultMirrorRootAssetPath);
         Directory.CreateDirectory(exportDirectory);
 
         var sessionId = $"{DateTime.UtcNow:yyyyMMdd_HHmmss_fff}_{Guid.NewGuid():N}".Substring(0, 24);
         var mirrorSessionAssetPath = MotionGenWindow.EnsureAssetFolder(
-            $"{mirrorRootAssetPath}/{MotionGenWindow.SanitizeFileName(generationName)}_{sessionId}");
+            $"{mirrorRootAssetPath}/{MotionGenWindow.BuildSessionFolderName(generationName, sessionId)}");
+
+        session = new MotionGenGenerationSession
+        {
+            id = sessionId,
+            generationName = generationName,
+            prompt = candidateItems[0]?.inbetweenPrompt ?? transitionSession?.prompt,
+            exportDirectory = exportDirectory,
+            mirrorDirectoryAssetPath = mirrorSessionAssetPath,
+            createdAtUtc = DateTime.UtcNow.ToString("O"),
+            versionCount = candidateItems.Count,
+            usedRandomSeed = false,
+            baseSeed = candidateItems[0]?.resolvedSeed ?? 0,
+        };
+
+        for (var index = 0; index < candidateItems.Count; index++)
+        {
+            if (!TryAppendConcatenatedInbetweenItem(
+                    session,
+                    transitionSession,
+                    candidateItems[index],
+                    index,
+                    candidateItems.Count,
+                    preserveTransitionSourceReference,
+                    out error))
+            {
+                return false;
+            }
+        }
+
+        session.versionCount = session.items.Count;
+        if (session.items.Count == 0)
+        {
+            error = "No in-between clips were available to concatenate.";
+            session = null;
+            return false;
+        }
+
+        return true;
+    }
+
+    private bool TryAppendConcatenatedInbetweenItem(
+        MotionGenGenerationSession session,
+        MotionGenGenerationSession transitionSession,
+        MotionGenGenerationItem transitionItem,
+        int index,
+        int totalCount,
+        bool preserveTransitionSourceReference,
+        out string error)
+    {
+        error = null;
+
+        var transitionClip = MotionGenWindow.LoadPreferredClip(transitionItem);
+        if (transitionClip == null)
+        {
+            error = "The selected in-between result is missing its clip asset.";
+            return false;
+        }
+
+        if (!TryResolveEndpointClip(transitionItem, useStart: true, out var startClip, out var startLabel, out error)
+            || !TryResolveEndpointClip(transitionItem, useStart: false, out var endClip, out var endLabel, out error))
+        {
+            error ??= "Unable to resolve the source clips for this in-between result.";
+            return false;
+        }
+
+        var transitionMeta = MotionGenWindow.ParseMeta(transitionItem.metaJson);
+        var baseName = totalCount > 1
+            ? MotionGenWindow.BuildVersionBaseName(session.generationName, index)
+            : MotionGenWindow.BuildFileSystemBaseName(session.generationName);
         var clipAssetPath = AssetDatabase.GenerateUniqueAssetPath(
-            $"{mirrorSessionAssetPath}/{MotionGenWindow.SanitizeFileName(generationName)}.anim");
+            $"{session.mirrorDirectoryAssetPath}/{baseName}.anim");
 
         if (!MotionGenSpatialComposer.TryConcatenateClipAsset(
                 new[] { startClip, transitionClip, endClip },
-                new[] { 0, Mathf.Max(0, trimTransitionStartFrames), 0 },
-                new[] { 0, Mathf.Max(0, trimTransitionEndFrames), 0 },
+                new[] { 0, Mathf.Max(0, transitionMeta?.start_anchor_frames ?? 0), 0 },
+                new[] { 0, Mathf.Max(0, transitionMeta?.end_anchor_frames ?? 0), 0 },
                 clipAssetPath,
                 _window.Settings.fps,
                 out var concatenatedClip,
                 out var concatenateError))
         {
-            throw new InvalidOperationException(concatenateError ?? "Clip concatenation failed.");
+            error = concatenateError ?? "Clip concatenation failed.";
+            return false;
         }
-
-        var session = new MotionGenGenerationSession
-        {
-            id = sessionId,
-            generationName = generationName,
-            prompt = transitionItem?.inbetweenPrompt ?? transitionSession?.prompt,
-            exportDirectory = exportDirectory,
-            mirrorDirectoryAssetPath = mirrorSessionAssetPath,
-            createdAtUtc = DateTime.UtcNow.ToString("O"),
-            versionCount = 1,
-            usedRandomSeed = false,
-            baseSeed = transitionItem?.resolvedSeed ?? 0,
-        };
 
         session.items.Add(new MotionGenGenerationItem
         {
             id = Guid.NewGuid().ToString("N"),
-            displayName = MotionGenWindow.SanitizeFileName(generationName),
-            clipName = concatenatedClip != null ? concatenatedClip.name : MotionGenWindow.SanitizeFileName(generationName),
+            displayName = baseName,
+            clipName = concatenatedClip != null ? concatenatedClip.name : baseName,
             clipAssetPath = clipAssetPath,
             backendFilename = Path.GetFileName(clipAssetPath),
             metaJson = JsonUtility.ToJson(new ConcatenationResultMeta
@@ -601,9 +653,11 @@ public class LibraryPanel
             }),
             resolvedSeed = transitionItem?.resolvedSeed ?? 0,
             isConcatenationResult = true,
-            sourceSessionId = transitionSession?.id,
-            sourceItemId = transitionItem?.id,
-            sourceClipAssetPath = MotionGenWindow.GetPreferredClipAssetPath(transitionItem),
+            sourceSessionId = preserveTransitionSourceReference ? transitionSession?.id : null,
+            sourceItemId = preserveTransitionSourceReference ? transitionItem?.id : null,
+            sourceClipAssetPath = preserveTransitionSourceReference
+                ? MotionGenWindow.GetPreferredClipAssetPath(transitionItem)
+                : null,
             inbetweenStartSessionId = transitionItem?.inbetweenStartSessionId,
             inbetweenStartItemId = transitionItem?.inbetweenStartItemId,
             inbetweenStartClipAssetPath = transitionItem?.inbetweenStartClipAssetPath,
@@ -614,7 +668,7 @@ public class LibraryPanel
             inbetweenFillDurationSeconds = transitionItem?.inbetweenFillDurationSeconds ?? 0f,
         });
 
-        return session;
+        return true;
     }
 
     private bool TryResolveEndpointClip(MotionGenGenerationItem transitionItem, bool useStart,

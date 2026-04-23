@@ -12,6 +12,8 @@ using UnityEngine.UIElements;
 
 public class GenerationPanel
 {
+    private const int InbetweenAnchorFrameCount = 8;
+
     private readonly MotionGenWindow _window;
     private VisualElement _root;
     private VisualElement _simpleForm;
@@ -29,7 +31,6 @@ public class GenerationPanel
     private TextField _promptField;
     private VisualElement _modelContainer;
     private PopupField<MotionModel> _modelPopup;
-    private IntegerField _fpsField;
     private FloatField _durationField;
     private IntegerField _versionsField;
     private TextField _seedField;
@@ -81,7 +82,6 @@ public class GenerationPanel
         // Simple form fields
         _promptField = _root.Q<TextField>("gen__prompt");
         _modelContainer = _root.Q("gen__model-container");
-        _fpsField = _root.Q<IntegerField>("gen__fps");
         _durationField = _root.Q<FloatField>("gen__duration");
         _versionsField = _root.Q<IntegerField>("gen__versions");
         _seedField = _root.Q<TextField>("gen__seed");
@@ -212,13 +212,13 @@ public class GenerationPanel
         if (s == null) return;
 
         if (_promptField != null) _promptField.value = s.prompt ?? "";
-        if (_fpsField != null) _fpsField.value = s.fps;
         if (_durationField != null) _durationField.value = s.durationSeconds;
         if (_versionsField != null) _versionsField.value = s.versionCount;
         if (_seedField != null) _seedField.value = s.seedText ?? "";
         if (_exportPathField != null) _exportPathField.value = s.defaultExportDirectory ?? "";
         if (_autoApplyField != null) _autoApplyField.value = s.autoApplyOnGenerate;
         if (_nameField != null) _nameField.value = s.generationName ?? "";
+        RefreshDurationFieldState();
     }
 
     private void SaveToSettings()
@@ -228,7 +228,6 @@ public class GenerationPanel
 
         s.prompt = _promptField?.value ?? s.prompt;
         if (_modelPopup != null) s.model = _modelPopup.value;
-        s.fps = Mathf.Max(1, _fpsField?.value ?? s.fps);
         s.durationSeconds = Mathf.Max(0.1f, _durationField?.value ?? s.durationSeconds);
         s.versionCount = Mathf.Max(1, _versionsField?.value ?? s.versionCount);
         s.seedText = _seedField?.value ?? s.seedText;
@@ -236,6 +235,32 @@ public class GenerationPanel
             s.defaultExportDirectory = _exportPathField.value;
         s.autoApplyOnGenerate = _autoApplyField?.value ?? s.autoApplyOnGenerate;
         s.generationName = _nameField?.value ?? s.generationName;
+    }
+
+    private static bool ModelSupportsDuration(MotionModel model)
+    {
+        return model == MotionModel.Momask || model == MotionModel.Mdm;
+    }
+
+    private float ResolveRequestedDurationSeconds(MotionGenEditorSettings settings)
+    {
+        if (settings == null || !ModelSupportsDuration(settings.model))
+            return 0f;
+
+        return Mathf.Max(0.1f, settings.durationSeconds);
+    }
+
+    private void RefreshDurationFieldState()
+    {
+        if (_durationField == null)
+            return;
+
+        var selectedModel = _modelPopup != null ? _modelPopup.value : _window.Settings?.model ?? MotionModel.T2MGpt;
+        var supportsDuration = ModelSupportsDuration(selectedModel);
+        _durationField.SetEnabled(supportsDuration);
+        _durationField.tooltip = supportsDuration
+            ? "Duration is used by MoMask and MDM generation."
+            : "T2M-GPT ignores duration in the current backend.";
     }
 
     private void SetMode(Mode mode)
@@ -355,7 +380,9 @@ public class GenerationPanel
             m => MotionGenWindow.GetMotionModelDisplayName(m),
             m => MotionGenWindow.GetMotionModelDisplayName(m));
 
+        _modelPopup.RegisterValueChangedCallback(_ => RefreshDurationFieldState());
         _modelContainer.Add(_modelPopup);
+        RefreshDurationFieldState();
     }
 
     private void SetGenerating(bool generating)
@@ -421,9 +448,16 @@ public class GenerationPanel
 
         try
         {
+            var durationSeconds = ResolveRequestedDurationSeconds(s);
             using var client = new MotionClient(s.serverHost, s.serverPort);
             var reply = await client.GenerateBatchAsync(
-                s.prompt, s.fps, s.durationSeconds, s.versionCount, useRandomSeed, baseSeed, s.model);
+                s.prompt,
+                MotionGenEditorSettings.FixedGenerationFps,
+                durationSeconds,
+                s.versionCount,
+                useRandomSeed,
+                baseSeed,
+                s.model);
 
             if (reply == null || reply.Items == null || reply.Items.Count == 0)
                 throw new InvalidOperationException("Backend returned no generated motions.");
@@ -473,7 +507,7 @@ public class GenerationPanel
 
         var sessionId = $"{DateTime.UtcNow:yyyyMMdd_HHmmss_fff}_{Guid.NewGuid():N}".Substring(0, 24);
         var mirrorSessionAssetPath = MotionGenWindow.EnsureAssetFolder(
-            $"{mirrorRootAssetPath}/{MotionGenWindow.SanitizeFileName(generationName)}_{sessionId}");
+            $"{mirrorRootAssetPath}/{MotionGenWindow.BuildSessionFolderName(generationName, sessionId)}");
 
         var session = new MotionGenGenerationSession
         {
@@ -606,17 +640,30 @@ public class GenerationPanel
             return;
         }
 
-        var sampleFps = Mathf.Max(1, _window.Settings.fps);
-        var startSampleTime = Mathf.Max(0f, MotionGenWindow.GetClipLength(startClip) - (1f / sampleFps));
-        if (!MotionGenPoseSampler.TrySamplePoseAtTime(startClip, _window.SelectedAnimator, startSampleTime, sampleFps, out var startPose, out var startError))
+        var sampleFps = MotionGenEditorSettings.FixedGenerationFps;
+        if (!MotionGenPoseSampler.TrySampleEndpointWindow(
+                startClip,
+                _window.SelectedAnimator,
+                InbetweenAnchorFrameCount,
+                sampleFps,
+                useTail: true,
+                out var startPose,
+                out var startError))
         {
-            SetInbetweenStatus(startError ?? "Failed to sample the start pose.", "error");
+            SetInbetweenStatus(startError ?? "Failed to sample the start anchor window.", "error");
             return;
         }
 
-        if (!MotionGenPoseSampler.TrySamplePoseAtTime(endClip, _window.SelectedAnimator, 0f, sampleFps, out var endPose, out var endError))
+        if (!MotionGenPoseSampler.TrySampleEndpointWindow(
+                endClip,
+                _window.SelectedAnimator,
+                InbetweenAnchorFrameCount,
+                sampleFps,
+                useTail: false,
+                out var endPose,
+                out var endError))
         {
-            SetInbetweenStatus(endError ?? "Failed to sample the end pose.", "error");
+            SetInbetweenStatus(endError ?? "Failed to sample the end anchor window.", "error");
             return;
         }
 
@@ -635,7 +682,7 @@ public class GenerationPanel
             using var client = new MotionClient(_window.Settings.serverHost, _window.Settings.serverPort);
             var reply = await client.InbetweenBatchAsync(
                 prompt,
-                _window.Settings.fps,
+                MotionGenEditorSettings.FixedGenerationFps,
                 fillDuration,
                 variantCount,
                 useRandomSeed,
@@ -653,7 +700,7 @@ public class GenerationPanel
                 ? MotionGenWindow.GetPreferredClipAssetPath(endItem) ?? endItem.clipAssetPath
                 : AssetDatabase.GetAssetPath(endClip);
 
-            var session = SaveInbetweenBatch(
+            var transitionSession = SaveInbetweenBatch(
                 generationName,
                 exportDirectory,
                 mirrorRootAssetPath,
@@ -669,6 +716,17 @@ public class GenerationPanel
                 prompt,
                 fillDuration);
 
+            if (!_window.TryCreateInbetweenConcatenationSession(
+                    transitionSession,
+                    preserveTransitionSourceReference: false,
+                    out var session,
+                    out var concatenateError))
+            {
+                throw new InvalidOperationException(concatenateError ?? "Unable to assemble the in-between result with its source clips.");
+            }
+
+            _window.DeleteTransientSessionAssets(transitionSession);
+
             _window.History.AddSession(session);
             _window.TryAutoAnalyseSessionQuality(session, persistHistory: true, out var qualityMessage);
             _window.ExpandAndSelectLatest(session);
@@ -681,7 +739,7 @@ public class GenerationPanel
             _window.ShowClipInspector(session.id, session.items[0].id);
 
             var statusMessage = MotionGenWindow.CombineStatusMessage(
-                $"Generated {session.items.Count} in-between variant(s).",
+                $"Generated {session.items.Count} in-between variant(s) with their source clips.",
                 qualityMessage);
             SetInbetweenStatus(statusMessage, "success");
             _window.Status = statusMessage;
@@ -724,7 +782,7 @@ public class GenerationPanel
 
         var sessionId = $"{DateTime.UtcNow:yyyyMMdd_HHmmss_fff}_{Guid.NewGuid():N}".Substring(0, 24);
         var mirrorSessionAssetPath = MotionGenWindow.EnsureAssetFolder(
-            $"{mirrorRootAssetPath}/{MotionGenWindow.SanitizeFileName(generationName)}_{sessionId}");
+            $"{mirrorRootAssetPath}/{MotionGenWindow.BuildSessionFolderName(generationName, sessionId)}");
 
         var session = new MotionGenGenerationSession
         {

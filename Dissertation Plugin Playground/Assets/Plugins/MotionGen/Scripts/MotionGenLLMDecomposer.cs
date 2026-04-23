@@ -700,14 +700,11 @@ public static class MotionGenLLMDecomposer
         if (resolved.Count > 0)
             return resolved;
 
-        foreach (MotionModel model in Enum.GetValues(typeof(MotionModel)))
-        {
-            if (seen.Add(model))
-                resolved.Add(model);
-        }
-
         if (settings != null && seen.Add(settings.model))
-            resolved.Insert(0, settings.model);
+            resolved.Add(settings.model);
+
+        if (resolved.Count == 0)
+            resolved.Add(MotionModel.T2MGpt);
 
         return resolved;
     }
@@ -732,19 +729,23 @@ public static class MotionGenLLMDecomposer
             switch (model)
             {
                 case MotionModel.T2MGpt:
-                    builder.AppendLine("- T2M_GPT: use for straightforward atomic whole-body motion and simple locomotion such as walking, running, jogging, marching, or direct travel beats with one clear verb.");
+                    builder.AppendLine("- T2M_GPT: prefer for complex, uncommon, or high-amplitude whole-body actions with strong semantic content, such as forward rolls, handstands, cartwheels, kip-ups, vaults, dives, floor recovery, full turn-arounds, 180-degree turns, raising a hand and knocking, or other acrobatic or multi-phase contact beats.");
+                    builder.AppendLine("  Do not use T2M_GPT as the default for plain walks, short idles, or routine object interaction when a cleaner model is available.");
                     break;
                 case MotionModel.Momask:
-                    builder.AppendLine("- MOMASK: use for punchy, high-energy, contact-rich, or interaction-heavy motions such as grabbing, opening, sitting down, standing up, throwing, rolling, crouching, dancing, jumping, kicking, or other sharp action beats.");
+                    builder.AppendLine("- MOMASK: prefer as the default for clean, simple, common motions and fast iteration, such as walking, running, jogging, stepping, sitting down, standing up, reaching, pushing, pulling, waving, crouching, or other short everyday beats.");
+                    builder.AppendLine("  MOMASK is usually the safest choice for routine locomotion or single-verb interaction segments, and it also fits segments where clean local structure matters.");
                     break;
                 case MotionModel.Mdm:
-                    builder.AppendLine("- MDM: use for true idle or smooth continuity such as waiting, breathing, recovery, cautious bridge motion, turning-in-place, or other in-between segments that stay mostly stationary.");
+                    builder.AppendLine("- MDM: prefer for smooth, natural continuity and nuanced or expressive motion, such as waiting, breathing, recovering, cautious movement, lingering idles, or softer bridge segments where motion flow matters more than raw speed.");
+                    builder.AppendLine("  MDM is also the best fit for edit-centric motion, including temporal inpainting or upper-body-focused control when those capabilities are available.");
                     break;
             }
         }
 
         builder.AppendLine("Choose the best model for each segment independently. Mixing models inside one plan is valid and often preferred.");
-        builder.AppendLine("If uncertain: simple locomotion -> T2M_GPT, object/posture interaction -> MOMASK, true idle/bridge/recovery -> MDM.");
+        builder.AppendLine("If uncertain: plain routine motion -> MOMASK, rare acrobatic, hand-raise-and-knock, full turn-around, or other multi-phase contact action -> T2M_GPT, smooth expressive continuity or edit-centric motion -> MDM.");
+        builder.AppendLine("Do not force one model across the whole plan unless every segment genuinely belongs to the same motion regime.");
         return builder.ToString().TrimEnd();
     }
 
@@ -888,17 +889,20 @@ public static class MotionGenLLMDecomposer
     {
         var normalizedPrompt = NormalizeWhitespace(prompt);
 
-        if (ContainsAnyTerm(normalizedPrompt, "grab", "pick up", "place", "open", "close", "push", "pull", "throw", "catch", "roll", "jump", "kick", "punch", "dance", "spin", "twirl", "duck", "crouch", "sit", "stand up", "climb", "vault", "slide"))
-            return MotionModel.Momask;
+        if (ContainsAnyTerm(normalizedPrompt, "roll", "forward roll", "backward roll", "somersault", "flip", "backflip", "cartwheel", "handspring", "handstand", "kip up", "vault", "dive", "tumble", "floor recovery", "rise from the ground", "turn 180", "turns 180", "180 degree", "180-degree", "180 degrees", "turn around", "turns around", "turn around in place", "full turn", "full turnaround", "full turn-around", "rotate 180", "knock", "knocks", "knocking", "raise a hand and knock", "raises a hand and knock", "raises a hand and knocks", "raise hand and knock", "raises hand and knocks", "lift a hand and knock", "lifts a hand and knocks", "raise an arm and knock", "raises an arm and knocks"))
+            return MotionModel.T2MGpt;
 
-        if (ContainsAnyTerm(normalizedPrompt, "idle", "pause", "wait", "hold", "stand still", "look around", "breathe", "recover", "transition", "ease", "gently", "carefully", "cautiously", "turn in place", "pivot"))
+        if (ContainsAnyTerm(normalizedPrompt, "idle", "pause", "wait", "hold", "stand still", "look around", "breathe", "recover", "recovery", "linger", "settle", "steady", "transition", "ease", "gently", "carefully", "cautiously", "pivot slowly", "sway"))
             return MotionModel.Mdm;
+
+        if (ContainsAnyTerm(normalizedPrompt, "walk", "run", "jog", "march", "step", "sidestep", "turn", "sit", "stand up", "reach", "grab", "pick up", "place", "open", "close", "push", "pull", "wave", "point", "crouch", "kneel", "jump", "kick", "punch", "throw", "catch", "slide"))
+            return MotionModel.Momask;
 
         return segmentType switch
         {
             MotionCompositionSegmentKind.Interaction => MotionModel.Momask,
             MotionCompositionSegmentKind.Idle => MotionModel.Mdm,
-            MotionCompositionSegmentKind.Locomotion => MotionModel.T2MGpt,
+            MotionCompositionSegmentKind.Locomotion => MotionModel.Momask,
             _ => defaultModel,
         };
     }
@@ -1045,6 +1049,9 @@ public static class MotionGenLLMDecomposer
         if (segment.type == MotionCompositionSegmentKind.Interaction)
             prompt = SimplifyInteractionPrompt(prompt);
 
+        if (segment.type == MotionCompositionSegmentKind.Idle)
+            prompt = SimplifyIdlePrompt(prompt);
+
         if (segment.type == MotionCompositionSegmentKind.Locomotion)
         {
             foreach (var anchorName in CollectRelevantAnchorNames(segment, anchors))
@@ -1089,6 +1096,20 @@ public static class MotionGenLLMDecomposer
             RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
         return simplified;
+    }
+
+    private static string SimplifyIdlePrompt(string prompt)
+    {
+        if (string.IsNullOrWhiteSpace(prompt))
+            return prompt;
+
+        if (ContainsAnyTerm(prompt, "stand still", "stands still"))
+            return "a person stands still";
+
+        if (ContainsAnyTerm(prompt, "wait", "waits", "waiting", "stay", "stays", "staying", "remain still", "remains still", "holds still", "hold still", "pause", "pauses", "paused", "pause briefly"))
+            return "a person stands still";
+
+        return prompt;
     }
 
     private static string EnsureExplicitForwardLocomotionPrompt(string prompt)
@@ -1173,7 +1194,7 @@ public static class MotionGenLLMDecomposer
             return "a person interacts with an object";
         }
 
-        return "a person pauses briefly";
+        return "a person stands still";
     }
 
     private static string NormalizePlannerAnchorName(string value)

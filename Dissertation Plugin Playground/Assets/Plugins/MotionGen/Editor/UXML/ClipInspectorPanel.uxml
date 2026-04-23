@@ -10,7 +10,7 @@
         <!-- Preview -->
         <ui:VisualElement class="mg-inspector__preview">
             <ui:VisualElement class="mg-row">
-                <ui:Image name="inspector__thumbnail" style="width: 80px; height: 80px; margin-right: 8px;" />
+                <ui:Image name="inspector__thumbnail" style="width: 164px; height: 164px; margin-right: 8px;" />
                 <ui:VisualElement style="flex-grow: 1;">
                     <ui:VisualElement name="inspector__badges" class="mg-inspector__badges" />
                     <ui:Label name="inspector__prompt-preview" style="color: #999999; font-size: 11px; margin-top: 4px;" />

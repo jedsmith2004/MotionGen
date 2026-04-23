@@ -13,7 +13,6 @@
 
             <ui:VisualElement class="mg-generation__params">
                 <ui:VisualElement name="gen__model-container" class="mg-field" />
-                <ui:IntegerField name="gen__fps" label="FPS" value="20" class="mg-field" />
                 <ui:FloatField name="gen__duration" label="Duration (s)" value="2.0" class="mg-field" />
                 <ui:IntegerField name="gen__versions" label="Versions" value="1" class="mg-field" />
                 <ui:TextField name="gen__seed" label="Seed" class="mg-field" />

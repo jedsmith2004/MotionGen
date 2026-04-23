@@ -9,6 +9,7 @@ public class ClipInspectorPanel
 {
     private readonly MotionGenWindow _window;
     private VisualElement _root;
+    private Image _thumbnailImage;
     private Label _clipNameLabel;
     private Label _promptPreview;
     private VisualElement _badgesContainer;
@@ -32,6 +33,7 @@ public class ClipInspectorPanel
     private EditToolPanel _editToolPanel;
     private PathToolPanel _pathToolPanel;
     private PostProcessToolPanel _postToolPanel;
+    private MotionGenClipPreviewRenderer _thumbnailPreviewRenderer;
 
     private string _activeToolTab = "edit";
     private bool _suppressSlider;
@@ -55,6 +57,7 @@ public class ClipInspectorPanel
 
         _root = container;
 
+        _thumbnailImage = _root.Q<Image>("inspector__thumbnail");
         _clipNameLabel = _root.Q<Label>("inspector__clip-name");
         _promptPreview = _root.Q<Label>("inspector__prompt-preview");
         _badgesContainer = _root.Q("inspector__badges");
@@ -71,6 +74,13 @@ public class ClipInspectorPanel
         _timeSlider = _root.Q<Slider>("inspector__time-slider");
         _toolContent = _root.Q<ScrollView>("inspector__tool-content");
         _metadataContent = _root.Q("inspector__metadata-content");
+
+        if (_thumbnailImage != null)
+        {
+            _thumbnailImage.scaleMode = ScaleMode.ScaleToFit;
+            _thumbnailImage.RegisterCallback<GeometryChangedEvent>(_ => RefreshEmbeddedPreview());
+            _thumbnailImage.RegisterCallback<DetachFromPanelEvent>(_ => CleanupPreviewRenderer());
+        }
 
         _editTab = _root.Q<Button>("tool-tab__edit");
         _pathTab = _root.Q<Button>("tool-tab__path");
@@ -106,7 +116,13 @@ public class ClipInspectorPanel
             }
         });
 
-        _root.Q<Button>("inspector__stop-btn")?.RegisterCallback<ClickEvent>(_ => _window.StopScenePreview());
+        _root.Q<Button>("inspector__stop-btn")?.RegisterCallback<ClickEvent>(_ =>
+        {
+            _window.StopScenePreview();
+            var clip = MotionGenWindow.LoadPreferredClip(_window.GetSelectedHistoryItem());
+            var clipLength = clip != null ? MotionGenWindow.GetClipLength(clip) : 0f;
+            UpdatePreviewTime(0f, clipLength);
+        });
 
         // Time slider
         _timeSlider?.RegisterValueChangedCallback(evt =>
@@ -119,7 +135,7 @@ public class ClipInspectorPanel
             var time = evt.newValue * clipLength;
             _window.ScenePreviewTime = time;
             _window.SampleScenePreview(clip, time);
-            UpdateTimeDisplay(time, clipLength);
+            UpdatePreviewTime(time, clipLength);
         });
 
         // Tool tabs
@@ -136,6 +152,7 @@ public class ClipInspectorPanel
         var session = _window.GetSelectedSession();
         if (item == null)
         {
+            ClearEmbeddedPreview();
             if (_clipNameLabel != null) _clipNameLabel.text = "No clip selected";
             if (_promptPreview != null) _promptPreview.text = string.Empty;
             _nameField?.SetValueWithoutNotify(string.Empty);
@@ -171,7 +188,12 @@ public class ClipInspectorPanel
         if (clip != null)
         {
             var clipLength = MotionGenWindow.GetClipLength(clip);
-            UpdatePreviewTime(0f, clipLength);
+            var previewTime = Mathf.Clamp(_window.ScenePreviewTime, 0f, clipLength);
+            UpdatePreviewTime(previewTime, clipLength);
+        }
+        else
+        {
+            ClearEmbeddedPreview();
         }
     }
 
@@ -582,20 +604,72 @@ public class ClipInspectorPanel
 
     public void UpdatePreviewTime(float time, float clipLength)
     {
-        UpdateTimeDisplay(time, clipLength);
+        var safeClipLength = Mathf.Max(clipLength, 0f);
+        var safeTime = safeClipLength > 0f ? Mathf.Clamp(time, 0f, safeClipLength) : 0f;
 
-        if (_timeSlider != null && clipLength > 0)
+        UpdateTimeDisplay(safeTime, safeClipLength);
+
+        if (_timeSlider != null)
         {
             _suppressSlider = true;
-            _timeSlider.value = time / clipLength;
+            _timeSlider.value = safeClipLength > 0f ? safeTime / safeClipLength : 0f;
             _suppressSlider = false;
         }
+
+        RefreshEmbeddedPreview();
+    }
+
+    public void Cleanup()
+    {
+        CleanupPreviewRenderer();
     }
 
     private void UpdateTimeDisplay(float time, float clipLength)
     {
         if (_timeLabel != null)
             _timeLabel.text = $"{time:0.00}s / {clipLength:0.00}s";
+    }
+
+    private void RefreshEmbeddedPreview()
+    {
+        if (_thumbnailImage == null)
+            return;
+
+        var item = _window.GetSelectedHistoryItem();
+        var clip = MotionGenWindow.LoadPreferredClip(item);
+        if (clip == null)
+        {
+            ClearEmbeddedPreview();
+            return;
+        }
+
+        var width = _thumbnailImage.resolvedStyle.width;
+        var height = _thumbnailImage.resolvedStyle.height;
+        if (float.IsNaN(width) || float.IsNaN(height) || width <= 0f || height <= 0f)
+            return;
+
+        _thumbnailPreviewRenderer ??= new MotionGenClipPreviewRenderer();
+        var previewTexture = _thumbnailPreviewRenderer.Render(
+            clip,
+            _window.ScenePreviewTime,
+            Mathf.RoundToInt(width),
+            Mathf.RoundToInt(height));
+
+        _thumbnailImage.image = previewTexture;
+        _thumbnailImage.MarkDirtyRepaint();
+    }
+
+    private void ClearEmbeddedPreview()
+    {
+        if (_thumbnailImage != null)
+            _thumbnailImage.image = null;
+    }
+
+    private void CleanupPreviewRenderer()
+    {
+        ClearEmbeddedPreview();
+        _thumbnailPreviewRenderer?.Dispose();
+        _thumbnailPreviewRenderer = null;
     }
 }
 #endif

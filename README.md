@@ -13,17 +13,6 @@ They communicate over **gRPC** on `localhost:50051`.
 
 ---
 
-## Windows Quick Start
-
-1. Follow [motion-backend/README.md](motion-backend/README.md) for the supported backend setup flow.
-2. Use [motion-backend/.env.example](motion-backend/.env.example) as the only template for local backend overrides or download credentials.
-3. Create `motion-backend/env/.venv`, install `motion-backend/env/requirements.txt`, then run `scripts/model_manager.py status --manifest packaging/backend_manifest.json`.
-4. Start the backend from the Unity Settings panel or `motion-backend/scripts/start_local_backend.ps1`.
-5. Run `motion-backend/scripts/test_ping.py` before opening generation, edit, or compose workflows.
-6. Use [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md) as the release gate for the repo-based Windows workflow.
-
----
-
 ## Current Scope
 
 The implemented pipeline today is:
@@ -37,7 +26,7 @@ The implemented pipeline today is:
 7. **Windows-first local backend management** from Settings, including health checks and model install status.
 8. **Multi-prompt composition** from the `Compose` tab, including scene anchors, optional LLM decomposition, editable segment plans, and spatial clip assembly in Unity.
 
-The current system is **BVH-only** and supports `T2M_GPT`, `MOMASK`, and `MDM` for generation/composition. Text-guided clip editing works through MoMask and now supports MDM for in-between time-window edits; upper-body MDM editing still needs a contract refresh.
+The current system is **BVH-only** and supports `T2M_GPT`, `MOMASK`, and `MDM`.
 
 Phase 2 status:
 
@@ -60,7 +49,7 @@ This is the implemented click-to-animation flow in the current codebase:
    - `use_random_seed`
    - `seed`
    - `format = BVH`
-  - `model = selected in the MotionGen UI (`T2M_GPT`, `MOMASK`, or `MDM`)`
+    - `model = selected in the MotionGen UI (`T2M_GPT`, `MOMASK`, or `MDM`)`
 4. `motion-backend/server/app.py` validates that the request is `BVH`, resolves seeds for each requested version, selects the requested model generator, and calls its `generate_bvh(...)` implementation.
 5. The backend returns a `BatchGenerateReply` containing one `GenerateReply` per version, including BVH bytes plus metadata such as resolved seed and batch index.
 6. Unity writes each BVH to:
@@ -89,7 +78,7 @@ Phase 1 edit flow (implemented):
 │                                                              │
 │  MotionGenWindow                                             │
 │    ├─ Generate tab                                           │
-│    │   └─ BatchGenerateRequest (BVH, T2M_GPT)                │
+│    │   └─ BatchGenerateRequest (BVH, selected backend model) │
 │    ├─ Compose tab                                            │
 │    │   └─ segment generation + spatial clip assembly         │
 │    ├─ Library tab                                            │
@@ -109,10 +98,14 @@ Phase 1 edit flow (implemented):
                                │    ├─ Ping                              │
                                │    ├─ Generate                          │
                                │    ├─ GenerateBatch                     │
-                               │    └─ Edit / EditBatch                  │
+                               │    ├─ Edit / EditBatch                  │
+                               │    ├─ Inbetween / InbetweenBatch        │
+                               │    └─ Compose                           │
                                │                                          │
-                               │  `t2mgpt_exact_bvh.py`                  │
-                               │    └─ T2M-GPT inference → BVH bytes     │
+                               │  model backends                         │
+                               │    ├─ `t2mgpt_exact_bvh.py`             │
+                               │    ├─ `momask_bvh.py`                   │
+                               │    └─ `mdm_bvh.py`                      │
                                └────────────────────┬────────────────────┘
                                                     │
                                                     ▼
@@ -129,7 +122,7 @@ Phase 1 edit flow (implemented):
 
 ## Motion Backend (`motion-backend/`)
 
-The backend is a small gRPC service that currently exposes **BVH-only generation/editing** for `T2M-GPT`, `MoMask`, and `MDM`.
+The backend is a small gRPC service that currently exposes **BVH-only generation, editing, and in-betweening** for `T2M-GPT`, `MoMask`, and `MDM`.
 
 ### Key Files
 
@@ -138,6 +131,7 @@ The backend is a small gRPC service that currently exposes **BVH-only generation
 | `server/app.py` | gRPC server entry point, request validation, and model selection |
 | `server/t2mgpt_exact_bvh.py` | T2M-GPT inference pipeline that produces exact BVH output |
 | `server/momask_bvh.py` | MoMask inference pipeline that produces BVH output |
+| `server/mdm_bvh.py` | MDM inference pipeline for generation and in-betweening |
 | `server/model_paths.py` | Import-isolation helpers for switching vendored model code safely |
 | `scripts/start_local_backend.ps1` | Windows local backend startup entrypoint |
 | `scripts/model_manager.py` | Manifest-driven model status/install command utility |
@@ -159,6 +153,8 @@ Defined in `motion-backend/protos/motion.proto`:
 | `GenerateBatch` | `BatchGenerateRequest` → `BatchGenerateReply` | Implemented and used by Unity |
 | `Edit` | `EditRequest` → `EditReply` | Implemented (MoMask edit path) |
 | `EditBatch` | `BatchEditRequest` → `BatchEditReply` | Implemented and used by Unity Edit section |
+| `Inbetween` | `InbetweenRequest` → `GenerateReply` | Implemented (MDM in-between path) |
+| `InbetweenBatch` | `BatchInbetweenRequest` → `BatchInbetweenReply` | Implemented |
 | `Compose` | `ComposeRequest` → `ComposeReply` | Implemented in backend for segment generation + stitched preview |
 
 Important current limitations:
@@ -166,7 +162,9 @@ Important current limitations:
 - Only `BVH` output is accepted by `server/app.py`.
 - `GenerateBatch` is the main path used by the Unity editor.
 - `EditBatch` currently targets `MoMask` and expects a 22-joint source sequence payload.
+- `Inbetween` and `InbetweenBatch` currently target `MDM` and expect a 22-joint source sequence payload plus one or more time windows.
 - `MoMask` requires its own upstream checkpoints in addition to the existing backend dependencies.
+- `MDM` requires its checkpoint, HumanML3D prompt text metadata, and SMPL assets in the vendored model tree.
 
 ### Active Inference Flows
 
@@ -184,7 +182,7 @@ Both generators end by converting recovered joints into BVH bytes and returning 
 |-----------|--------|
 | `models/T2M-GPT/` | Supported backend model source |
 | `models/MoMask/` | Supported backend model source |
-| `models/MDM/` | Supported backend model source for generation/composition |
+| `models/MDM/` | Supported backend model source |
 
 ---
 
@@ -196,7 +194,7 @@ The Unity side is an editor-first workflow built around the `MotionGen` window.
 
 | File | Purpose |
 |------|---------|
-| `Assets/Plugins/MotionGen/Editor/MotionGenWindow.cs` | Main editor window for generation, library management, preview, and path editing |
+| `Assets/Plugins/MotionGen/Scripts/MotionGenWindow.cs` | Main editor window for generation, library management, preview, and path editing |
 | `Assets/Plugins/MotionGen/Scripts/MotionClient.cs` | gRPC client wrapper |
 | `Assets/Plugins/MotionGen/Scripts/MotionGenSettingsWindow.cs` | Editor settings UI and persisted defaults |
 | `Assets/Plugins/MotionGen/Scripts/MotionGenGenerationHistory.cs` | Persistent generation/session history and path-key data |
@@ -299,6 +297,7 @@ The current post-processing workflow is an **editor-side clip cleanup pass**:
 - **Python 3.10+**
 - **T2M-GPT checkpoints** and normalization stats
 - **MoMask checkpoints** if you want to use the `MOMASK` model option
+- **MDM checkpoint, HumanML3D prompt text metadata, and SMPL assets** if you want to use `MDM` or the in-betweening RPCs
 
 ### 1. Clone the Repository
 
@@ -320,19 +319,24 @@ The pretrained weights are too large for GitHub and must be placed under the cor
 ```text
 motion-backend/models/T2M-GPT/pretrained/
 motion-backend/models/MoMask/checkpoints/
+motion-backend/models/MDM/save/humanml_enc_512_50steps/
+motion-backend/models/MDM/dataset/HumanML3D/
+motion-backend/models/MDM/body_models/smpl/
 ```
 
 You can download them with the upstream script or copy them from another machine.
 
 For `MoMask`, the upstream download script populates the `checkpoints/t2m/` subtree under `motion-backend/models/MoMask/`.
 
-### 3. Provide HumanML3D Normalization Files
+### 3. Provide HumanML3D Metadata
 
-The backend needs `Mean.npy` and `Std.npy`. Place them in one of the locations the backend searches, such as:
+The backend needs `Mean.npy` and `Std.npy` for text-to-motion generation. Place them in one of the locations the backend searches, such as:
 
 ```text
 motion-backend/models/T2M-GPT/dataset/HumanML3D/
 ```
+
+If you plan to use `MDM`, also ensure the `models/MDM/dataset/HumanML3D/texts/` prompt files and `models/MDM/body_models/smpl/` assets are available. The manifest installer can provision these files.
 
 ### 4. Start the Backend
 
@@ -376,29 +380,8 @@ python scripts/model_manager.py install --manifest packaging/backend_manifest.js
 
 Notes:
 
-- Manifest artifacts can be either single files or archives. Archive artifacts extract into their configured `output_path` and are intended for shipping heavyweight runtime assets separately from the vendored model source trees.
-- If artifact URLs in `packaging/backend_manifest.json` are blank, provide `--base-url` and populate `download_name`, or set the artifact URL directly.
-- Checksum validation runs when `sha256` is provided in the manifest. For archive artifacts, the checksum applies to the downloaded archive file.
-
-### 4.2 Publish Model Archives
-
-Build release ZIPs and compute their checksums from the manifest:
-
-```powershell
-cd motion-backend
-python scripts/build_model_archives.py --manifest packaging/backend_manifest.json --output-dir packaging/releases --base-url https://github.com/<owner>/<repo>/releases/download/<tag>
-```
-
-That command writes the archive files into `packaging/releases/` and prints JSON containing each archive path, SHA-256, and the final release asset URL.
-
-Typical GitHub Releases flow:
-
-1. Create a tag and a release in the GitHub web UI for this repository.
-2. Upload the generated ZIPs from `motion-backend/packaging/releases/` as release assets.
-3. Re-run the archive builder with `--update-manifest --base-url .../releases/download/<tag>` to write the archive `url` and `sha256` values back into `packaging/backend_manifest.json`.
-4. Commit the updated manifest so Unity and the backend installer can download the published assets.
-
-If you only want to inspect the release metadata before building, add `--dry-run`. If you also want the full archive member list in the JSON output, add `--include-files`.
+- If artifact URLs in `packaging/backend_manifest.json` are blank, provide `--base-url` or populate manifest URLs.
+- Checksum validation runs when `sha256` is provided in the manifest.
 
 ### 5. Use the Unity Tool
 
@@ -455,18 +438,16 @@ Currently relevant repo-level test and debug entry points include:
         │   └── Generated/
         └── Plugins/
             └── MotionGen/
-            ├── Editor/
-            │   ├── MotionGenWindow.cs
-            │   └── Panels/
-            └── Scripts/
-              ├── BvhImporter.cs
-              ├── BvhToAnimConverter.cs
-              ├── MotionClient.cs
-              ├── MotionGenGenerationHistory.cs
-              ├── MotionGenSettingsWindow.cs
-              └── Generated/
-                ├── Motion.cs
-                └── MotionGrpc.cs
+                └── Scripts/
+                    ├── BvhImporter.cs
+                    ├── BvhToAnimConverter.cs
+                    ├── MotionClient.cs
+                    ├── MotionGenGenerationHistory.cs
+                    ├── MotionGenSettingsWindow.cs
+                    ├── MotionGenWindow.cs
+                    └── Generated/
+                        ├── Motion.cs
+                        └── MotionGrpc.cs
 ```
 
 ---

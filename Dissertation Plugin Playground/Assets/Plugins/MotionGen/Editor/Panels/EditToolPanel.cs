@@ -358,7 +358,7 @@ public class EditToolPanel
 
         var sessionId = $"{DateTime.UtcNow:yyyyMMdd_HHmmss_fff}_{Guid.NewGuid():N}".Substring(0, 24);
         var mirrorSessionAssetPath = MotionGenWindow.EnsureAssetFolder(
-            $"{mirrorRootAssetPath}/{MotionGenWindow.SanitizeFileName(generationName)}_{sessionId}");
+            $"{mirrorRootAssetPath}/{MotionGenWindow.BuildSessionFolderName(generationName, sessionId)}");
 
         var session = new MotionGenGenerationSession
         {
