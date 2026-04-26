@@ -16,7 +16,7 @@ export default function TaskRatingPage() {
   const navigate = useNavigate();
 
   const toolIndex = state.toolOrder.indexOf(tool);
-  const baseStep = toolIndex === 0 ? 4 : state.toolOrder[0] === 'motiongen' ? 15 : 14;
+  const baseStep = toolIndex === 0 ? 4 : 14;
   const step = baseStep + (taskId - 1) * 2;
 
   const rating = state[tool].tasks[taskId].rating;

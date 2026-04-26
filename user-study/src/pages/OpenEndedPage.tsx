@@ -8,7 +8,7 @@ import { TOTAL_STEPS } from '../App';
 export default function OpenEndedPage() {
   const { state, dispatch } = useStudy();
   const navigate = useNavigate();
-  const step = 25;
+  const step = 26;
   const oe = state.openEnded;
 
   const handleNext = () => {

@@ -9,13 +9,13 @@ import { TOTAL_STEPS } from '../App';
 export default function DirectComparisonPage() {
   const { state, dispatch } = useStudy();
   const navigate = useNavigate();
-  const step = 24;
+  const step = 23;
 
   const dc = state.directComparison;
 
   const handleNext = () => {
     dispatch({ type: 'SET_STEP', step: step + 1 });
-    navigate('/open-ended');
+    navigate('/supplementary-motiongen');
   };
 
   return (

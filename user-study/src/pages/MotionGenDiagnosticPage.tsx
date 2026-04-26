@@ -12,25 +12,17 @@ export default function MotionGenDiagnosticPage() {
 
   const diag = state.motiongenDiagnostic;
 
-  // This page appears after whichever block was MotionGen
-  const mgIndex = state.toolOrder.indexOf('motiongen');
-  const step = mgIndex === 0 ? 12 : 22;
+  const step = 25;
 
   const handleNext = () => {
     dispatch({ type: 'SET_STEP', step: step + 1 });
-    if (mgIndex === 0) {
-      // MotionGen was first — go to second tool briefing
-      navigate(`/briefing/${state.toolOrder[1]}`);
-    } else {
-      // MotionGen was second — go to NASA-TLX
-      navigate('/nasa-tlx');
-    }
+    navigate('/open-ended');
   };
 
   return (
     <PageShell
-      title="MotionGen Feature Evaluation"
-      subtitle="Rate each MotionGen-specific feature. Select N/A if you did not use it."
+      title="MotionGen-Only Diagnostic Items"
+      subtitle="Rate each MotionGen-specific feature after the full study. Select N/A if you did not use it, including the optional supplementary tasks."
       step={step}
       totalSteps={TOTAL_STEPS}
       onNext={handleNext}

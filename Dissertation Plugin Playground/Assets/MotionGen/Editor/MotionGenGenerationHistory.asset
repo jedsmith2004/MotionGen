@@ -13,6 +13,3762 @@ MonoBehaviour:
   m_Name: MotionGenGenerationHistory
   m_EditorClassIdentifier: 
   sessions:
+  - id: 20260425_185818_791_a2eb
+    generationName: motiongen_20260425_195735
+    prompt: a tired person limps forward slowly, favoring the left leg, with slumped
+      shoulders
+    exportDirectory: L:\Coding\University\Dissertation\Dissertation Plugin Playground\MotionGenExports
+    mirrorDirectoryAssetPath: Assets/MotionGen/Generated/Mirrored/motiongen_20260425_195735_20260425_185818_791_a2eb
+    createdAtUtc: 2026-04-25T18:58:18.9328234Z
+    versionCount: 3
+    usedRandomSeed: 1
+    baseSeed: 0
+    isCompositionSession: 0
+    compositionSequenceSummary: 
+    compositionStyleContext: 
+    compositionPlanJson: 
+    items:
+    - id: c97d067061b74400a1b0ee463fd5571a
+      displayName: motiongen_20260425_195735_v002
+      clipName: motiongen_20260425_195735_v002
+      externalBvhPath: L:\Coding\University\Dissertation\Dissertation Plugin Playground\MotionGenExports\motiongen_20260425_195735_v002.bvh
+      mirroredBvhAssetPath: Assets/MotionGen/Generated/Mirrored/motiongen_20260425_195735_20260425_185818_791_a2eb/motiongen_20260425_195735_v002.bvh
+      clipAssetPath: Assets\MotionGen\Generated\Mirrored\motiongen_20260425_195735_20260425_185818_791_a2eb\motiongen_20260425_195735_v002.anim
+      backendFilename: t2mgpt_generated_exact_v002_s527331922.bvh
+      metaJson: '{"model": "T2M-GPT", "pipeline": "exact_recover_from_ric_to_momask_bvh",
+        "prompt": "a tired person limps forward slowly, favoring the left leg, with
+        slumped shoulders", "seed": 527331922, "requested_fps": 20, "native_frame_count":
+        192, "native_joint_count": 22, "duration_seconds_request": 2.0, "batch_index":
+        1, "batch_count": 3, "resolved_seed": 527331922, "seed_mode": "random"}'
+      resolvedSeed: 527331922
+      qualityReport:
+        analysed: 1
+        analysedAtUtc: 2026-04-25T18:58:20.7327194Z
+        promptIntent: 1
+        sampledFrameCount: 192
+        footSkatingDistance: 0.23211257
+        motionJerk: 112.22472
+        rootDrift: 0.46369505
+        groundPenetration: 0.9583333
+        normalizedFootSkatingDistance: 0.3748985
+        normalizedMotionJerk: 0
+        normalizedRootDrift: 0.6416029
+        normalizedGroundPenetration: 0.7999999
+        compositeScore: 0.41161516
+        qualityRank: 1
+      pathEditLockY: 1
+      pathEditKeys: []
+      postProcessingEnabled: 0
+      referenceClipAssetPath: 
+      referenceSourceClipAssetPath: 
+      referenceSourceLastWriteTicks: 0
+      processedClipAssetPath: 
+      postProcessedSourceLastWriteTicks: 0
+      postProcessedAtUtc: 
+      postProcessSettings:
+        enableRootSmoothing: 1
+        rootSmoothingWindow: 2
+        rootSmoothingBlend: 0.45
+        useGaussianSmoothing: 1
+        enableMotionSmoothing: 1
+        motionSmoothingWindow: 2
+        motionSmoothingBlend: 0.25
+        enableContactLocking: 1
+        contactLockFeet: 1
+        contactLockHands: 0
+        contactVelocityThreshold: 0.04
+        contactHeightThreshold: 0.08
+        contactMinDuration: 0.12
+        ikIterations: 6
+        enableGroundEnforcement: 1
+        groundPlaneY: 0
+        maxRootYDropFraction: 0.15
+      reviewedContactWindows: []
+      isEditResult: 0
+      sourceSessionId: 
+      sourceItemId: 
+      sourceClipAssetPath: 
+      editPrompt: 
+      editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
+      isCompositionResult: 0
+      compositionRole: 
+      compositionSegmentId: -1
+      compositionSegmentType: 
+      compositionSegmentModel: 
+      compositionAnchorStart: 
+      compositionAnchorEnd: 
+      compositionAnchorStay: 
+    - id: da1db22097c74656af1ded642cf867c6
+      displayName: motiongen_20260425_195735_v003
+      clipName: motiongen_20260425_195735_v003
+      externalBvhPath: L:\Coding\University\Dissertation\Dissertation Plugin Playground\MotionGenExports\motiongen_20260425_195735_v003.bvh
+      mirroredBvhAssetPath: Assets/MotionGen/Generated/Mirrored/motiongen_20260425_195735_20260425_185818_791_a2eb/motiongen_20260425_195735_v003.bvh
+      clipAssetPath: Assets\MotionGen\Generated\Mirrored\motiongen_20260425_195735_20260425_185818_791_a2eb\motiongen_20260425_195735_v003.anim
+      backendFilename: t2mgpt_generated_exact_v003_s1410228012.bvh
+      metaJson: '{"model": "T2M-GPT", "pipeline": "exact_recover_from_ric_to_momask_bvh",
+        "prompt": "a tired person limps forward slowly, favoring the left leg, with
+        slumped shoulders", "seed": 1410228012, "requested_fps": 20, "native_frame_count":
+        192, "native_joint_count": 22, "duration_seconds_request": 2.0, "batch_index":
+        2, "batch_count": 3, "resolved_seed": 1410228012, "seed_mode": "random"}'
+      resolvedSeed: 1410228012
+      qualityReport:
+        analysed: 1
+        analysedAtUtc: 2026-04-25T18:58:20.9315180Z
+        promptIntent: 1
+        sampledFrameCount: 192
+        footSkatingDistance: 0.2488018
+        motionJerk: 141.37576
+        rootDrift: 0.24949396
+        groundPenetration: 0.7916667
+        normalizedFootSkatingDistance: 1
+        normalizedMotionJerk: 1
+        normalizedRootDrift: 0
+        normalizedGroundPenetration: 0
+        compositeScore: 0.6
+        qualityRank: 2
+      pathEditLockY: 1
+      pathEditKeys: []
+      postProcessingEnabled: 0
+      referenceClipAssetPath: 
+      referenceSourceClipAssetPath: 
+      referenceSourceLastWriteTicks: 0
+      processedClipAssetPath: 
+      postProcessedSourceLastWriteTicks: 0
+      postProcessedAtUtc: 
+      postProcessSettings:
+        enableRootSmoothing: 1
+        rootSmoothingWindow: 2
+        rootSmoothingBlend: 0.45
+        useGaussianSmoothing: 1
+        enableMotionSmoothing: 1
+        motionSmoothingWindow: 2
+        motionSmoothingBlend: 0.25
+        enableContactLocking: 1
+        contactLockFeet: 1
+        contactLockHands: 0
+        contactVelocityThreshold: 0.04
+        contactHeightThreshold: 0.08
+        contactMinDuration: 0.12
+        ikIterations: 6
+        enableGroundEnforcement: 1
+        groundPlaneY: 0
+        maxRootYDropFraction: 0.15
+      reviewedContactWindows: []
+      isEditResult: 0
+      sourceSessionId: 
+      sourceItemId: 
+      sourceClipAssetPath: 
+      editPrompt: 
+      editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
+      isCompositionResult: 0
+      compositionRole: 
+      compositionSegmentId: -1
+      compositionSegmentType: 
+      compositionSegmentModel: 
+      compositionAnchorStart: 
+      compositionAnchorEnd: 
+      compositionAnchorStay: 
+    - id: d30b6bc8b98746519938c601c379719b
+      displayName: motiongen_20260425_195735_v001
+      clipName: motiongen_20260425_195735_v001
+      externalBvhPath: L:\Coding\University\Dissertation\Dissertation Plugin Playground\MotionGenExports\motiongen_20260425_195735_v001.bvh
+      mirroredBvhAssetPath: Assets/MotionGen/Generated/Mirrored/motiongen_20260425_195735_20260425_185818_791_a2eb/motiongen_20260425_195735_v001.bvh
+      clipAssetPath: Assets\MotionGen\Generated\Mirrored\motiongen_20260425_195735_20260425_185818_791_a2eb\motiongen_20260425_195735_v001.anim
+      backendFilename: t2mgpt_generated_exact_v001_s1184663268.bvh
+      metaJson: '{"model": "T2M-GPT", "pipeline": "exact_recover_from_ric_to_momask_bvh",
+        "prompt": "a tired person limps forward slowly, favoring the left leg, with
+        slumped shoulders", "seed": 1184663268, "requested_fps": 20, "native_frame_count":
+        192, "native_joint_count": 22, "duration_seconds_request": 2.0, "batch_index":
+        0, "batch_count": 3, "resolved_seed": 1184663268, "seed_mode": "random"}'
+      resolvedSeed: 1184663268
+      qualityReport:
+        analysed: 1
+        analysedAtUtc: 2026-04-25T18:58:20.5322871Z
+        promptIntent: 1
+        sampledFrameCount: 192
+        footSkatingDistance: 0.22210337
+        motionJerk: 136.28278
+        rootDrift: 0.583347
+        groundPenetration: 1
+        normalizedFootSkatingDistance: 0
+        normalizedMotionJerk: 0.8252897
+        normalizedRootDrift: 1
+        normalizedGroundPenetration: 1
+        compositeScore: 0.6063224
+        qualityRank: 3
+      pathEditLockY: 1
+      pathEditKeys: []
+      postProcessingEnabled: 0
+      referenceClipAssetPath: 
+      referenceSourceClipAssetPath: 
+      referenceSourceLastWriteTicks: 0
+      processedClipAssetPath: 
+      postProcessedSourceLastWriteTicks: 0
+      postProcessedAtUtc: 
+      postProcessSettings:
+        enableRootSmoothing: 1
+        rootSmoothingWindow: 2
+        rootSmoothingBlend: 0.45
+        useGaussianSmoothing: 1
+        enableMotionSmoothing: 1
+        motionSmoothingWindow: 2
+        motionSmoothingBlend: 0.25
+        enableContactLocking: 1
+        contactLockFeet: 1
+        contactLockHands: 0
+        contactVelocityThreshold: 0.04
+        contactHeightThreshold: 0.08
+        contactMinDuration: 0.12
+        ikIterations: 6
+        enableGroundEnforcement: 1
+        groundPlaneY: 0
+        maxRootYDropFraction: 0.15
+      reviewedContactWindows: []
+      isEditResult: 0
+      sourceSessionId: 
+      sourceItemId: 
+      sourceClipAssetPath: 
+      editPrompt: 
+      editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
+      isCompositionResult: 0
+      compositionRole: 
+      compositionSegmentId: -1
+      compositionSegmentType: 
+      compositionSegmentModel: 
+      compositionAnchorStart: 
+      compositionAnchorEnd: 
+      compositionAnchorStay: 
+  - id: 20260425_185637_920_3adc
+    generationName: motiongen_20260425_195555
+    prompt: a tired person limps forward slowly, favoring the left leg, with slumped
+      shoulders
+    exportDirectory: L:\Coding\University\Dissertation\Dissertation Plugin Playground\MotionGenExports
+    mirrorDirectoryAssetPath: Assets/MotionGen/Generated/Mirrored/motiongen_20260425_195555_20260425_185637_920_3adc
+    createdAtUtc: 2026-04-25T18:56:38.0584921Z
+    versionCount: 3
+    usedRandomSeed: 1
+    baseSeed: 0
+    isCompositionSession: 0
+    compositionSequenceSummary: 
+    compositionStyleContext: 
+    compositionPlanJson: 
+    items:
+    - id: f8ebbe80f4724ac98f80300dcd6063fc
+      displayName: motiongen_20260425_195555_v003
+      clipName: motiongen_20260425_195555_v003
+      externalBvhPath: L:\Coding\University\Dissertation\Dissertation Plugin Playground\MotionGenExports\motiongen_20260425_195555_v003.bvh
+      mirroredBvhAssetPath: Assets/MotionGen/Generated/Mirrored/motiongen_20260425_195555_20260425_185637_920_3adc/motiongen_20260425_195555_v003.bvh
+      clipAssetPath: Assets\MotionGen\Generated\Mirrored\motiongen_20260425_195555_20260425_185637_920_3adc\motiongen_20260425_195555_v003.anim
+      backendFilename: t2mgpt_generated_exact_v003_s1152464368.bvh
+      metaJson: '{"model": "T2M-GPT", "pipeline": "exact_recover_from_ric_to_momask_bvh",
+        "prompt": "a tired person limps forward slowly, favoring the left leg, with
+        slumped shoulders", "seed": 1152464368, "requested_fps": 20, "native_frame_count":
+        192, "native_joint_count": 22, "duration_seconds_request": 2.0, "batch_index":
+        2, "batch_count": 3, "resolved_seed": 1152464368, "seed_mode": "random"}'
+      resolvedSeed: 1152464368
+      qualityReport:
+        analysed: 1
+        analysedAtUtc: 2026-04-25T18:56:40.1018374Z
+        promptIntent: 1
+        sampledFrameCount: 192
+        footSkatingDistance: 0.22838774
+        motionJerk: 137.4101
+        rootDrift: 0.16856542
+        groundPenetration: 0.703125
+        normalizedFootSkatingDistance: 0
+        normalizedMotionJerk: 1
+        normalizedRootDrift: 0.07325882
+        normalizedGroundPenetration: 0.18604657
+        compositeScore: 0.2962217
+        qualityRank: 1
+      pathEditLockY: 1
+      pathEditKeys: []
+      postProcessingEnabled: 0
+      referenceClipAssetPath: 
+      referenceSourceClipAssetPath: 
+      referenceSourceLastWriteTicks: 0
+      processedClipAssetPath: 
+      postProcessedSourceLastWriteTicks: 0
+      postProcessedAtUtc: 
+      postProcessSettings:
+        enableRootSmoothing: 1
+        rootSmoothingWindow: 2
+        rootSmoothingBlend: 0.45
+        useGaussianSmoothing: 1
+        enableMotionSmoothing: 1
+        motionSmoothingWindow: 2
+        motionSmoothingBlend: 0.25
+        enableContactLocking: 1
+        contactLockFeet: 1
+        contactLockHands: 0
+        contactVelocityThreshold: 0.04
+        contactHeightThreshold: 0.08
+        contactMinDuration: 0.12
+        ikIterations: 6
+        enableGroundEnforcement: 1
+        groundPlaneY: 0
+        maxRootYDropFraction: 0.15
+      reviewedContactWindows: []
+      isEditResult: 0
+      sourceSessionId: 
+      sourceItemId: 
+      sourceClipAssetPath: 
+      editPrompt: 
+      editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
+      isCompositionResult: 0
+      compositionRole: 
+      compositionSegmentId: -1
+      compositionSegmentType: 
+      compositionSegmentModel: 
+      compositionAnchorStart: 
+      compositionAnchorEnd: 
+      compositionAnchorStay: 
+    - id: 9df84cb14ae4433dbbb109b0800a490d
+      displayName: motiongen_20260425_195555_v002
+      clipName: motiongen_20260425_195555_v002
+      externalBvhPath: L:\Coding\University\Dissertation\Dissertation Plugin Playground\MotionGenExports\motiongen_20260425_195555_v002.bvh
+      mirroredBvhAssetPath: Assets/MotionGen/Generated/Mirrored/motiongen_20260425_195555_20260425_185637_920_3adc/motiongen_20260425_195555_v002.bvh
+      clipAssetPath: Assets\MotionGen\Generated\Mirrored\motiongen_20260425_195555_20260425_185637_920_3adc\motiongen_20260425_195555_v002.anim
+      backendFilename: t2mgpt_generated_exact_v002_s140456198.bvh
+      metaJson: '{"model": "T2M-GPT", "pipeline": "exact_recover_from_ric_to_momask_bvh",
+        "prompt": "a tired person limps forward slowly, favoring the left leg, with
+        slumped shoulders", "seed": 140456198, "requested_fps": 20, "native_frame_count":
+        192, "native_joint_count": 22, "duration_seconds_request": 2.0, "batch_index":
+        1, "batch_count": 3, "resolved_seed": 140456198, "seed_mode": "random"}'
+      resolvedSeed: 140456198
+      qualityReport:
+        analysed: 1
+        analysedAtUtc: 2026-04-25T18:56:39.9007734Z
+        promptIntent: 1
+        sampledFrameCount: 192
+        footSkatingDistance: 0.23254097
+        motionJerk: 117.970215
+        rootDrift: 0.41522843
+        groundPenetration: 0.8854167
+        normalizedFootSkatingDistance: 0.0588474
+        normalizedMotionJerk: 0
+        normalizedRootDrift: 1
+        normalizedGroundPenetration: 1
+        compositeScore: 0.4205966
+        qualityRank: 2
+      pathEditLockY: 1
+      pathEditKeys: []
+      postProcessingEnabled: 0
+      referenceClipAssetPath: 
+      referenceSourceClipAssetPath: 
+      referenceSourceLastWriteTicks: 0
+      processedClipAssetPath: 
+      postProcessedSourceLastWriteTicks: 0
+      postProcessedAtUtc: 
+      postProcessSettings:
+        enableRootSmoothing: 1
+        rootSmoothingWindow: 2
+        rootSmoothingBlend: 0.45
+        useGaussianSmoothing: 1
+        enableMotionSmoothing: 1
+        motionSmoothingWindow: 2
+        motionSmoothingBlend: 0.25
+        enableContactLocking: 1
+        contactLockFeet: 1
+        contactLockHands: 0
+        contactVelocityThreshold: 0.04
+        contactHeightThreshold: 0.08
+        contactMinDuration: 0.12
+        ikIterations: 6
+        enableGroundEnforcement: 1
+        groundPlaneY: 0
+        maxRootYDropFraction: 0.15
+      reviewedContactWindows: []
+      isEditResult: 0
+      sourceSessionId: 
+      sourceItemId: 
+      sourceClipAssetPath: 
+      editPrompt: 
+      editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
+      isCompositionResult: 0
+      compositionRole: 
+      compositionSegmentId: -1
+      compositionSegmentType: 
+      compositionSegmentModel: 
+      compositionAnchorStart: 
+      compositionAnchorEnd: 
+      compositionAnchorStay: 
+    - id: 6f4b8f0611114a1fb3e3014bcc9c22ed
+      displayName: motiongen_20260425_195555_v001
+      clipName: motiongen_20260425_195555_v001
+      externalBvhPath: L:\Coding\University\Dissertation\Dissertation Plugin Playground\MotionGenExports\motiongen_20260425_195555_v001.bvh
+      mirroredBvhAssetPath: Assets/MotionGen/Generated/Mirrored/motiongen_20260425_195555_20260425_185637_920_3adc/motiongen_20260425_195555_v001.bvh
+      clipAssetPath: Assets\MotionGen\Generated\Mirrored\motiongen_20260425_195555_20260425_185637_920_3adc\motiongen_20260425_195555_v001.anim
+      backendFilename: t2mgpt_generated_exact_v001_s1760329919.bvh
+      metaJson: '{"model": "T2M-GPT", "pipeline": "exact_recover_from_ric_to_momask_bvh",
+        "prompt": "a tired person limps forward slowly, favoring the left leg, with
+        slumped shoulders", "seed": 1760329919, "requested_fps": 20, "native_frame_count":
+        192, "native_joint_count": 22, "duration_seconds_request": 2.0, "batch_index":
+        0, "batch_count": 3, "resolved_seed": 1760329919, "seed_mode": "random"}'
+      resolvedSeed: 1760329919
+      qualityReport:
+        analysed: 1
+        analysedAtUtc: 2026-04-25T18:56:39.6976083Z
+        promptIntent: 1
+        sampledFrameCount: 192
+        footSkatingDistance: 0.29896387
+        motionJerk: 134.0757
+        rootDrift: 0.14906673
+        groundPenetration: 0.6614583
+        normalizedFootSkatingDistance: 1
+        normalizedMotionJerk: 0.8284765
+        normalizedRootDrift: 0
+        normalizedGroundPenetration: 0
+        compositeScore: 0.55711913
+        qualityRank: 3
+      pathEditLockY: 1
+      pathEditKeys: []
+      postProcessingEnabled: 0
+      referenceClipAssetPath: 
+      referenceSourceClipAssetPath: 
+      referenceSourceLastWriteTicks: 0
+      processedClipAssetPath: 
+      postProcessedSourceLastWriteTicks: 0
+      postProcessedAtUtc: 
+      postProcessSettings:
+        enableRootSmoothing: 1
+        rootSmoothingWindow: 2
+        rootSmoothingBlend: 0.45
+        useGaussianSmoothing: 1
+        enableMotionSmoothing: 1
+        motionSmoothingWindow: 2
+        motionSmoothingBlend: 0.25
+        enableContactLocking: 1
+        contactLockFeet: 1
+        contactLockHands: 0
+        contactVelocityThreshold: 0.04
+        contactHeightThreshold: 0.08
+        contactMinDuration: 0.12
+        ikIterations: 6
+        enableGroundEnforcement: 1
+        groundPlaneY: 0
+        maxRootYDropFraction: 0.15
+      reviewedContactWindows: []
+      isEditResult: 0
+      sourceSessionId: 
+      sourceItemId: 
+      sourceClipAssetPath: 
+      editPrompt: 
+      editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
+      isCompositionResult: 0
+      compositionRole: 
+      compositionSegmentId: -1
+      compositionSegmentType: 
+      compositionSegmentModel: 
+      compositionAnchorStart: 
+      compositionAnchorEnd: 
+      compositionAnchorStay: 
+  - id: 20260425_185419_447_3686
+    generationName: motiongen_20260425_195411
+    prompt: a person walks up to the door and knocks on it
+    exportDirectory: L:\Coding\University\Dissertation\Dissertation Plugin Playground\MotionGenExports
+    mirrorDirectoryAssetPath: Assets/MotionGen/Generated/Mirrored/motiongen_20260425_195411_20260425_185419_447_3686
+    createdAtUtc: 2026-04-25T18:54:19.5978796Z
+    versionCount: 3
+    usedRandomSeed: 1
+    baseSeed: 0
+    isCompositionSession: 1
+    compositionSequenceSummary: The character approaches the door and knocks.
+    compositionStyleContext: neutral
+    compositionPlanJson: "{\n    \"sequenceSummary\": \"The character approaches
+      the door and knocks.\",\n    \"styleContext\": \"neutral\",\n    \"segments\":
+      [\n        {\n            \"id\": 0,\n            \"type\": 0,\n           
+      \"model\": 1,\n            \"prompt\": \"a person walks forward\",\n           
+      \"durationHintSeconds\": 2.0,\n            \"anchorStart\": \"\",\n           
+      \"anchorEnd\": \"Door\",\n            \"anchorStay\": \"\"\n        },\n       
+      {\n            \"id\": 1,\n            \"type\": 1,\n            \"model\":
+      0,\n            \"prompt\": \"a person raises a hand and knocks\",\n           
+      \"durationHintSeconds\": 1.0,\n            \"anchorStart\": \"Door\",\n           
+      \"anchorEnd\": \"\",\n            \"anchorStay\": \"Door\"\n        }\n   
+      ],\n    \"transitions\": [\n        {\n            \"afterSegmentId\": 0,\n           
+      \"prompt\": \"a person slows to a stop\",\n            \"durationHintSeconds\":
+      0.6000000238418579\n        }\n    ],\n    \"createdAnchors\": []\n}"
+    items:
+    - id: 3c424c72d5c9454dada4ac7d5c104061
+      displayName: motiongen_20260425_195411_composed
+      clipName: motiongen_20260425_195411_composed
+      externalBvhPath: 
+      mirroredBvhAssetPath: 
+      clipAssetPath: Assets/MotionGen/Generated/Mirrored/motiongen_20260425_195411_20260425_185419_447_3686/motiongen_20260425_195411_composed.anim
+      backendFilename: spatial_composed.anim
+      metaJson: '{"model":"Mixed: MoMask, T2M-GPT","pipeline":"unity_spatial_composition","prompt":"a
+        person walks up to the door and knocks on it","requested_fps":20,"native_frame_count":116,"native_joint_count":22,"composition_role":"composed","segment_count":2,"style_context":"neutral"}'
+      resolvedSeed: 0
+      qualityReport:
+        analysed: 0
+        analysedAtUtc: 
+        promptIntent: 0
+        sampledFrameCount: 0
+        footSkatingDistance: 0
+        motionJerk: 0
+        rootDrift: 0
+        groundPenetration: 0
+        normalizedFootSkatingDistance: 0
+        normalizedMotionJerk: 0
+        normalizedRootDrift: 0
+        normalizedGroundPenetration: 0
+        compositeScore: 0
+        qualityRank: 0
+      pathEditLockY: 1
+      pathEditKeys: []
+      postProcessingEnabled: 0
+      referenceClipAssetPath: 
+      referenceSourceClipAssetPath: 
+      referenceSourceLastWriteTicks: 0
+      processedClipAssetPath: 
+      postProcessedSourceLastWriteTicks: 0
+      postProcessedAtUtc: 
+      postProcessSettings:
+        enableRootSmoothing: 1
+        rootSmoothingWindow: 2
+        rootSmoothingBlend: 0.45
+        useGaussianSmoothing: 1
+        enableMotionSmoothing: 1
+        motionSmoothingWindow: 2
+        motionSmoothingBlend: 0.25
+        enableContactLocking: 1
+        contactLockFeet: 1
+        contactLockHands: 0
+        contactVelocityThreshold: 0.04
+        contactHeightThreshold: 0.08
+        contactMinDuration: 0.12
+        ikIterations: 6
+        enableGroundEnforcement: 1
+        groundPlaneY: 0
+        maxRootYDropFraction: 0.15
+      reviewedContactWindows: []
+      isEditResult: 0
+      sourceSessionId: 
+      sourceItemId: 
+      sourceClipAssetPath: 
+      editPrompt: 
+      editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
+      isCompositionResult: 1
+      compositionRole: composed
+      compositionSegmentId: -1
+      compositionSegmentType: 
+      compositionSegmentModel: 
+      compositionAnchorStart: 
+      compositionAnchorEnd: 
+      compositionAnchorStay: 
+    - id: ab84064acda34b5880983331b46e857e
+      displayName: motiongen_20260425_195411_seg01
+      clipName: motiongen_20260425_195411_seg01
+      externalBvhPath: L:\Coding\University\Dissertation\Dissertation Plugin Playground\MotionGenExports\motiongen_20260425_195411_seg01.bvh
+      mirroredBvhAssetPath: Assets/MotionGen/Generated/Mirrored/motiongen_20260425_195411_20260425_185419_447_3686/motiongen_20260425_195411_seg01.bvh
+      clipAssetPath: Assets\MotionGen\Generated\Mirrored\motiongen_20260425_195411_20260425_185419_447_3686\motiongen_20260425_195411_seg01.anim
+      backendFilename: momask_generated.bvh
+      metaJson: '{"model": "MoMask", "pipeline": "momask_text_to_bvh", "prompt":
+        "a person walks forward", "seed": 1295080554, "requested_fps": 20, "native_fps":
+        20, "native_frame_count": 40, "native_joint_count": 22, "duration_seconds_request":
+        2.0, "checkpoints_dir": "L:\\Coding\\University\\Dissertation\\motion-backend\\models\\MoMask\\checkpoints",
+        "checkpoint_name": "t2m_nlayer8_nhead6_ld384_ff1024_cdp0.1_rvq6ns", "residual_checkpoint_name":
+        "tres_nlayer8_ld384_ff1024_rvq6ns_cdp0.2_sw"}'
+      resolvedSeed: 1295080554
+      qualityReport:
+        analysed: 0
+        analysedAtUtc: 
+        promptIntent: 0
+        sampledFrameCount: 0
+        footSkatingDistance: 0
+        motionJerk: 0
+        rootDrift: 0
+        groundPenetration: 0
+        normalizedFootSkatingDistance: 0
+        normalizedMotionJerk: 0
+        normalizedRootDrift: 0
+        normalizedGroundPenetration: 0
+        compositeScore: 0
+        qualityRank: 0
+      pathEditLockY: 1
+      pathEditKeys: []
+      postProcessingEnabled: 0
+      referenceClipAssetPath: 
+      referenceSourceClipAssetPath: 
+      referenceSourceLastWriteTicks: 0
+      processedClipAssetPath: 
+      postProcessedSourceLastWriteTicks: 0
+      postProcessedAtUtc: 
+      postProcessSettings:
+        enableRootSmoothing: 1
+        rootSmoothingWindow: 2
+        rootSmoothingBlend: 0.45
+        useGaussianSmoothing: 1
+        enableMotionSmoothing: 1
+        motionSmoothingWindow: 2
+        motionSmoothingBlend: 0.25
+        enableContactLocking: 1
+        contactLockFeet: 1
+        contactLockHands: 0
+        contactVelocityThreshold: 0.04
+        contactHeightThreshold: 0.08
+        contactMinDuration: 0.12
+        ikIterations: 6
+        enableGroundEnforcement: 1
+        groundPlaneY: 0
+        maxRootYDropFraction: 0.15
+      reviewedContactWindows: []
+      isEditResult: 0
+      sourceSessionId: 
+      sourceItemId: 
+      sourceClipAssetPath: 
+      editPrompt: 
+      editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
+      isCompositionResult: 1
+      compositionRole: segment
+      compositionSegmentId: 0
+      compositionSegmentType: Locomotion
+      compositionSegmentModel: MoMask
+      compositionAnchorStart: 
+      compositionAnchorEnd: Door
+      compositionAnchorStay: 
+    - id: c3c2ee3c3b834bbc979fea6228436d7c
+      displayName: motiongen_20260425_195411_seg02
+      clipName: motiongen_20260425_195411_seg02
+      externalBvhPath: L:\Coding\University\Dissertation\Dissertation Plugin Playground\MotionGenExports\motiongen_20260425_195411_seg02.bvh
+      mirroredBvhAssetPath: Assets/MotionGen/Generated/Mirrored/motiongen_20260425_195411_20260425_185419_447_3686/motiongen_20260425_195411_seg02.bvh
+      clipAssetPath: Assets\MotionGen\Generated\Mirrored\motiongen_20260425_195411_20260425_185419_447_3686\motiongen_20260425_195411_seg02.anim
+      backendFilename: t2mgpt_generated_exact.bvh
+      metaJson: '{"model": "T2M-GPT", "pipeline": "exact_recover_from_ric_to_momask_bvh",
+        "prompt": "a person raises a hand and knocks", "seed": 772874621, "requested_fps":
+        20, "native_frame_count": 64, "native_joint_count": 22, "duration_seconds_request":
+        1.0}'
+      resolvedSeed: 772874621
+      qualityReport:
+        analysed: 0
+        analysedAtUtc: 
+        promptIntent: 0
+        sampledFrameCount: 0
+        footSkatingDistance: 0
+        motionJerk: 0
+        rootDrift: 0
+        groundPenetration: 0
+        normalizedFootSkatingDistance: 0
+        normalizedMotionJerk: 0
+        normalizedRootDrift: 0
+        normalizedGroundPenetration: 0
+        compositeScore: 0
+        qualityRank: 0
+      pathEditLockY: 1
+      pathEditKeys: []
+      postProcessingEnabled: 0
+      referenceClipAssetPath: 
+      referenceSourceClipAssetPath: 
+      referenceSourceLastWriteTicks: 0
+      processedClipAssetPath: 
+      postProcessedSourceLastWriteTicks: 0
+      postProcessedAtUtc: 
+      postProcessSettings:
+        enableRootSmoothing: 1
+        rootSmoothingWindow: 2
+        rootSmoothingBlend: 0.45
+        useGaussianSmoothing: 1
+        enableMotionSmoothing: 1
+        motionSmoothingWindow: 2
+        motionSmoothingBlend: 0.25
+        enableContactLocking: 1
+        contactLockFeet: 1
+        contactLockHands: 0
+        contactVelocityThreshold: 0.04
+        contactHeightThreshold: 0.08
+        contactMinDuration: 0.12
+        ikIterations: 6
+        enableGroundEnforcement: 1
+        groundPlaneY: 0
+        maxRootYDropFraction: 0.15
+      reviewedContactWindows: []
+      isEditResult: 0
+      sourceSessionId: 
+      sourceItemId: 
+      sourceClipAssetPath: 
+      editPrompt: 
+      editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
+      isCompositionResult: 1
+      compositionRole: segment
+      compositionSegmentId: 1
+      compositionSegmentType: Interaction
+      compositionSegmentModel: T2M-GPT
+      compositionAnchorStart: Door
+      compositionAnchorEnd: 
+      compositionAnchorStay: Door
+  - id: 20260425_185324_060_d7b3
+    generationName: motiongen_20260425_195315
+    prompt: a person walks up to the door and knocks on it
+    exportDirectory: L:\Coding\University\Dissertation\Dissertation Plugin Playground\MotionGenExports
+    mirrorDirectoryAssetPath: Assets/MotionGen/Generated/Mirrored/motiongen_20260425_195315_20260425_185324_060_d7b3
+    createdAtUtc: 2026-04-25T18:53:24.2003471Z
+    versionCount: 3
+    usedRandomSeed: 1
+    baseSeed: 0
+    isCompositionSession: 1
+    compositionSequenceSummary: The character approaches the door and knocks.
+    compositionStyleContext: neutral
+    compositionPlanJson: "{\n    \"sequenceSummary\": \"The character approaches
+      the door and knocks.\",\n    \"styleContext\": \"neutral\",\n    \"segments\":
+      [\n        {\n            \"id\": 0,\n            \"type\": 0,\n           
+      \"model\": 1,\n            \"prompt\": \"a person walks forward\",\n           
+      \"durationHintSeconds\": 2.0,\n            \"anchorStart\": \"\",\n           
+      \"anchorEnd\": \"Door\",\n            \"anchorStay\": \"\"\n        },\n       
+      {\n            \"id\": 1,\n            \"type\": 1,\n            \"model\":
+      0,\n            \"prompt\": \"a person raises a hand and knocks\",\n           
+      \"durationHintSeconds\": 1.0,\n            \"anchorStart\": \"Door\",\n           
+      \"anchorEnd\": \"\",\n            \"anchorStay\": \"Door\"\n        }\n   
+      ],\n    \"transitions\": [\n        {\n            \"afterSegmentId\": 0,\n           
+      \"prompt\": \"a person slows to a stop\",\n            \"durationHintSeconds\":
+      0.6000000238418579\n        }\n    ],\n    \"createdAnchors\": []\n}"
+    items:
+    - id: 2340a8c85c0142e890d4bb06c34826eb
+      displayName: motiongen_20260425_195315_composed
+      clipName: motiongen_20260425_195315_composed
+      externalBvhPath: 
+      mirroredBvhAssetPath: 
+      clipAssetPath: Assets/MotionGen/Generated/Mirrored/motiongen_20260425_195315_20260425_185324_060_d7b3/motiongen_20260425_195315_composed.anim
+      backendFilename: spatial_composed.anim
+      metaJson: '{"model":"Mixed: MoMask, T2M-GPT","pipeline":"unity_spatial_composition","prompt":"a
+        person walks up to the door and knocks on it","requested_fps":20,"native_frame_count":124,"native_joint_count":22,"composition_role":"composed","segment_count":2,"style_context":"neutral"}'
+      resolvedSeed: 0
+      qualityReport:
+        analysed: 0
+        analysedAtUtc: 
+        promptIntent: 0
+        sampledFrameCount: 0
+        footSkatingDistance: 0
+        motionJerk: 0
+        rootDrift: 0
+        groundPenetration: 0
+        normalizedFootSkatingDistance: 0
+        normalizedMotionJerk: 0
+        normalizedRootDrift: 0
+        normalizedGroundPenetration: 0
+        compositeScore: 0
+        qualityRank: 0
+      pathEditLockY: 1
+      pathEditKeys: []
+      postProcessingEnabled: 0
+      referenceClipAssetPath: 
+      referenceSourceClipAssetPath: 
+      referenceSourceLastWriteTicks: 0
+      processedClipAssetPath: 
+      postProcessedSourceLastWriteTicks: 0
+      postProcessedAtUtc: 
+      postProcessSettings:
+        enableRootSmoothing: 1
+        rootSmoothingWindow: 2
+        rootSmoothingBlend: 0.45
+        useGaussianSmoothing: 1
+        enableMotionSmoothing: 1
+        motionSmoothingWindow: 2
+        motionSmoothingBlend: 0.25
+        enableContactLocking: 1
+        contactLockFeet: 1
+        contactLockHands: 0
+        contactVelocityThreshold: 0.04
+        contactHeightThreshold: 0.08
+        contactMinDuration: 0.12
+        ikIterations: 6
+        enableGroundEnforcement: 1
+        groundPlaneY: 0
+        maxRootYDropFraction: 0.15
+      reviewedContactWindows: []
+      isEditResult: 0
+      sourceSessionId: 
+      sourceItemId: 
+      sourceClipAssetPath: 
+      editPrompt: 
+      editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
+      isCompositionResult: 1
+      compositionRole: composed
+      compositionSegmentId: -1
+      compositionSegmentType: 
+      compositionSegmentModel: 
+      compositionAnchorStart: 
+      compositionAnchorEnd: 
+      compositionAnchorStay: 
+    - id: 8153023b4d6e46d8a9a8883689451219
+      displayName: motiongen_20260425_195315_seg01
+      clipName: motiongen_20260425_195315_seg01
+      externalBvhPath: L:\Coding\University\Dissertation\Dissertation Plugin Playground\MotionGenExports\motiongen_20260425_195315_seg01.bvh
+      mirroredBvhAssetPath: Assets/MotionGen/Generated/Mirrored/motiongen_20260425_195315_20260425_185324_060_d7b3/motiongen_20260425_195315_seg01.bvh
+      clipAssetPath: Assets\MotionGen\Generated\Mirrored\motiongen_20260425_195315_20260425_185324_060_d7b3\motiongen_20260425_195315_seg01.anim
+      backendFilename: momask_generated.bvh
+      metaJson: '{"model": "MoMask", "pipeline": "momask_text_to_bvh", "prompt":
+        "a person walks forward", "seed": 1534839584, "requested_fps": 20, "native_fps":
+        20, "native_frame_count": 40, "native_joint_count": 22, "duration_seconds_request":
+        2.0, "checkpoints_dir": "L:\\Coding\\University\\Dissertation\\motion-backend\\models\\MoMask\\checkpoints",
+        "checkpoint_name": "t2m_nlayer8_nhead6_ld384_ff1024_cdp0.1_rvq6ns", "residual_checkpoint_name":
+        "tres_nlayer8_ld384_ff1024_rvq6ns_cdp0.2_sw"}'
+      resolvedSeed: 1534839584
+      qualityReport:
+        analysed: 0
+        analysedAtUtc: 
+        promptIntent: 0
+        sampledFrameCount: 0
+        footSkatingDistance: 0
+        motionJerk: 0
+        rootDrift: 0
+        groundPenetration: 0
+        normalizedFootSkatingDistance: 0
+        normalizedMotionJerk: 0
+        normalizedRootDrift: 0
+        normalizedGroundPenetration: 0
+        compositeScore: 0
+        qualityRank: 0
+      pathEditLockY: 1
+      pathEditKeys: []
+      postProcessingEnabled: 0
+      referenceClipAssetPath: 
+      referenceSourceClipAssetPath: 
+      referenceSourceLastWriteTicks: 0
+      processedClipAssetPath: 
+      postProcessedSourceLastWriteTicks: 0
+      postProcessedAtUtc: 
+      postProcessSettings:
+        enableRootSmoothing: 1
+        rootSmoothingWindow: 2
+        rootSmoothingBlend: 0.45
+        useGaussianSmoothing: 1
+        enableMotionSmoothing: 1
+        motionSmoothingWindow: 2
+        motionSmoothingBlend: 0.25
+        enableContactLocking: 1
+        contactLockFeet: 1
+        contactLockHands: 0
+        contactVelocityThreshold: 0.04
+        contactHeightThreshold: 0.08
+        contactMinDuration: 0.12
+        ikIterations: 6
+        enableGroundEnforcement: 1
+        groundPlaneY: 0
+        maxRootYDropFraction: 0.15
+      reviewedContactWindows: []
+      isEditResult: 0
+      sourceSessionId: 
+      sourceItemId: 
+      sourceClipAssetPath: 
+      editPrompt: 
+      editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
+      isCompositionResult: 1
+      compositionRole: segment
+      compositionSegmentId: 0
+      compositionSegmentType: Locomotion
+      compositionSegmentModel: MoMask
+      compositionAnchorStart: 
+      compositionAnchorEnd: Door
+      compositionAnchorStay: 
+    - id: bd95571b0988403abcb0718dd2b7e4cd
+      displayName: motiongen_20260425_195315_seg02
+      clipName: motiongen_20260425_195315_seg02
+      externalBvhPath: L:\Coding\University\Dissertation\Dissertation Plugin Playground\MotionGenExports\motiongen_20260425_195315_seg02.bvh
+      mirroredBvhAssetPath: Assets/MotionGen/Generated/Mirrored/motiongen_20260425_195315_20260425_185324_060_d7b3/motiongen_20260425_195315_seg02.bvh
+      clipAssetPath: Assets\MotionGen\Generated\Mirrored\motiongen_20260425_195315_20260425_185324_060_d7b3\motiongen_20260425_195315_seg02.anim
+      backendFilename: t2mgpt_generated_exact.bvh
+      metaJson: '{"model": "T2M-GPT", "pipeline": "exact_recover_from_ric_to_momask_bvh",
+        "prompt": "a person raises a hand and knocks", "seed": 364709911, "requested_fps":
+        20, "native_frame_count": 72, "native_joint_count": 22, "duration_seconds_request":
+        1.0}'
+      resolvedSeed: 364709911
+      qualityReport:
+        analysed: 0
+        analysedAtUtc: 
+        promptIntent: 0
+        sampledFrameCount: 0
+        footSkatingDistance: 0
+        motionJerk: 0
+        rootDrift: 0
+        groundPenetration: 0
+        normalizedFootSkatingDistance: 0
+        normalizedMotionJerk: 0
+        normalizedRootDrift: 0
+        normalizedGroundPenetration: 0
+        compositeScore: 0
+        qualityRank: 0
+      pathEditLockY: 1
+      pathEditKeys: []
+      postProcessingEnabled: 0
+      referenceClipAssetPath: 
+      referenceSourceClipAssetPath: 
+      referenceSourceLastWriteTicks: 0
+      processedClipAssetPath: 
+      postProcessedSourceLastWriteTicks: 0
+      postProcessedAtUtc: 
+      postProcessSettings:
+        enableRootSmoothing: 1
+        rootSmoothingWindow: 2
+        rootSmoothingBlend: 0.45
+        useGaussianSmoothing: 1
+        enableMotionSmoothing: 1
+        motionSmoothingWindow: 2
+        motionSmoothingBlend: 0.25
+        enableContactLocking: 1
+        contactLockFeet: 1
+        contactLockHands: 0
+        contactVelocityThreshold: 0.04
+        contactHeightThreshold: 0.08
+        contactMinDuration: 0.12
+        ikIterations: 6
+        enableGroundEnforcement: 1
+        groundPlaneY: 0
+        maxRootYDropFraction: 0.15
+      reviewedContactWindows: []
+      isEditResult: 0
+      sourceSessionId: 
+      sourceItemId: 
+      sourceClipAssetPath: 
+      editPrompt: 
+      editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
+      isCompositionResult: 1
+      compositionRole: segment
+      compositionSegmentId: 1
+      compositionSegmentType: Interaction
+      compositionSegmentModel: T2M-GPT
+      compositionAnchorStart: Door
+      compositionAnchorEnd: 
+      compositionAnchorStay: Door
+  - id: 20260425_185123_329_508e
+    generationName: motiongen_20260425_195114
+    prompt: a person walks up to the door and knocks on it
+    exportDirectory: L:\Coding\University\Dissertation\Dissertation Plugin Playground\MotionGenExports
+    mirrorDirectoryAssetPath: Assets/MotionGen/Generated/Mirrored/motiongen_20260425_195114_20260425_185123_329_508e
+    createdAtUtc: 2026-04-25T18:51:23.4728551Z
+    versionCount: 3
+    usedRandomSeed: 1
+    baseSeed: 0
+    isCompositionSession: 1
+    compositionSequenceSummary: The character approaches the door and knocks.
+    compositionStyleContext: neutral
+    compositionPlanJson: "{\n    \"sequenceSummary\": \"The character approaches
+      the door and knocks.\",\n    \"styleContext\": \"neutral\",\n    \"segments\":
+      [\n        {\n            \"id\": 0,\n            \"type\": 0,\n           
+      \"model\": 1,\n            \"prompt\": \"a person walks forward\",\n           
+      \"durationHintSeconds\": 3.0,\n            \"anchorStart\": \"\",\n           
+      \"anchorEnd\": \"Wood_Door\",\n            \"anchorStay\": \"\"\n        },\n       
+      {\n            \"id\": 1,\n            \"type\": 1,\n            \"model\":
+      0,\n            \"prompt\": \"a person raises a hand and knocks\",\n           
+      \"durationHintSeconds\": 2.0,\n            \"anchorStart\": \"\",\n           
+      \"anchorEnd\": \"\",\n            \"anchorStay\": \"Wood_Door\"\n        }\n   
+      ],\n    \"transitions\": [\n        {\n            \"afterSegmentId\": 0,\n           
+      \"prompt\": \"a person slows to a stop\",\n            \"durationHintSeconds\":
+      0.6000000238418579\n        }\n    ],\n    \"createdAnchors\": []\n}"
+    items:
+    - id: 516763115e9541218db81d50d321b05e
+      displayName: motiongen_20260425_195114_composed
+      clipName: motiongen_20260425_195114_composed
+      externalBvhPath: 
+      mirroredBvhAssetPath: 
+      clipAssetPath: Assets/MotionGen/Generated/Mirrored/motiongen_20260425_195114_20260425_185123_329_508e/motiongen_20260425_195114_composed.anim
+      backendFilename: spatial_composed.anim
+      metaJson: '{"model":"Mixed: MoMask, T2M-GPT","pipeline":"unity_spatial_composition","prompt":"a
+        person walks up to the door and knocks on it","requested_fps":20,"native_frame_count":148,"native_joint_count":22,"composition_role":"composed","segment_count":2,"style_context":"neutral"}'
+      resolvedSeed: 0
+      qualityReport:
+        analysed: 0
+        analysedAtUtc: 
+        promptIntent: 0
+        sampledFrameCount: 0
+        footSkatingDistance: 0
+        motionJerk: 0
+        rootDrift: 0
+        groundPenetration: 0
+        normalizedFootSkatingDistance: 0
+        normalizedMotionJerk: 0
+        normalizedRootDrift: 0
+        normalizedGroundPenetration: 0
+        compositeScore: 0
+        qualityRank: 0
+      pathEditLockY: 1
+      pathEditKeys: []
+      postProcessingEnabled: 0
+      referenceClipAssetPath: 
+      referenceSourceClipAssetPath: 
+      referenceSourceLastWriteTicks: 0
+      processedClipAssetPath: 
+      postProcessedSourceLastWriteTicks: 0
+      postProcessedAtUtc: 
+      postProcessSettings:
+        enableRootSmoothing: 1
+        rootSmoothingWindow: 2
+        rootSmoothingBlend: 0.45
+        useGaussianSmoothing: 1
+        enableMotionSmoothing: 1
+        motionSmoothingWindow: 2
+        motionSmoothingBlend: 0.25
+        enableContactLocking: 1
+        contactLockFeet: 1
+        contactLockHands: 0
+        contactVelocityThreshold: 0.04
+        contactHeightThreshold: 0.08
+        contactMinDuration: 0.12
+        ikIterations: 6
+        enableGroundEnforcement: 1
+        groundPlaneY: 0
+        maxRootYDropFraction: 0.15
+      reviewedContactWindows: []
+      isEditResult: 0
+      sourceSessionId: 
+      sourceItemId: 
+      sourceClipAssetPath: 
+      editPrompt: 
+      editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
+      isCompositionResult: 1
+      compositionRole: composed
+      compositionSegmentId: -1
+      compositionSegmentType: 
+      compositionSegmentModel: 
+      compositionAnchorStart: 
+      compositionAnchorEnd: 
+      compositionAnchorStay: 
+    - id: 49b846bc1dab4fbdacb809032b581e4e
+      displayName: motiongen_20260425_195114_seg01
+      clipName: motiongen_20260425_195114_seg01
+      externalBvhPath: L:\Coding\University\Dissertation\Dissertation Plugin Playground\MotionGenExports\motiongen_20260425_195114_seg01.bvh
+      mirroredBvhAssetPath: Assets/MotionGen/Generated/Mirrored/motiongen_20260425_195114_20260425_185123_329_508e/motiongen_20260425_195114_seg01.bvh
+      clipAssetPath: Assets\MotionGen\Generated\Mirrored\motiongen_20260425_195114_20260425_185123_329_508e\motiongen_20260425_195114_seg01.anim
+      backendFilename: momask_generated.bvh
+      metaJson: '{"model": "MoMask", "pipeline": "momask_text_to_bvh", "prompt":
+        "a person walks forward", "seed": 1319727510, "requested_fps": 20, "native_fps":
+        20, "native_frame_count": 60, "native_joint_count": 22, "duration_seconds_request":
+        3.0, "checkpoints_dir": "L:\\Coding\\University\\Dissertation\\motion-backend\\models\\MoMask\\checkpoints",
+        "checkpoint_name": "t2m_nlayer8_nhead6_ld384_ff1024_cdp0.1_rvq6ns", "residual_checkpoint_name":
+        "tres_nlayer8_ld384_ff1024_rvq6ns_cdp0.2_sw"}'
+      resolvedSeed: 1319727510
+      qualityReport:
+        analysed: 0
+        analysedAtUtc: 
+        promptIntent: 0
+        sampledFrameCount: 0
+        footSkatingDistance: 0
+        motionJerk: 0
+        rootDrift: 0
+        groundPenetration: 0
+        normalizedFootSkatingDistance: 0
+        normalizedMotionJerk: 0
+        normalizedRootDrift: 0
+        normalizedGroundPenetration: 0
+        compositeScore: 0
+        qualityRank: 0
+      pathEditLockY: 1
+      pathEditKeys: []
+      postProcessingEnabled: 0
+      referenceClipAssetPath: 
+      referenceSourceClipAssetPath: 
+      referenceSourceLastWriteTicks: 0
+      processedClipAssetPath: 
+      postProcessedSourceLastWriteTicks: 0
+      postProcessedAtUtc: 
+      postProcessSettings:
+        enableRootSmoothing: 1
+        rootSmoothingWindow: 2
+        rootSmoothingBlend: 0.45
+        useGaussianSmoothing: 1
+        enableMotionSmoothing: 1
+        motionSmoothingWindow: 2
+        motionSmoothingBlend: 0.25
+        enableContactLocking: 1
+        contactLockFeet: 1
+        contactLockHands: 0
+        contactVelocityThreshold: 0.04
+        contactHeightThreshold: 0.08
+        contactMinDuration: 0.12
+        ikIterations: 6
+        enableGroundEnforcement: 1
+        groundPlaneY: 0
+        maxRootYDropFraction: 0.15
+      reviewedContactWindows: []
+      isEditResult: 0
+      sourceSessionId: 
+      sourceItemId: 
+      sourceClipAssetPath: 
+      editPrompt: 
+      editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
+      isCompositionResult: 1
+      compositionRole: segment
+      compositionSegmentId: 0
+      compositionSegmentType: Locomotion
+      compositionSegmentModel: MoMask
+      compositionAnchorStart: 
+      compositionAnchorEnd: Wood_Door
+      compositionAnchorStay: 
+    - id: d3f20276973144a78978e51a4379a29f
+      displayName: motiongen_20260425_195114_seg02
+      clipName: motiongen_20260425_195114_seg02
+      externalBvhPath: L:\Coding\University\Dissertation\Dissertation Plugin Playground\MotionGenExports\motiongen_20260425_195114_seg02.bvh
+      mirroredBvhAssetPath: Assets/MotionGen/Generated/Mirrored/motiongen_20260425_195114_20260425_185123_329_508e/motiongen_20260425_195114_seg02.bvh
+      clipAssetPath: Assets\MotionGen\Generated\Mirrored\motiongen_20260425_195114_20260425_185123_329_508e\motiongen_20260425_195114_seg02.anim
+      backendFilename: t2mgpt_generated_exact.bvh
+      metaJson: '{"model": "T2M-GPT", "pipeline": "exact_recover_from_ric_to_momask_bvh",
+        "prompt": "a person raises a hand and knocks", "seed": 1851091410, "requested_fps":
+        20, "native_frame_count": 76, "native_joint_count": 22, "duration_seconds_request":
+        2.0}'
+      resolvedSeed: 1851091410
+      qualityReport:
+        analysed: 0
+        analysedAtUtc: 
+        promptIntent: 0
+        sampledFrameCount: 0
+        footSkatingDistance: 0
+        motionJerk: 0
+        rootDrift: 0
+        groundPenetration: 0
+        normalizedFootSkatingDistance: 0
+        normalizedMotionJerk: 0
+        normalizedRootDrift: 0
+        normalizedGroundPenetration: 0
+        compositeScore: 0
+        qualityRank: 0
+      pathEditLockY: 1
+      pathEditKeys: []
+      postProcessingEnabled: 0
+      referenceClipAssetPath: 
+      referenceSourceClipAssetPath: 
+      referenceSourceLastWriteTicks: 0
+      processedClipAssetPath: 
+      postProcessedSourceLastWriteTicks: 0
+      postProcessedAtUtc: 
+      postProcessSettings:
+        enableRootSmoothing: 1
+        rootSmoothingWindow: 2
+        rootSmoothingBlend: 0.45
+        useGaussianSmoothing: 1
+        enableMotionSmoothing: 1
+        motionSmoothingWindow: 2
+        motionSmoothingBlend: 0.25
+        enableContactLocking: 1
+        contactLockFeet: 1
+        contactLockHands: 0
+        contactVelocityThreshold: 0.04
+        contactHeightThreshold: 0.08
+        contactMinDuration: 0.12
+        ikIterations: 6
+        enableGroundEnforcement: 1
+        groundPlaneY: 0
+        maxRootYDropFraction: 0.15
+      reviewedContactWindows: []
+      isEditResult: 0
+      sourceSessionId: 
+      sourceItemId: 
+      sourceClipAssetPath: 
+      editPrompt: 
+      editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
+      isCompositionResult: 1
+      compositionRole: segment
+      compositionSegmentId: 1
+      compositionSegmentType: Interaction
+      compositionSegmentModel: T2M-GPT
+      compositionAnchorStart: 
+      compositionAnchorEnd: 
+      compositionAnchorStay: Wood_Door
+  - id: 20260425_184746_373_9ff1
+    generationName: motiongen_20260425_194733
+    prompt: a person walks forward, waves with their right hand, then does a forward
+      roll
+    exportDirectory: L:\Coding\University\Dissertation\Dissertation Plugin Playground\MotionGenExports
+    mirrorDirectoryAssetPath: Assets/MotionGen/Generated/Mirrored/motiongen_20260425_194733_20260425_184746_373_9ff1
+    createdAtUtc: 2026-04-25T18:47:46.5176487Z
+    versionCount: 4
+    usedRandomSeed: 1
+    baseSeed: 0
+    isCompositionSession: 1
+    compositionSequenceSummary: A person walks forward, waves with their right hand,
+      and then performs a forward roll.
+    compositionStyleContext: neutral
+    compositionPlanJson: "{\n    \"sequenceSummary\": \"A person walks forward, waves
+      with their right hand, and then performs a forward roll.\",\n    \"styleContext\":
+      \"neutral\",\n    \"segments\": [\n        {\n            \"id\": 0,\n           
+      \"type\": 0,\n            \"model\": 1,\n            \"prompt\": \"a person
+      walks forward\",\n            \"durationHintSeconds\": 3.0,\n            \"anchorStart\":
+      \"\",\n            \"anchorEnd\": \"\",\n            \"anchorStay\": \"\"\n       
+      },\n        {\n            \"id\": 1,\n            \"type\": 1,\n           
+      \"model\": 1,\n            \"prompt\": \"a person waves with their right hand\",\n           
+      \"durationHintSeconds\": 1.0,\n            \"anchorStart\": \"\",\n           
+      \"anchorEnd\": \"\",\n            \"anchorStay\": \"\"\n        },\n       
+      {\n            \"id\": 2,\n            \"type\": 1,\n            \"model\":
+      0,\n            \"prompt\": \"a person does a forward roll\",\n           
+      \"durationHintSeconds\": 2.0,\n            \"anchorStart\": \"\",\n           
+      \"anchorEnd\": \"\",\n            \"anchorStay\": \"\"\n        }\n    ],\n   
+      \"transitions\": [\n        {\n            \"afterSegmentId\": 0,\n           
+      \"prompt\": \"a person slows to a stop\",\n            \"durationHintSeconds\":
+      0.6000000238418579\n        },\n        {\n            \"afterSegmentId\":
+      1,\n            \"prompt\": \"a person prepares for the roll\",\n           
+      \"durationHintSeconds\": 0.5\n        }\n    ],\n    \"createdAnchors\": []\n}"
+    items:
+    - id: ce3070b34d9c4f0babce5181524177a7
+      displayName: motiongen_20260425_194733_composed
+      clipName: motiongen_20260425_194733_composed
+      externalBvhPath: 
+      mirroredBvhAssetPath: 
+      clipAssetPath: Assets/MotionGen/Generated/Mirrored/motiongen_20260425_194733_20260425_184746_373_9ff1/motiongen_20260425_194733_composed.anim
+      backendFilename: spatial_composed.anim
+      metaJson: '{"model":"Mixed: MoMask, T2M-GPT","pipeline":"unity_spatial_composition","prompt":"a
+        person walks forward, waves with their right hand, then does a forward roll","requested_fps":20,"native_frame_count":154,"native_joint_count":22,"composition_role":"composed","segment_count":3,"style_context":"neutral"}'
+      resolvedSeed: 0
+      qualityReport:
+        analysed: 0
+        analysedAtUtc: 
+        promptIntent: 0
+        sampledFrameCount: 0
+        footSkatingDistance: 0
+        motionJerk: 0
+        rootDrift: 0
+        groundPenetration: 0
+        normalizedFootSkatingDistance: 0
+        normalizedMotionJerk: 0
+        normalizedRootDrift: 0
+        normalizedGroundPenetration: 0
+        compositeScore: 0
+        qualityRank: 0
+      pathEditLockY: 1
+      pathEditKeys: []
+      postProcessingEnabled: 0
+      referenceClipAssetPath: 
+      referenceSourceClipAssetPath: 
+      referenceSourceLastWriteTicks: 0
+      processedClipAssetPath: 
+      postProcessedSourceLastWriteTicks: 0
+      postProcessedAtUtc: 
+      postProcessSettings:
+        enableRootSmoothing: 1
+        rootSmoothingWindow: 2
+        rootSmoothingBlend: 0.45
+        useGaussianSmoothing: 1
+        enableMotionSmoothing: 1
+        motionSmoothingWindow: 2
+        motionSmoothingBlend: 0.25
+        enableContactLocking: 1
+        contactLockFeet: 1
+        contactLockHands: 0
+        contactVelocityThreshold: 0.04
+        contactHeightThreshold: 0.08
+        contactMinDuration: 0.12
+        ikIterations: 6
+        enableGroundEnforcement: 1
+        groundPlaneY: 0
+        maxRootYDropFraction: 0.15
+      reviewedContactWindows: []
+      isEditResult: 0
+      sourceSessionId: 
+      sourceItemId: 
+      sourceClipAssetPath: 
+      editPrompt: 
+      editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
+      isCompositionResult: 1
+      compositionRole: composed
+      compositionSegmentId: -1
+      compositionSegmentType: 
+      compositionSegmentModel: 
+      compositionAnchorStart: 
+      compositionAnchorEnd: 
+      compositionAnchorStay: 
+    - id: da74ed7bdba14410bc6b0b3bbe75bd7b
+      displayName: motiongen_20260425_194733_seg01
+      clipName: motiongen_20260425_194733_seg01
+      externalBvhPath: L:\Coding\University\Dissertation\Dissertation Plugin Playground\MotionGenExports\motiongen_20260425_194733_seg01.bvh
+      mirroredBvhAssetPath: Assets/MotionGen/Generated/Mirrored/motiongen_20260425_194733_20260425_184746_373_9ff1/motiongen_20260425_194733_seg01.bvh
+      clipAssetPath: Assets\MotionGen\Generated\Mirrored\motiongen_20260425_194733_20260425_184746_373_9ff1\motiongen_20260425_194733_seg01.anim
+      backendFilename: momask_generated.bvh
+      metaJson: '{"model": "MoMask", "pipeline": "momask_text_to_bvh", "prompt":
+        "a person walks forward", "seed": 974681834, "requested_fps": 20, "native_fps":
+        20, "native_frame_count": 60, "native_joint_count": 22, "duration_seconds_request":
+        3.0, "checkpoints_dir": "L:\\Coding\\University\\Dissertation\\motion-backend\\models\\MoMask\\checkpoints",
+        "checkpoint_name": "t2m_nlayer8_nhead6_ld384_ff1024_cdp0.1_rvq6ns", "residual_checkpoint_name":
+        "tres_nlayer8_ld384_ff1024_rvq6ns_cdp0.2_sw"}'
+      resolvedSeed: 974681834
+      qualityReport:
+        analysed: 0
+        analysedAtUtc: 
+        promptIntent: 0
+        sampledFrameCount: 0
+        footSkatingDistance: 0
+        motionJerk: 0
+        rootDrift: 0
+        groundPenetration: 0
+        normalizedFootSkatingDistance: 0
+        normalizedMotionJerk: 0
+        normalizedRootDrift: 0
+        normalizedGroundPenetration: 0
+        compositeScore: 0
+        qualityRank: 0
+      pathEditLockY: 1
+      pathEditKeys: []
+      postProcessingEnabled: 0
+      referenceClipAssetPath: 
+      referenceSourceClipAssetPath: 
+      referenceSourceLastWriteTicks: 0
+      processedClipAssetPath: 
+      postProcessedSourceLastWriteTicks: 0
+      postProcessedAtUtc: 
+      postProcessSettings:
+        enableRootSmoothing: 1
+        rootSmoothingWindow: 2
+        rootSmoothingBlend: 0.45
+        useGaussianSmoothing: 1
+        enableMotionSmoothing: 1
+        motionSmoothingWindow: 2
+        motionSmoothingBlend: 0.25
+        enableContactLocking: 1
+        contactLockFeet: 1
+        contactLockHands: 0
+        contactVelocityThreshold: 0.04
+        contactHeightThreshold: 0.08
+        contactMinDuration: 0.12
+        ikIterations: 6
+        enableGroundEnforcement: 1
+        groundPlaneY: 0
+        maxRootYDropFraction: 0.15
+      reviewedContactWindows: []
+      isEditResult: 0
+      sourceSessionId: 
+      sourceItemId: 
+      sourceClipAssetPath: 
+      editPrompt: 
+      editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
+      isCompositionResult: 1
+      compositionRole: segment
+      compositionSegmentId: 0
+      compositionSegmentType: Locomotion
+      compositionSegmentModel: MoMask
+      compositionAnchorStart: 
+      compositionAnchorEnd: 
+      compositionAnchorStay: 
+    - id: 29b312ca2d1040798774046fb330b2fe
+      displayName: motiongen_20260425_194733_seg02
+      clipName: motiongen_20260425_194733_seg02
+      externalBvhPath: L:\Coding\University\Dissertation\Dissertation Plugin Playground\MotionGenExports\motiongen_20260425_194733_seg02.bvh
+      mirroredBvhAssetPath: Assets/MotionGen/Generated/Mirrored/motiongen_20260425_194733_20260425_184746_373_9ff1/motiongen_20260425_194733_seg02.bvh
+      clipAssetPath: Assets\MotionGen\Generated\Mirrored\motiongen_20260425_194733_20260425_184746_373_9ff1\motiongen_20260425_194733_seg02.anim
+      backendFilename: momask_generated.bvh
+      metaJson: '{"model": "MoMask", "pipeline": "momask_text_to_bvh", "prompt":
+        "a person waves with their right hand", "seed": 1000111794, "requested_fps":
+        20, "native_fps": 20, "native_frame_count": 20, "native_joint_count": 22,
+        "duration_seconds_request": 1.0, "checkpoints_dir": "L:\\Coding\\University\\Dissertation\\motion-backend\\models\\MoMask\\checkpoints",
+        "checkpoint_name": "t2m_nlayer8_nhead6_ld384_ff1024_cdp0.1_rvq6ns", "residual_checkpoint_name":
+        "tres_nlayer8_ld384_ff1024_rvq6ns_cdp0.2_sw"}'
+      resolvedSeed: 1000111794
+      qualityReport:
+        analysed: 0
+        analysedAtUtc: 
+        promptIntent: 0
+        sampledFrameCount: 0
+        footSkatingDistance: 0
+        motionJerk: 0
+        rootDrift: 0
+        groundPenetration: 0
+        normalizedFootSkatingDistance: 0
+        normalizedMotionJerk: 0
+        normalizedRootDrift: 0
+        normalizedGroundPenetration: 0
+        compositeScore: 0
+        qualityRank: 0
+      pathEditLockY: 1
+      pathEditKeys: []
+      postProcessingEnabled: 0
+      referenceClipAssetPath: 
+      referenceSourceClipAssetPath: 
+      referenceSourceLastWriteTicks: 0
+      processedClipAssetPath: 
+      postProcessedSourceLastWriteTicks: 0
+      postProcessedAtUtc: 
+      postProcessSettings:
+        enableRootSmoothing: 1
+        rootSmoothingWindow: 2
+        rootSmoothingBlend: 0.45
+        useGaussianSmoothing: 1
+        enableMotionSmoothing: 1
+        motionSmoothingWindow: 2
+        motionSmoothingBlend: 0.25
+        enableContactLocking: 1
+        contactLockFeet: 1
+        contactLockHands: 0
+        contactVelocityThreshold: 0.04
+        contactHeightThreshold: 0.08
+        contactMinDuration: 0.12
+        ikIterations: 6
+        enableGroundEnforcement: 1
+        groundPlaneY: 0
+        maxRootYDropFraction: 0.15
+      reviewedContactWindows: []
+      isEditResult: 0
+      sourceSessionId: 
+      sourceItemId: 
+      sourceClipAssetPath: 
+      editPrompt: 
+      editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
+      isCompositionResult: 1
+      compositionRole: segment
+      compositionSegmentId: 1
+      compositionSegmentType: Interaction
+      compositionSegmentModel: MoMask
+      compositionAnchorStart: 
+      compositionAnchorEnd: 
+      compositionAnchorStay: 
+    - id: 6b38cc801849408d8d65a35a83322224
+      displayName: motiongen_20260425_194733_seg03
+      clipName: motiongen_20260425_194733_seg03
+      externalBvhPath: L:\Coding\University\Dissertation\Dissertation Plugin Playground\MotionGenExports\motiongen_20260425_194733_seg03.bvh
+      mirroredBvhAssetPath: Assets/MotionGen/Generated/Mirrored/motiongen_20260425_194733_20260425_184746_373_9ff1/motiongen_20260425_194733_seg03.bvh
+      clipAssetPath: Assets\MotionGen\Generated\Mirrored\motiongen_20260425_194733_20260425_184746_373_9ff1\motiongen_20260425_194733_seg03.anim
+      backendFilename: t2mgpt_generated_exact.bvh
+      metaJson: '{"model": "T2M-GPT", "pipeline": "exact_recover_from_ric_to_momask_bvh",
+        "prompt": "a person does a forward roll", "seed": 2130246194, "requested_fps":
+        20, "native_frame_count": 52, "native_joint_count": 22, "duration_seconds_request":
+        2.0}'
+      resolvedSeed: 2130246194
+      qualityReport:
+        analysed: 0
+        analysedAtUtc: 
+        promptIntent: 0
+        sampledFrameCount: 0
+        footSkatingDistance: 0
+        motionJerk: 0
+        rootDrift: 0
+        groundPenetration: 0
+        normalizedFootSkatingDistance: 0
+        normalizedMotionJerk: 0
+        normalizedRootDrift: 0
+        normalizedGroundPenetration: 0
+        compositeScore: 0
+        qualityRank: 0
+      pathEditLockY: 1
+      pathEditKeys: []
+      postProcessingEnabled: 0
+      referenceClipAssetPath: 
+      referenceSourceClipAssetPath: 
+      referenceSourceLastWriteTicks: 0
+      processedClipAssetPath: 
+      postProcessedSourceLastWriteTicks: 0
+      postProcessedAtUtc: 
+      postProcessSettings:
+        enableRootSmoothing: 1
+        rootSmoothingWindow: 2
+        rootSmoothingBlend: 0.45
+        useGaussianSmoothing: 1
+        enableMotionSmoothing: 1
+        motionSmoothingWindow: 2
+        motionSmoothingBlend: 0.25
+        enableContactLocking: 1
+        contactLockFeet: 1
+        contactLockHands: 0
+        contactVelocityThreshold: 0.04
+        contactHeightThreshold: 0.08
+        contactMinDuration: 0.12
+        ikIterations: 6
+        enableGroundEnforcement: 1
+        groundPlaneY: 0
+        maxRootYDropFraction: 0.15
+      reviewedContactWindows: []
+      isEditResult: 0
+      sourceSessionId: 
+      sourceItemId: 
+      sourceClipAssetPath: 
+      editPrompt: 
+      editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
+      isCompositionResult: 1
+      compositionRole: segment
+      compositionSegmentId: 2
+      compositionSegmentType: Interaction
+      compositionSegmentModel: T2M-GPT
+      compositionAnchorStart: 
+      compositionAnchorEnd: 
+      compositionAnchorStay: 
+  - id: 20260425_184445_815_e571
+    generationName: motiongen_20260425_194417
+    prompt: a person walks forward
+    exportDirectory: L:\Coding\University\Dissertation\Dissertation Plugin Playground\MotionGenExports
+    mirrorDirectoryAssetPath: Assets/MotionGen/Generated/Mirrored/motiongen_20260425_194417_20260425_184445_815_e571
+    createdAtUtc: 2026-04-25T18:44:45.9690766Z
+    versionCount: 3
+    usedRandomSeed: 1
+    baseSeed: 0
+    isCompositionSession: 0
+    compositionSequenceSummary: 
+    compositionStyleContext: 
+    compositionPlanJson: 
+    items:
+    - id: 99096ecd66dc43ae95e2ce34edc611eb
+      displayName: motiongen_20260425_194417_v003
+      clipName: motiongen_20260425_194417_v003
+      externalBvhPath: L:\Coding\University\Dissertation\Dissertation Plugin Playground\MotionGenExports\motiongen_20260425_194417_v003.bvh
+      mirroredBvhAssetPath: Assets/MotionGen/Generated/Mirrored/motiongen_20260425_194417_20260425_184445_815_e571/motiongen_20260425_194417_v003.bvh
+      clipAssetPath: Assets\MotionGen\Generated\Mirrored\motiongen_20260425_194417_20260425_184445_815_e571\motiongen_20260425_194417_v003.anim
+      backendFilename: t2mgpt_generated_exact_v003_s1792952068.bvh
+      metaJson: '{"model": "T2M-GPT", "pipeline": "exact_recover_from_ric_to_momask_bvh",
+        "prompt": "a person walks forward", "seed": 1792952068, "requested_fps":
+        20, "native_frame_count": 136, "native_joint_count": 22, "duration_seconds_request":
+        2.0, "batch_index": 2, "batch_count": 3, "resolved_seed": 1792952068, "seed_mode":
+        "random"}'
+      resolvedSeed: 1792952068
+      qualityReport:
+        analysed: 1
+        analysedAtUtc: 2026-04-25T18:45:33.6730031Z
+        promptIntent: 1
+        sampledFrameCount: 136
+        footSkatingDistance: 0.089214675
+        motionJerk: 42.650818
+        rootDrift: 0.046509825
+        groundPenetration: 1
+        normalizedFootSkatingDistance: 0
+        normalizedMotionJerk: 0
+        normalizedRootDrift: 1
+        normalizedGroundPenetration: 1
+        compositeScore: 0.4
+        qualityRank: 1
+      pathEditLockY: 1
+      pathEditKeys: []
+      postProcessingEnabled: 0
+      referenceClipAssetPath: 
+      referenceSourceClipAssetPath: 
+      referenceSourceLastWriteTicks: 0
+      processedClipAssetPath: 
+      postProcessedSourceLastWriteTicks: 0
+      postProcessedAtUtc: 
+      postProcessSettings:
+        enableRootSmoothing: 1
+        rootSmoothingWindow: 2
+        rootSmoothingBlend: 0.45
+        useGaussianSmoothing: 1
+        enableMotionSmoothing: 1
+        motionSmoothingWindow: 2
+        motionSmoothingBlend: 0.25
+        enableContactLocking: 1
+        contactLockFeet: 1
+        contactLockHands: 0
+        contactVelocityThreshold: 0.04
+        contactHeightThreshold: 0.08
+        contactMinDuration: 0.12
+        ikIterations: 6
+        enableGroundEnforcement: 1
+        groundPlaneY: 0
+        maxRootYDropFraction: 0.15
+      reviewedContactWindows: []
+      isEditResult: 0
+      sourceSessionId: 
+      sourceItemId: 
+      sourceClipAssetPath: 
+      editPrompt: 
+      editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
+      isCompositionResult: 0
+      compositionRole: 
+      compositionSegmentId: -1
+      compositionSegmentType: 
+      compositionSegmentModel: 
+      compositionAnchorStart: 
+      compositionAnchorEnd: 
+      compositionAnchorStay: 
+    - id: 23e6ce126bfc46c18ffcf745a0929c60
+      displayName: motiongen_20260425_194417_v002
+      clipName: motiongen_20260425_194417_v002
+      externalBvhPath: L:\Coding\University\Dissertation\Dissertation Plugin Playground\MotionGenExports\motiongen_20260425_194417_v002.bvh
+      mirroredBvhAssetPath: Assets/MotionGen/Generated/Mirrored/motiongen_20260425_194417_20260425_184445_815_e571/motiongen_20260425_194417_v002.bvh
+      clipAssetPath: Assets\MotionGen\Generated\Mirrored\motiongen_20260425_194417_20260425_184445_815_e571\motiongen_20260425_194417_v002.anim
+      backendFilename: t2mgpt_generated_exact_v002_s1934054013.bvh
+      metaJson: '{"model": "T2M-GPT", "pipeline": "exact_recover_from_ric_to_momask_bvh",
+        "prompt": "a person walks forward", "seed": 1934054013, "requested_fps":
+        20, "native_frame_count": 112, "native_joint_count": 22, "duration_seconds_request":
+        2.0, "batch_index": 1, "batch_count": 3, "resolved_seed": 1934054013, "seed_mode":
+        "random"}'
+      resolvedSeed: 1934054013
+      qualityReport:
+        analysed: 1
+        analysedAtUtc: 2026-04-25T18:45:33.5305999Z
+        promptIntent: 1
+        sampledFrameCount: 112
+        footSkatingDistance: 0.15717182
+        motionJerk: 70.031944
+        rootDrift: 0.022925159
+        groundPenetration: 0.96428573
+        normalizedFootSkatingDistance: 0.57853985
+        normalizedMotionJerk: 0.3785534
+        normalizedRootDrift: 0.25841105
+        normalizedGroundPenetration: 0.8142858
+        compositeScore: 0.48387292
+        qualityRank: 2
+      pathEditLockY: 1
+      pathEditKeys: []
+      postProcessingEnabled: 0
+      referenceClipAssetPath: 
+      referenceSourceClipAssetPath: 
+      referenceSourceLastWriteTicks: 0
+      processedClipAssetPath: 
+      postProcessedSourceLastWriteTicks: 0
+      postProcessedAtUtc: 
+      postProcessSettings:
+        enableRootSmoothing: 1
+        rootSmoothingWindow: 2
+        rootSmoothingBlend: 0.45
+        useGaussianSmoothing: 1
+        enableMotionSmoothing: 1
+        motionSmoothingWindow: 2
+        motionSmoothingBlend: 0.25
+        enableContactLocking: 1
+        contactLockFeet: 1
+        contactLockHands: 0
+        contactVelocityThreshold: 0.04
+        contactHeightThreshold: 0.08
+        contactMinDuration: 0.12
+        ikIterations: 6
+        enableGroundEnforcement: 1
+        groundPlaneY: 0
+        maxRootYDropFraction: 0.15
+      reviewedContactWindows: []
+      isEditResult: 0
+      sourceSessionId: 
+      sourceItemId: 
+      sourceClipAssetPath: 
+      editPrompt: 
+      editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
+      isCompositionResult: 0
+      compositionRole: 
+      compositionSegmentId: -1
+      compositionSegmentType: 
+      compositionSegmentModel: 
+      compositionAnchorStart: 
+      compositionAnchorEnd: 
+      compositionAnchorStay: 
+    - id: c321206cf74445a3a0fa4b5e9c4ad44d
+      displayName: motiongen_20260425_194417_v001
+      clipName: motiongen_20260425_194417_v001
+      externalBvhPath: L:\Coding\University\Dissertation\Dissertation Plugin Playground\MotionGenExports\motiongen_20260425_194417_v001.bvh
+      mirroredBvhAssetPath: Assets/MotionGen/Generated/Mirrored/motiongen_20260425_194417_20260425_184445_815_e571/motiongen_20260425_194417_v001.bvh
+      clipAssetPath: Assets\MotionGen\Generated\Mirrored\motiongen_20260425_194417_20260425_184445_815_e571\motiongen_20260425_194417_v001.anim
+      backendFilename: t2mgpt_generated_exact_v001_s1675872506.bvh
+      metaJson: '{"model": "T2M-GPT", "pipeline": "exact_recover_from_ric_to_momask_bvh",
+        "prompt": "a person walks forward", "seed": 1675872506, "requested_fps":
+        20, "native_frame_count": 52, "native_joint_count": 22, "duration_seconds_request":
+        2.0, "batch_index": 0, "batch_count": 3, "resolved_seed": 1675872506, "seed_mode":
+        "random"}'
+      resolvedSeed: 1675872506
+      qualityReport:
+        analysed: 1
+        analysedAtUtc: 2026-04-25T18:45:33.4126455Z
+        promptIntent: 1
+        sampledFrameCount: 52
+        footSkatingDistance: 0.20667787
+        motionJerk: 114.981766
+        rootDrift: 0.014706943
+        groundPenetration: 0.8076923
+        normalizedFootSkatingDistance: 1
+        normalizedMotionJerk: 1
+        normalizedRootDrift: 0
+        normalizedGroundPenetration: 0
+        compositeScore: 0.6
+        qualityRank: 3
+      pathEditLockY: 1
+      pathEditKeys: []
+      postProcessingEnabled: 0
+      referenceClipAssetPath: 
+      referenceSourceClipAssetPath: 
+      referenceSourceLastWriteTicks: 0
+      processedClipAssetPath: 
+      postProcessedSourceLastWriteTicks: 0
+      postProcessedAtUtc: 
+      postProcessSettings:
+        enableRootSmoothing: 1
+        rootSmoothingWindow: 2
+        rootSmoothingBlend: 0.45
+        useGaussianSmoothing: 1
+        enableMotionSmoothing: 1
+        motionSmoothingWindow: 2
+        motionSmoothingBlend: 0.25
+        enableContactLocking: 1
+        contactLockFeet: 1
+        contactLockHands: 0
+        contactVelocityThreshold: 0.04
+        contactHeightThreshold: 0.08
+        contactMinDuration: 0.12
+        ikIterations: 6
+        enableGroundEnforcement: 1
+        groundPlaneY: 0
+        maxRootYDropFraction: 0.15
+      reviewedContactWindows: []
+      isEditResult: 0
+      sourceSessionId: 
+      sourceItemId: 
+      sourceClipAssetPath: 
+      editPrompt: 
+      editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
+      isCompositionResult: 0
+      compositionRole: 
+      compositionSegmentId: -1
+      compositionSegmentType: 
+      compositionSegmentModel: 
+      compositionAnchorStart: 
+      compositionAnchorEnd: 
+      compositionAnchorStay: 
+  - id: 20260423_182955_113_af28
+    generationName: motiongen_20260423_192947
+    prompt: a tired person limps forward slowly, favoring the left leg, with slumped
+      shoulders
+    exportDirectory: L:\Coding\University\Dissertation\Dissertation Plugin Playground\MotionGenExports
+    mirrorDirectoryAssetPath: Assets/MotionGen/Generated/Mirrored/motiongen_20260423_192947_20260423_182955_113_af28
+    createdAtUtc: 2026-04-23T18:29:55.2736301Z
+    versionCount: 2
+    usedRandomSeed: 1
+    baseSeed: 0
+    isCompositionSession: 1
+    compositionSequenceSummary: A tired person limps forward slowly, favoring the
+      left leg, with slumped shoulders.
+    compositionStyleContext: tired
+    compositionPlanJson: "{\n    \"sequenceSummary\": \"A tired person limps forward
+      slowly, favoring the left leg, with slumped shoulders.\",\n    \"styleContext\":
+      \"tired\",\n    \"segments\": [\n        {\n            \"id\": 0,\n           
+      \"type\": 0,\n            \"model\": 2,\n            \"prompt\": \"a person
+      limps forward slowly, favoring the left leg\",\n            \"durationHintSeconds\":
+      4.0,\n            \"anchorStart\": \"\",\n            \"anchorEnd\": \"\",\n           
+      \"anchorStay\": \"\"\n        }\n    ],\n    \"transitions\": [],\n    \"createdAnchors\":
+      []\n}"
+    items:
+    - id: 88a0c4605eae4df9a2b522bb4ff64a4d
+      displayName: motiongen_20260423_192947_composed
+      clipName: motiongen_20260423_192947_composed
+      externalBvhPath: 
+      mirroredBvhAssetPath: 
+      clipAssetPath: Assets/MotionGen/Generated/Mirrored/motiongen_20260423_192947_20260423_182955_113_af28/motiongen_20260423_192947_composed.anim
+      backendFilename: spatial_composed.anim
+      metaJson: '{"model":"MDM","pipeline":"unity_spatial_composition","prompt":"a
+        tired person limps forward slowly, favoring the left leg, with slumped shoulders","requested_fps":20,"native_frame_count":80,"native_joint_count":22,"composition_role":"composed","segment_count":1,"style_context":"tired"}'
+      resolvedSeed: 0
+      qualityReport:
+        analysed: 0
+        analysedAtUtc: 
+        promptIntent: 0
+        sampledFrameCount: 0
+        footSkatingDistance: 0
+        motionJerk: 0
+        rootDrift: 0
+        groundPenetration: 0
+        normalizedFootSkatingDistance: 0
+        normalizedMotionJerk: 0
+        normalizedRootDrift: 0
+        normalizedGroundPenetration: 0
+        compositeScore: 0
+        qualityRank: 0
+      pathEditLockY: 1
+      pathEditKeys: []
+      postProcessingEnabled: 0
+      referenceClipAssetPath: 
+      referenceSourceClipAssetPath: 
+      referenceSourceLastWriteTicks: 0
+      processedClipAssetPath: 
+      postProcessedSourceLastWriteTicks: 0
+      postProcessedAtUtc: 
+      postProcessSettings:
+        enableRootSmoothing: 1
+        rootSmoothingWindow: 2
+        rootSmoothingBlend: 0.45
+        useGaussianSmoothing: 1
+        enableMotionSmoothing: 1
+        motionSmoothingWindow: 2
+        motionSmoothingBlend: 0.25
+        enableContactLocking: 1
+        contactLockFeet: 1
+        contactLockHands: 0
+        contactVelocityThreshold: 0.04
+        contactHeightThreshold: 0.08
+        contactMinDuration: 0.12
+        ikIterations: 6
+        enableGroundEnforcement: 1
+        groundPlaneY: 0
+        maxRootYDropFraction: 0.15
+      reviewedContactWindows: []
+      isEditResult: 0
+      sourceSessionId: 
+      sourceItemId: 
+      sourceClipAssetPath: 
+      editPrompt: 
+      editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
+      isCompositionResult: 1
+      compositionRole: composed
+      compositionSegmentId: -1
+      compositionSegmentType: 
+      compositionSegmentModel: 
+      compositionAnchorStart: 
+      compositionAnchorEnd: 
+      compositionAnchorStay: 
+    - id: 62567ff0511e42c6b80eb868e26fb3e9
+      displayName: motiongen_20260423_192947_seg01
+      clipName: motiongen_20260423_192947_seg01
+      externalBvhPath: L:\Coding\University\Dissertation\Dissertation Plugin Playground\MotionGenExports\motiongen_20260423_192947_seg01.bvh
+      mirroredBvhAssetPath: Assets/MotionGen/Generated/Mirrored/motiongen_20260423_192947_20260423_182955_113_af28/motiongen_20260423_192947_seg01.bvh
+      clipAssetPath: Assets\MotionGen\Generated\Mirrored\motiongen_20260423_192947_20260423_182955_113_af28\motiongen_20260423_192947_seg01.anim
+      backendFilename: mdm_generated.bvh
+      metaJson: '{"model": "MDM", "pipeline": "mdm_text_to_motion_to_momask_bvh",
+        "prompt": "a person limps forward slowly, favoring the left leg", "seed":
+        87162125, "requested_fps": 20, "native_fps": 20, "native_frame_count": 80,
+        "native_joint_count": 22, "duration_seconds_request": 4.0, "checkpoint":
+        "L:\\Coding\\University\\Dissertation\\motion-backend\\models\\MDM\\save\\humanml_enc_512_50steps\\model000750000.pt",
+        "checkpoint_name": "model000750000.pt", "dataset_family": "humanml", "guidance_param":
+        2.5, "runtime": "mdm_in_process"}'
+      resolvedSeed: 87162125
+      qualityReport:
+        analysed: 0
+        analysedAtUtc: 
+        promptIntent: 0
+        sampledFrameCount: 0
+        footSkatingDistance: 0
+        motionJerk: 0
+        rootDrift: 0
+        groundPenetration: 0
+        normalizedFootSkatingDistance: 0
+        normalizedMotionJerk: 0
+        normalizedRootDrift: 0
+        normalizedGroundPenetration: 0
+        compositeScore: 0
+        qualityRank: 0
+      pathEditLockY: 1
+      pathEditKeys: []
+      postProcessingEnabled: 0
+      referenceClipAssetPath: 
+      referenceSourceClipAssetPath: 
+      referenceSourceLastWriteTicks: 0
+      processedClipAssetPath: 
+      postProcessedSourceLastWriteTicks: 0
+      postProcessedAtUtc: 
+      postProcessSettings:
+        enableRootSmoothing: 1
+        rootSmoothingWindow: 2
+        rootSmoothingBlend: 0.45
+        useGaussianSmoothing: 1
+        enableMotionSmoothing: 1
+        motionSmoothingWindow: 2
+        motionSmoothingBlend: 0.25
+        enableContactLocking: 1
+        contactLockFeet: 1
+        contactLockHands: 0
+        contactVelocityThreshold: 0.04
+        contactHeightThreshold: 0.08
+        contactMinDuration: 0.12
+        ikIterations: 6
+        enableGroundEnforcement: 1
+        groundPlaneY: 0
+        maxRootYDropFraction: 0.15
+      reviewedContactWindows: []
+      isEditResult: 0
+      sourceSessionId: 
+      sourceItemId: 
+      sourceClipAssetPath: 
+      editPrompt: 
+      editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
+      isCompositionResult: 1
+      compositionRole: segment
+      compositionSegmentId: 0
+      compositionSegmentType: Locomotion
+      compositionSegmentModel: MDM
+      compositionAnchorStart: 
+      compositionAnchorEnd: 
+      compositionAnchorStay: 
+  - id: 20260423_174427_076_16f2
+    generationName: motiongen_20260423_184347
+    prompt: a tired person limps forward slowly, favoring the left leg, with slumped
+      shoulders
+    exportDirectory: L:\Coding\University\Dissertation\Dissertation Plugin Playground\MotionGenExports
+    mirrorDirectoryAssetPath: Assets/MotionGen/Generated/Mirrored/motiongen_20260423_184347_20260423_174427_076_16f2
+    createdAtUtc: 2026-04-23T17:44:27.2182999Z
+    versionCount: 3
+    usedRandomSeed: 1
+    baseSeed: 0
+    isCompositionSession: 0
+    compositionSequenceSummary: 
+    compositionStyleContext: 
+    compositionPlanJson: 
+    items:
+    - id: 89c24d4e01ed4ec2912ffc01a4de52ee
+      displayName: motiongen_20260423_184347_v003
+      clipName: motiongen_20260423_184347_v003
+      externalBvhPath: L:\Coding\University\Dissertation\Dissertation Plugin Playground\MotionGenExports\motiongen_20260423_184347_v003.bvh
+      mirroredBvhAssetPath: Assets/MotionGen/Generated/Mirrored/motiongen_20260423_184347_20260423_174427_076_16f2/motiongen_20260423_184347_v003.bvh
+      clipAssetPath: Assets\MotionGen\Generated\Mirrored\motiongen_20260423_184347_20260423_174427_076_16f2\motiongen_20260423_184347_v003.anim
+      backendFilename: t2mgpt_generated_exact_v003_s165488584.bvh
+      metaJson: '{"model": "T2M-GPT", "pipeline": "exact_recover_from_ric_to_momask_bvh",
+        "prompt": "a tired person limps forward slowly, favoring the left leg, with
+        slumped shoulders", "seed": 165488584, "requested_fps": 20, "native_frame_count":
+        148, "native_joint_count": 22, "duration_seconds_request": 2.0, "batch_index":
+        2, "batch_count": 3, "resolved_seed": 165488584, "seed_mode": "random"}'
+      resolvedSeed: 165488584
+      qualityReport:
+        analysed: 1
+        analysedAtUtc: 2026-04-23T17:44:29.1654243Z
+        promptIntent: 1
+        sampledFrameCount: 148
+        footSkatingDistance: 0.23277503
+        motionJerk: 111.98527
+        rootDrift: 0.24697119
+        groundPenetration: 0.9527027
+        normalizedFootSkatingDistance: 0
+        normalizedMotionJerk: 0.73519975
+        normalizedRootDrift: 0
+        normalizedGroundPenetration: 1
+        compositeScore: 0.33379996
+        qualityRank: 1
+      pathEditLockY: 1
+      pathEditKeys: []
+      postProcessingEnabled: 0
+      referenceClipAssetPath: 
+      referenceSourceClipAssetPath: 
+      referenceSourceLastWriteTicks: 0
+      processedClipAssetPath: 
+      postProcessedSourceLastWriteTicks: 0
+      postProcessedAtUtc: 
+      postProcessSettings:
+        enableRootSmoothing: 1
+        rootSmoothingWindow: 2
+        rootSmoothingBlend: 0.45
+        useGaussianSmoothing: 1
+        enableMotionSmoothing: 1
+        motionSmoothingWindow: 2
+        motionSmoothingBlend: 0.25
+        enableContactLocking: 1
+        contactLockFeet: 1
+        contactLockHands: 0
+        contactVelocityThreshold: 0.04
+        contactHeightThreshold: 0.08
+        contactMinDuration: 0.12
+        ikIterations: 6
+        enableGroundEnforcement: 1
+        groundPlaneY: 0
+        maxRootYDropFraction: 0.15
+      reviewedContactWindows: []
+      isEditResult: 0
+      sourceSessionId: 
+      sourceItemId: 
+      sourceClipAssetPath: 
+      editPrompt: 
+      editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
+      isCompositionResult: 0
+      compositionRole: 
+      compositionSegmentId: -1
+      compositionSegmentType: 
+      compositionSegmentModel: 
+      compositionAnchorStart: 
+      compositionAnchorEnd: 
+      compositionAnchorStay: 
+    - id: 72ee9dcd716e49a49de898e04f7c1458
+      displayName: motiongen_20260423_184347_v001
+      clipName: motiongen_20260423_184347_v001
+      externalBvhPath: L:\Coding\University\Dissertation\Dissertation Plugin Playground\MotionGenExports\motiongen_20260423_184347_v001.bvh
+      mirroredBvhAssetPath: Assets/MotionGen/Generated/Mirrored/motiongen_20260423_184347_20260423_174427_076_16f2/motiongen_20260423_184347_v001.bvh
+      clipAssetPath: Assets\MotionGen\Generated\Mirrored\motiongen_20260423_184347_20260423_174427_076_16f2\motiongen_20260423_184347_v001.anim
+      backendFilename: t2mgpt_generated_exact_v001_s1933887897.bvh
+      metaJson: '{"model": "T2M-GPT", "pipeline": "exact_recover_from_ric_to_momask_bvh",
+        "prompt": "a tired person limps forward slowly, favoring the left leg, with
+        slumped shoulders", "seed": 1933887897, "requested_fps": 20, "native_frame_count":
+        192, "native_joint_count": 22, "duration_seconds_request": 2.0, "batch_index":
+        0, "batch_count": 3, "resolved_seed": 1933887897, "seed_mode": "random"}'
+      resolvedSeed: 1933887897
+      qualityReport:
+        analysed: 1
+        analysedAtUtc: 2026-04-23T17:44:28.7944001Z
+        promptIntent: 1
+        sampledFrameCount: 192
+        footSkatingDistance: 0.2661584
+        motionJerk: 106.35339
+        rootDrift: 0.43651634
+        groundPenetration: 0.5104167
+        normalizedFootSkatingDistance: 1
+        normalizedMotionJerk: 0
+        normalizedRootDrift: 1
+        normalizedGroundPenetration: 0
+        compositeScore: 0.6
+        qualityRank: 2
+      pathEditLockY: 1
+      pathEditKeys: []
+      postProcessingEnabled: 0
+      referenceClipAssetPath: 
+      referenceSourceClipAssetPath: 
+      referenceSourceLastWriteTicks: 0
+      processedClipAssetPath: 
+      postProcessedSourceLastWriteTicks: 0
+      postProcessedAtUtc: 
+      postProcessSettings:
+        enableRootSmoothing: 1
+        rootSmoothingWindow: 2
+        rootSmoothingBlend: 0.45
+        useGaussianSmoothing: 1
+        enableMotionSmoothing: 1
+        motionSmoothingWindow: 2
+        motionSmoothingBlend: 0.25
+        enableContactLocking: 1
+        contactLockFeet: 1
+        contactLockHands: 0
+        contactVelocityThreshold: 0.04
+        contactHeightThreshold: 0.08
+        contactMinDuration: 0.12
+        ikIterations: 6
+        enableGroundEnforcement: 1
+        groundPlaneY: 0
+        maxRootYDropFraction: 0.15
+      reviewedContactWindows: []
+      isEditResult: 0
+      sourceSessionId: 
+      sourceItemId: 
+      sourceClipAssetPath: 
+      editPrompt: 
+      editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
+      isCompositionResult: 0
+      compositionRole: 
+      compositionSegmentId: -1
+      compositionSegmentType: 
+      compositionSegmentModel: 
+      compositionAnchorStart: 
+      compositionAnchorEnd: 
+      compositionAnchorStay: 
+    - id: 43d48ffe7e9c40b588ce1f47258e274c
+      displayName: motiongen_20260423_184347_v002
+      clipName: motiongen_20260423_184347_v002
+      externalBvhPath: L:\Coding\University\Dissertation\Dissertation Plugin Playground\MotionGenExports\motiongen_20260423_184347_v002.bvh
+      mirroredBvhAssetPath: Assets/MotionGen/Generated/Mirrored/motiongen_20260423_184347_20260423_174427_076_16f2/motiongen_20260423_184347_v002.bvh
+      clipAssetPath: Assets\MotionGen\Generated\Mirrored\motiongen_20260423_184347_20260423_174427_076_16f2\motiongen_20260423_184347_v002.anim
+      backendFilename: t2mgpt_generated_exact_v002_s734050045.bvh
+      metaJson: '{"model": "T2M-GPT", "pipeline": "exact_recover_from_ric_to_momask_bvh",
+        "prompt": "a tired person limps forward slowly, favoring the left leg, with
+        slumped shoulders", "seed": 734050045, "requested_fps": 20, "native_frame_count":
+        192, "native_joint_count": 22, "duration_seconds_request": 2.0, "batch_index":
+        1, "batch_count": 3, "resolved_seed": 734050045, "seed_mode": "random"}'
+      resolvedSeed: 734050045
+      qualityReport:
+        analysed: 1
+        analysedAtUtc: 2026-04-23T17:44:29.0037641Z
+        promptIntent: 1
+        sampledFrameCount: 192
+        footSkatingDistance: 0.25754252
+        motionJerk: 114.013725
+        rootDrift: 0.4340611
+        groundPenetration: 0.9322917
+        normalizedFootSkatingDistance: 0.741911
+        normalizedMotionJerk: 1
+        normalizedRootDrift: 0.9870467
+        normalizedGroundPenetration: 0.9538511
+        compositeScore: 0.8995082
+        qualityRank: 3
+      pathEditLockY: 1
+      pathEditKeys: []
+      postProcessingEnabled: 0
+      referenceClipAssetPath: 
+      referenceSourceClipAssetPath: 
+      referenceSourceLastWriteTicks: 0
+      processedClipAssetPath: 
+      postProcessedSourceLastWriteTicks: 0
+      postProcessedAtUtc: 
+      postProcessSettings:
+        enableRootSmoothing: 1
+        rootSmoothingWindow: 2
+        rootSmoothingBlend: 0.45
+        useGaussianSmoothing: 1
+        enableMotionSmoothing: 1
+        motionSmoothingWindow: 2
+        motionSmoothingBlend: 0.25
+        enableContactLocking: 1
+        contactLockFeet: 1
+        contactLockHands: 0
+        contactVelocityThreshold: 0.04
+        contactHeightThreshold: 0.08
+        contactMinDuration: 0.12
+        ikIterations: 6
+        enableGroundEnforcement: 1
+        groundPlaneY: 0
+        maxRootYDropFraction: 0.15
+      reviewedContactWindows: []
+      isEditResult: 0
+      sourceSessionId: 
+      sourceItemId: 
+      sourceClipAssetPath: 
+      editPrompt: 
+      editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
+      isCompositionResult: 0
+      compositionRole: 
+      compositionSegmentId: -1
+      compositionSegmentType: 
+      compositionSegmentModel: 
+      compositionAnchorStart: 
+      compositionAnchorEnd: 
+      compositionAnchorStay: 
+  - id: 20260423_174048_725_6d95
+    generationName: motiongen_20260423_184040
+    prompt: a person walks up to the door and knocks on it
+    exportDirectory: L:\Coding\University\Dissertation\Dissertation Plugin Playground\MotionGenExports
+    mirrorDirectoryAssetPath: Assets/MotionGen/Generated/Mirrored/motiongen_20260423_184040_20260423_174048_725_6d95
+    createdAtUtc: 2026-04-23T17:40:48.8677209Z
+    versionCount: 3
+    usedRandomSeed: 1
+    baseSeed: 0
+    isCompositionSession: 1
+    compositionSequenceSummary: A person approaches the door and knocks.
+    compositionStyleContext: neutral
+    compositionPlanJson: "{\n    \"sequenceSummary\": \"A person approaches the door
+      and knocks.\",\n    \"styleContext\": \"neutral\",\n    \"segments\": [\n       
+      {\n            \"id\": 0,\n            \"type\": 0,\n            \"model\":
+      1,\n            \"prompt\": \"a person walks forward\",\n            \"durationHintSeconds\":
+      3.0,\n            \"anchorStart\": \"\",\n            \"anchorEnd\": \"Wood_Door\",\n           
+      \"anchorStay\": \"\"\n        },\n        {\n            \"id\": 1,\n           
+      \"type\": 1,\n            \"model\": 0,\n            \"prompt\": \"a person
+      raises a hand and knocks\",\n            \"durationHintSeconds\": 1.0,\n           
+      \"anchorStart\": \"\",\n            \"anchorEnd\": \"\",\n            \"anchorStay\":
+      \"Wood_Door\"\n        }\n    ],\n    \"transitions\": [\n        {\n           
+      \"afterSegmentId\": 0,\n            \"prompt\": \"a person slows to a stop\",\n           
+      \"durationHintSeconds\": 0.6000000238418579\n        }\n    ],\n    \"createdAnchors\":
+      []\n}"
+    items:
+    - id: 70a192cb813c46a9bcaa1bc6943f779d
+      displayName: motiongen_20260423_184040_composed
+      clipName: motiongen_20260423_184040_composed
+      externalBvhPath: 
+      mirroredBvhAssetPath: 
+      clipAssetPath: Assets/MotionGen/Generated/Mirrored/motiongen_20260423_184040_20260423_174048_725_6d95/motiongen_20260423_184040_composed.anim
+      backendFilename: spatial_composed.anim
+      metaJson: '{"model":"Mixed: MoMask, T2M-GPT","pipeline":"unity_spatial_composition","prompt":"a
+        person walks up to the door and knocks on it","requested_fps":20,"native_frame_count":136,"native_joint_count":22,"composition_role":"composed","segment_count":2,"style_context":"neutral"}'
+      resolvedSeed: 0
+      qualityReport:
+        analysed: 0
+        analysedAtUtc: 
+        promptIntent: 0
+        sampledFrameCount: 0
+        footSkatingDistance: 0
+        motionJerk: 0
+        rootDrift: 0
+        groundPenetration: 0
+        normalizedFootSkatingDistance: 0
+        normalizedMotionJerk: 0
+        normalizedRootDrift: 0
+        normalizedGroundPenetration: 0
+        compositeScore: 0
+        qualityRank: 0
+      pathEditLockY: 1
+      pathEditKeys: []
+      postProcessingEnabled: 0
+      referenceClipAssetPath: 
+      referenceSourceClipAssetPath: 
+      referenceSourceLastWriteTicks: 0
+      processedClipAssetPath: 
+      postProcessedSourceLastWriteTicks: 0
+      postProcessedAtUtc: 
+      postProcessSettings:
+        enableRootSmoothing: 1
+        rootSmoothingWindow: 2
+        rootSmoothingBlend: 0.45
+        useGaussianSmoothing: 1
+        enableMotionSmoothing: 1
+        motionSmoothingWindow: 2
+        motionSmoothingBlend: 0.25
+        enableContactLocking: 1
+        contactLockFeet: 1
+        contactLockHands: 0
+        contactVelocityThreshold: 0.04
+        contactHeightThreshold: 0.08
+        contactMinDuration: 0.12
+        ikIterations: 6
+        enableGroundEnforcement: 1
+        groundPlaneY: 0
+        maxRootYDropFraction: 0.15
+      reviewedContactWindows: []
+      isEditResult: 0
+      sourceSessionId: 
+      sourceItemId: 
+      sourceClipAssetPath: 
+      editPrompt: 
+      editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
+      isCompositionResult: 1
+      compositionRole: composed
+      compositionSegmentId: -1
+      compositionSegmentType: 
+      compositionSegmentModel: 
+      compositionAnchorStart: 
+      compositionAnchorEnd: 
+      compositionAnchorStay: 
+    - id: 5f88bd93adcc4ec99c30b921276f0301
+      displayName: motiongen_20260423_184040_seg01
+      clipName: motiongen_20260423_184040_seg01
+      externalBvhPath: L:\Coding\University\Dissertation\Dissertation Plugin Playground\MotionGenExports\motiongen_20260423_184040_seg01.bvh
+      mirroredBvhAssetPath: Assets/MotionGen/Generated/Mirrored/motiongen_20260423_184040_20260423_174048_725_6d95/motiongen_20260423_184040_seg01.bvh
+      clipAssetPath: Assets\MotionGen\Generated\Mirrored\motiongen_20260423_184040_20260423_174048_725_6d95\motiongen_20260423_184040_seg01.anim
+      backendFilename: momask_generated.bvh
+      metaJson: '{"model": "MoMask", "pipeline": "momask_text_to_bvh", "prompt":
+        "a person walks forward", "seed": 1250973219, "requested_fps": 20, "native_fps":
+        20, "native_frame_count": 60, "native_joint_count": 22, "duration_seconds_request":
+        3.0, "checkpoints_dir": "L:\\Coding\\University\\Dissertation\\motion-backend\\models\\MoMask\\checkpoints",
+        "checkpoint_name": "t2m_nlayer8_nhead6_ld384_ff1024_cdp0.1_rvq6ns", "residual_checkpoint_name":
+        "tres_nlayer8_ld384_ff1024_rvq6ns_cdp0.2_sw"}'
+      resolvedSeed: 1250973219
+      qualityReport:
+        analysed: 0
+        analysedAtUtc: 
+        promptIntent: 0
+        sampledFrameCount: 0
+        footSkatingDistance: 0
+        motionJerk: 0
+        rootDrift: 0
+        groundPenetration: 0
+        normalizedFootSkatingDistance: 0
+        normalizedMotionJerk: 0
+        normalizedRootDrift: 0
+        normalizedGroundPenetration: 0
+        compositeScore: 0
+        qualityRank: 0
+      pathEditLockY: 1
+      pathEditKeys: []
+      postProcessingEnabled: 0
+      referenceClipAssetPath: 
+      referenceSourceClipAssetPath: 
+      referenceSourceLastWriteTicks: 0
+      processedClipAssetPath: 
+      postProcessedSourceLastWriteTicks: 0
+      postProcessedAtUtc: 
+      postProcessSettings:
+        enableRootSmoothing: 1
+        rootSmoothingWindow: 2
+        rootSmoothingBlend: 0.45
+        useGaussianSmoothing: 1
+        enableMotionSmoothing: 1
+        motionSmoothingWindow: 2
+        motionSmoothingBlend: 0.25
+        enableContactLocking: 1
+        contactLockFeet: 1
+        contactLockHands: 0
+        contactVelocityThreshold: 0.04
+        contactHeightThreshold: 0.08
+        contactMinDuration: 0.12
+        ikIterations: 6
+        enableGroundEnforcement: 1
+        groundPlaneY: 0
+        maxRootYDropFraction: 0.15
+      reviewedContactWindows: []
+      isEditResult: 0
+      sourceSessionId: 
+      sourceItemId: 
+      sourceClipAssetPath: 
+      editPrompt: 
+      editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
+      isCompositionResult: 1
+      compositionRole: segment
+      compositionSegmentId: 0
+      compositionSegmentType: Locomotion
+      compositionSegmentModel: MoMask
+      compositionAnchorStart: 
+      compositionAnchorEnd: Wood_Door
+      compositionAnchorStay: 
+    - id: e128c7f1ca39401a9ae19a75c1fca355
+      displayName: motiongen_20260423_184040_seg02
+      clipName: motiongen_20260423_184040_seg02
+      externalBvhPath: L:\Coding\University\Dissertation\Dissertation Plugin Playground\MotionGenExports\motiongen_20260423_184040_seg02.bvh
+      mirroredBvhAssetPath: Assets/MotionGen/Generated/Mirrored/motiongen_20260423_184040_20260423_174048_725_6d95/motiongen_20260423_184040_seg02.bvh
+      clipAssetPath: Assets\MotionGen\Generated\Mirrored\motiongen_20260423_184040_20260423_174048_725_6d95\motiongen_20260423_184040_seg02.anim
+      backendFilename: t2mgpt_generated_exact.bvh
+      metaJson: '{"model": "T2M-GPT", "pipeline": "exact_recover_from_ric_to_momask_bvh",
+        "prompt": "a person raises a hand and knocks", "seed": 150477198, "requested_fps":
+        20, "native_frame_count": 64, "native_joint_count": 22, "duration_seconds_request":
+        1.0}'
+      resolvedSeed: 150477198
+      qualityReport:
+        analysed: 0
+        analysedAtUtc: 
+        promptIntent: 0
+        sampledFrameCount: 0
+        footSkatingDistance: 0
+        motionJerk: 0
+        rootDrift: 0
+        groundPenetration: 0
+        normalizedFootSkatingDistance: 0
+        normalizedMotionJerk: 0
+        normalizedRootDrift: 0
+        normalizedGroundPenetration: 0
+        compositeScore: 0
+        qualityRank: 0
+      pathEditLockY: 1
+      pathEditKeys: []
+      postProcessingEnabled: 0
+      referenceClipAssetPath: 
+      referenceSourceClipAssetPath: 
+      referenceSourceLastWriteTicks: 0
+      processedClipAssetPath: 
+      postProcessedSourceLastWriteTicks: 0
+      postProcessedAtUtc: 
+      postProcessSettings:
+        enableRootSmoothing: 1
+        rootSmoothingWindow: 2
+        rootSmoothingBlend: 0.45
+        useGaussianSmoothing: 1
+        enableMotionSmoothing: 1
+        motionSmoothingWindow: 2
+        motionSmoothingBlend: 0.25
+        enableContactLocking: 1
+        contactLockFeet: 1
+        contactLockHands: 0
+        contactVelocityThreshold: 0.04
+        contactHeightThreshold: 0.08
+        contactMinDuration: 0.12
+        ikIterations: 6
+        enableGroundEnforcement: 1
+        groundPlaneY: 0
+        maxRootYDropFraction: 0.15
+      reviewedContactWindows: []
+      isEditResult: 0
+      sourceSessionId: 
+      sourceItemId: 
+      sourceClipAssetPath: 
+      editPrompt: 
+      editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
+      isCompositionResult: 1
+      compositionRole: segment
+      compositionSegmentId: 1
+      compositionSegmentType: Interaction
+      compositionSegmentModel: T2M-GPT
+      compositionAnchorStart: 
+      compositionAnchorEnd: 
+      compositionAnchorStay: Wood_Door
+  - id: 20260423_173829_489_7980
+    generationName: motiongen_20260423_183821
+    prompt: a person walks up to the door and knocks on it
+    exportDirectory: L:\Coding\University\Dissertation\Dissertation Plugin Playground\MotionGenExports
+    mirrorDirectoryAssetPath: Assets/MotionGen/Generated/Mirrored/motiongen_20260423_183821_20260423_173829_489_7980
+    createdAtUtc: 2026-04-23T17:38:29.6358543Z
+    versionCount: 3
+    usedRandomSeed: 1
+    baseSeed: 0
+    isCompositionSession: 1
+    compositionSequenceSummary: The character approaches the door and knocks.
+    compositionStyleContext: neutral
+    compositionPlanJson: "{\n    \"sequenceSummary\": \"The character approaches
+      the door and knocks.\",\n    \"styleContext\": \"neutral\",\n    \"segments\":
+      [\n        {\n            \"id\": 0,\n            \"type\": 0,\n           
+      \"model\": 1,\n            \"prompt\": \"a person walks forward\",\n           
+      \"durationHintSeconds\": 3.0,\n            \"anchorStart\": \"\",\n           
+      \"anchorEnd\": \"Wood_Door\",\n            \"anchorStay\": \"\"\n        },\n       
+      {\n            \"id\": 1,\n            \"type\": 1,\n            \"model\":
+      0,\n            \"prompt\": \"a person raises a hand and knocks\",\n           
+      \"durationHintSeconds\": 2.0,\n            \"anchorStart\": \"\",\n           
+      \"anchorEnd\": \"\",\n            \"anchorStay\": \"Wood_Door\"\n        }\n   
+      ],\n    \"transitions\": [\n        {\n            \"afterSegmentId\": 0,\n           
+      \"prompt\": \"a person slows to a stop\",\n            \"durationHintSeconds\":
+      0.6000000238418579\n        }\n    ],\n    \"createdAnchors\": []\n}"
+    items:
+    - id: e9fa8e0404d74ff0904f900e3c0a57fd
+      displayName: motiongen_20260423_183821_composed
+      clipName: motiongen_20260423_183821_composed
+      externalBvhPath: 
+      mirroredBvhAssetPath: 
+      clipAssetPath: Assets/MotionGen/Generated/Mirrored/motiongen_20260423_183821_20260423_173829_489_7980/motiongen_20260423_183821_composed.anim
+      backendFilename: spatial_composed.anim
+      metaJson: '{"model":"Mixed: MoMask, T2M-GPT","pipeline":"unity_spatial_composition","prompt":"a
+        person walks up to the door and knocks on it","requested_fps":20,"native_frame_count":140,"native_joint_count":22,"composition_role":"composed","segment_count":2,"style_context":"neutral"}'
+      resolvedSeed: 0
+      qualityReport:
+        analysed: 0
+        analysedAtUtc: 
+        promptIntent: 0
+        sampledFrameCount: 0
+        footSkatingDistance: 0
+        motionJerk: 0
+        rootDrift: 0
+        groundPenetration: 0
+        normalizedFootSkatingDistance: 0
+        normalizedMotionJerk: 0
+        normalizedRootDrift: 0
+        normalizedGroundPenetration: 0
+        compositeScore: 0
+        qualityRank: 0
+      pathEditLockY: 1
+      pathEditKeys: []
+      postProcessingEnabled: 0
+      referenceClipAssetPath: 
+      referenceSourceClipAssetPath: 
+      referenceSourceLastWriteTicks: 0
+      processedClipAssetPath: 
+      postProcessedSourceLastWriteTicks: 0
+      postProcessedAtUtc: 
+      postProcessSettings:
+        enableRootSmoothing: 1
+        rootSmoothingWindow: 2
+        rootSmoothingBlend: 0.45
+        useGaussianSmoothing: 1
+        enableMotionSmoothing: 1
+        motionSmoothingWindow: 2
+        motionSmoothingBlend: 0.25
+        enableContactLocking: 1
+        contactLockFeet: 1
+        contactLockHands: 0
+        contactVelocityThreshold: 0.04
+        contactHeightThreshold: 0.08
+        contactMinDuration: 0.12
+        ikIterations: 6
+        enableGroundEnforcement: 1
+        groundPlaneY: 0
+        maxRootYDropFraction: 0.15
+      reviewedContactWindows: []
+      isEditResult: 0
+      sourceSessionId: 
+      sourceItemId: 
+      sourceClipAssetPath: 
+      editPrompt: 
+      editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
+      isCompositionResult: 1
+      compositionRole: composed
+      compositionSegmentId: -1
+      compositionSegmentType: 
+      compositionSegmentModel: 
+      compositionAnchorStart: 
+      compositionAnchorEnd: 
+      compositionAnchorStay: 
+    - id: a47666af4e074de8b02a052805c3f907
+      displayName: motiongen_20260423_183821_seg01
+      clipName: motiongen_20260423_183821_seg01
+      externalBvhPath: L:\Coding\University\Dissertation\Dissertation Plugin Playground\MotionGenExports\motiongen_20260423_183821_seg01.bvh
+      mirroredBvhAssetPath: Assets/MotionGen/Generated/Mirrored/motiongen_20260423_183821_20260423_173829_489_7980/motiongen_20260423_183821_seg01.bvh
+      clipAssetPath: Assets\MotionGen\Generated\Mirrored\motiongen_20260423_183821_20260423_173829_489_7980\motiongen_20260423_183821_seg01.anim
+      backendFilename: momask_generated.bvh
+      metaJson: '{"model": "MoMask", "pipeline": "momask_text_to_bvh", "prompt":
+        "a person walks forward", "seed": 825716883, "requested_fps": 20, "native_fps":
+        20, "native_frame_count": 60, "native_joint_count": 22, "duration_seconds_request":
+        3.0, "checkpoints_dir": "L:\\Coding\\University\\Dissertation\\motion-backend\\models\\MoMask\\checkpoints",
+        "checkpoint_name": "t2m_nlayer8_nhead6_ld384_ff1024_cdp0.1_rvq6ns", "residual_checkpoint_name":
+        "tres_nlayer8_ld384_ff1024_rvq6ns_cdp0.2_sw"}'
+      resolvedSeed: 825716883
+      qualityReport:
+        analysed: 0
+        analysedAtUtc: 
+        promptIntent: 0
+        sampledFrameCount: 0
+        footSkatingDistance: 0
+        motionJerk: 0
+        rootDrift: 0
+        groundPenetration: 0
+        normalizedFootSkatingDistance: 0
+        normalizedMotionJerk: 0
+        normalizedRootDrift: 0
+        normalizedGroundPenetration: 0
+        compositeScore: 0
+        qualityRank: 0
+      pathEditLockY: 1
+      pathEditKeys: []
+      postProcessingEnabled: 0
+      referenceClipAssetPath: 
+      referenceSourceClipAssetPath: 
+      referenceSourceLastWriteTicks: 0
+      processedClipAssetPath: 
+      postProcessedSourceLastWriteTicks: 0
+      postProcessedAtUtc: 
+      postProcessSettings:
+        enableRootSmoothing: 1
+        rootSmoothingWindow: 2
+        rootSmoothingBlend: 0.45
+        useGaussianSmoothing: 1
+        enableMotionSmoothing: 1
+        motionSmoothingWindow: 2
+        motionSmoothingBlend: 0.25
+        enableContactLocking: 1
+        contactLockFeet: 1
+        contactLockHands: 0
+        contactVelocityThreshold: 0.04
+        contactHeightThreshold: 0.08
+        contactMinDuration: 0.12
+        ikIterations: 6
+        enableGroundEnforcement: 1
+        groundPlaneY: 0
+        maxRootYDropFraction: 0.15
+      reviewedContactWindows: []
+      isEditResult: 0
+      sourceSessionId: 
+      sourceItemId: 
+      sourceClipAssetPath: 
+      editPrompt: 
+      editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
+      isCompositionResult: 1
+      compositionRole: segment
+      compositionSegmentId: 0
+      compositionSegmentType: Locomotion
+      compositionSegmentModel: MoMask
+      compositionAnchorStart: 
+      compositionAnchorEnd: Wood_Door
+      compositionAnchorStay: 
+    - id: 42bf12b9654444b1a2368e83649ebc0c
+      displayName: motiongen_20260423_183821_seg02
+      clipName: motiongen_20260423_183821_seg02
+      externalBvhPath: L:\Coding\University\Dissertation\Dissertation Plugin Playground\MotionGenExports\motiongen_20260423_183821_seg02.bvh
+      mirroredBvhAssetPath: Assets/MotionGen/Generated/Mirrored/motiongen_20260423_183821_20260423_173829_489_7980/motiongen_20260423_183821_seg02.bvh
+      clipAssetPath: Assets\MotionGen\Generated\Mirrored\motiongen_20260423_183821_20260423_173829_489_7980\motiongen_20260423_183821_seg02.anim
+      backendFilename: t2mgpt_generated_exact.bvh
+      metaJson: '{"model": "T2M-GPT", "pipeline": "exact_recover_from_ric_to_momask_bvh",
+        "prompt": "a person raises a hand and knocks", "seed": 1982000334, "requested_fps":
+        20, "native_frame_count": 68, "native_joint_count": 22, "duration_seconds_request":
+        2.0}'
+      resolvedSeed: 1982000334
+      qualityReport:
+        analysed: 0
+        analysedAtUtc: 
+        promptIntent: 0
+        sampledFrameCount: 0
+        footSkatingDistance: 0
+        motionJerk: 0
+        rootDrift: 0
+        groundPenetration: 0
+        normalizedFootSkatingDistance: 0
+        normalizedMotionJerk: 0
+        normalizedRootDrift: 0
+        normalizedGroundPenetration: 0
+        compositeScore: 0
+        qualityRank: 0
+      pathEditLockY: 1
+      pathEditKeys: []
+      postProcessingEnabled: 0
+      referenceClipAssetPath: 
+      referenceSourceClipAssetPath: 
+      referenceSourceLastWriteTicks: 0
+      processedClipAssetPath: 
+      postProcessedSourceLastWriteTicks: 0
+      postProcessedAtUtc: 
+      postProcessSettings:
+        enableRootSmoothing: 1
+        rootSmoothingWindow: 2
+        rootSmoothingBlend: 0.45
+        useGaussianSmoothing: 1
+        enableMotionSmoothing: 1
+        motionSmoothingWindow: 2
+        motionSmoothingBlend: 0.25
+        enableContactLocking: 1
+        contactLockFeet: 1
+        contactLockHands: 0
+        contactVelocityThreshold: 0.04
+        contactHeightThreshold: 0.08
+        contactMinDuration: 0.12
+        ikIterations: 6
+        enableGroundEnforcement: 1
+        groundPlaneY: 0
+        maxRootYDropFraction: 0.15
+      reviewedContactWindows: []
+      isEditResult: 0
+      sourceSessionId: 
+      sourceItemId: 
+      sourceClipAssetPath: 
+      editPrompt: 
+      editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
+      isCompositionResult: 1
+      compositionRole: segment
+      compositionSegmentId: 1
+      compositionSegmentType: Interaction
+      compositionSegmentModel: T2M-GPT
+      compositionAnchorStart: 
+      compositionAnchorEnd: 
+      compositionAnchorStay: Wood_Door
+  - id: 20260423_173427_854_0ba4
+    generationName: motiongen_20260423_183417
+    prompt: a person walks forward, waves with their right hand, then does a forward
+      roll
+    exportDirectory: L:\Coding\University\Dissertation\Dissertation Plugin Playground\MotionGenExports
+    mirrorDirectoryAssetPath: Assets/MotionGen/Generated/Mirrored/motiongen_20260423_183417_20260423_173427_854_0ba4
+    createdAtUtc: 2026-04-23T17:34:27.9958450Z
+    versionCount: 4
+    usedRandomSeed: 1
+    baseSeed: 0
+    isCompositionSession: 1
+    compositionSequenceSummary: A person walks forward, waves with their right hand,
+      and then performs a forward roll.
+    compositionStyleContext: neutral
+    compositionPlanJson: "{\n    \"sequenceSummary\": \"A person walks forward, waves
+      with their right hand, and then performs a forward roll.\",\n    \"styleContext\":
+      \"neutral\",\n    \"segments\": [\n        {\n            \"id\": 0,\n           
+      \"type\": 0,\n            \"model\": 1,\n            \"prompt\": \"a person
+      walks forward\",\n            \"durationHintSeconds\": 2.0,\n            \"anchorStart\":
+      \"\",\n            \"anchorEnd\": \"\",\n            \"anchorStay\": \"\"\n       
+      },\n        {\n            \"id\": 1,\n            \"type\": 1,\n           
+      \"model\": 1,\n            \"prompt\": \"a person waves with their right hand\",\n           
+      \"durationHintSeconds\": 1.0,\n            \"anchorStart\": \"\",\n           
+      \"anchorEnd\": \"\",\n            \"anchorStay\": \"\"\n        },\n       
+      {\n            \"id\": 2,\n            \"type\": 1,\n            \"model\":
+      0,\n            \"prompt\": \"a person does a forward roll\",\n           
+      \"durationHintSeconds\": 2.0,\n            \"anchorStart\": \"\",\n           
+      \"anchorEnd\": \"\",\n            \"anchorStay\": \"\"\n        }\n    ],\n   
+      \"transitions\": [\n        {\n            \"afterSegmentId\": 0,\n           
+      \"prompt\": \"a person slows to a stop\",\n            \"durationHintSeconds\":
+      0.6000000238418579\n        },\n        {\n            \"afterSegmentId\":
+      1,\n            \"prompt\": \"a person prepares for the roll\",\n           
+      \"durationHintSeconds\": 0.5\n        }\n    ],\n    \"createdAnchors\": []\n}"
+    items:
+    - id: 449b880e77cb44fa97a9dcff50f8bdc0
+      displayName: motiongen_20260423_183417_composed
+      clipName: motiongen_20260423_183417_composed
+      externalBvhPath: 
+      mirroredBvhAssetPath: 
+      clipAssetPath: Assets/MotionGen/Generated/Mirrored/motiongen_20260423_183417_20260423_173427_854_0ba4/motiongen_20260423_183417_composed.anim
+      backendFilename: spatial_composed.anim
+      metaJson: '{"model":"Mixed: MoMask, T2M-GPT","pipeline":"unity_spatial_composition","prompt":"a
+        person walks forward, waves with their right hand, then does a forward roll","requested_fps":20,"native_frame_count":134,"native_joint_count":22,"composition_role":"composed","segment_count":3,"style_context":"neutral"}'
+      resolvedSeed: 0
+      qualityReport:
+        analysed: 0
+        analysedAtUtc: 
+        promptIntent: 0
+        sampledFrameCount: 0
+        footSkatingDistance: 0
+        motionJerk: 0
+        rootDrift: 0
+        groundPenetration: 0
+        normalizedFootSkatingDistance: 0
+        normalizedMotionJerk: 0
+        normalizedRootDrift: 0
+        normalizedGroundPenetration: 0
+        compositeScore: 0
+        qualityRank: 0
+      pathEditLockY: 1
+      pathEditKeys: []
+      postProcessingEnabled: 0
+      referenceClipAssetPath: 
+      referenceSourceClipAssetPath: 
+      referenceSourceLastWriteTicks: 0
+      processedClipAssetPath: 
+      postProcessedSourceLastWriteTicks: 0
+      postProcessedAtUtc: 
+      postProcessSettings:
+        enableRootSmoothing: 1
+        rootSmoothingWindow: 2
+        rootSmoothingBlend: 0.45
+        useGaussianSmoothing: 1
+        enableMotionSmoothing: 1
+        motionSmoothingWindow: 2
+        motionSmoothingBlend: 0.25
+        enableContactLocking: 1
+        contactLockFeet: 1
+        contactLockHands: 0
+        contactVelocityThreshold: 0.04
+        contactHeightThreshold: 0.08
+        contactMinDuration: 0.12
+        ikIterations: 6
+        enableGroundEnforcement: 1
+        groundPlaneY: 0
+        maxRootYDropFraction: 0.15
+      reviewedContactWindows: []
+      isEditResult: 0
+      sourceSessionId: 
+      sourceItemId: 
+      sourceClipAssetPath: 
+      editPrompt: 
+      editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
+      isCompositionResult: 1
+      compositionRole: composed
+      compositionSegmentId: -1
+      compositionSegmentType: 
+      compositionSegmentModel: 
+      compositionAnchorStart: 
+      compositionAnchorEnd: 
+      compositionAnchorStay: 
+    - id: aaeeb475ceb14ca9b9b5f4bcd636c858
+      displayName: motiongen_20260423_183417_seg01
+      clipName: motiongen_20260423_183417_seg01
+      externalBvhPath: L:\Coding\University\Dissertation\Dissertation Plugin Playground\MotionGenExports\motiongen_20260423_183417_seg01.bvh
+      mirroredBvhAssetPath: Assets/MotionGen/Generated/Mirrored/motiongen_20260423_183417_20260423_173427_854_0ba4/motiongen_20260423_183417_seg01.bvh
+      clipAssetPath: Assets\MotionGen\Generated\Mirrored\motiongen_20260423_183417_20260423_173427_854_0ba4\motiongen_20260423_183417_seg01.anim
+      backendFilename: momask_generated.bvh
+      metaJson: '{"model": "MoMask", "pipeline": "momask_text_to_bvh", "prompt":
+        "a person walks forward", "seed": 1266564560, "requested_fps": 20, "native_fps":
+        20, "native_frame_count": 40, "native_joint_count": 22, "duration_seconds_request":
+        2.0, "checkpoints_dir": "L:\\Coding\\University\\Dissertation\\motion-backend\\models\\MoMask\\checkpoints",
+        "checkpoint_name": "t2m_nlayer8_nhead6_ld384_ff1024_cdp0.1_rvq6ns", "residual_checkpoint_name":
+        "tres_nlayer8_ld384_ff1024_rvq6ns_cdp0.2_sw"}'
+      resolvedSeed: 1266564560
+      qualityReport:
+        analysed: 0
+        analysedAtUtc: 
+        promptIntent: 0
+        sampledFrameCount: 0
+        footSkatingDistance: 0
+        motionJerk: 0
+        rootDrift: 0
+        groundPenetration: 0
+        normalizedFootSkatingDistance: 0
+        normalizedMotionJerk: 0
+        normalizedRootDrift: 0
+        normalizedGroundPenetration: 0
+        compositeScore: 0
+        qualityRank: 0
+      pathEditLockY: 1
+      pathEditKeys: []
+      postProcessingEnabled: 0
+      referenceClipAssetPath: 
+      referenceSourceClipAssetPath: 
+      referenceSourceLastWriteTicks: 0
+      processedClipAssetPath: 
+      postProcessedSourceLastWriteTicks: 0
+      postProcessedAtUtc: 
+      postProcessSettings:
+        enableRootSmoothing: 1
+        rootSmoothingWindow: 2
+        rootSmoothingBlend: 0.45
+        useGaussianSmoothing: 1
+        enableMotionSmoothing: 1
+        motionSmoothingWindow: 2
+        motionSmoothingBlend: 0.25
+        enableContactLocking: 1
+        contactLockFeet: 1
+        contactLockHands: 0
+        contactVelocityThreshold: 0.04
+        contactHeightThreshold: 0.08
+        contactMinDuration: 0.12
+        ikIterations: 6
+        enableGroundEnforcement: 1
+        groundPlaneY: 0
+        maxRootYDropFraction: 0.15
+      reviewedContactWindows: []
+      isEditResult: 0
+      sourceSessionId: 
+      sourceItemId: 
+      sourceClipAssetPath: 
+      editPrompt: 
+      editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
+      isCompositionResult: 1
+      compositionRole: segment
+      compositionSegmentId: 0
+      compositionSegmentType: Locomotion
+      compositionSegmentModel: MoMask
+      compositionAnchorStart: 
+      compositionAnchorEnd: 
+      compositionAnchorStay: 
+    - id: 54557f715d8743a3a11fe64ebcb2f431
+      displayName: motiongen_20260423_183417_seg02
+      clipName: motiongen_20260423_183417_seg02
+      externalBvhPath: L:\Coding\University\Dissertation\Dissertation Plugin Playground\MotionGenExports\motiongen_20260423_183417_seg02.bvh
+      mirroredBvhAssetPath: Assets/MotionGen/Generated/Mirrored/motiongen_20260423_183417_20260423_173427_854_0ba4/motiongen_20260423_183417_seg02.bvh
+      clipAssetPath: Assets\MotionGen\Generated\Mirrored\motiongen_20260423_183417_20260423_173427_854_0ba4\motiongen_20260423_183417_seg02.anim
+      backendFilename: momask_generated.bvh
+      metaJson: '{"model": "MoMask", "pipeline": "momask_text_to_bvh", "prompt":
+        "a person waves with their right hand", "seed": 1407392552, "requested_fps":
+        20, "native_fps": 20, "native_frame_count": 20, "native_joint_count": 22,
+        "duration_seconds_request": 1.0, "checkpoints_dir": "L:\\Coding\\University\\Dissertation\\motion-backend\\models\\MoMask\\checkpoints",
+        "checkpoint_name": "t2m_nlayer8_nhead6_ld384_ff1024_cdp0.1_rvq6ns", "residual_checkpoint_name":
+        "tres_nlayer8_ld384_ff1024_rvq6ns_cdp0.2_sw"}'
+      resolvedSeed: 1407392552
+      qualityReport:
+        analysed: 0
+        analysedAtUtc: 
+        promptIntent: 0
+        sampledFrameCount: 0
+        footSkatingDistance: 0
+        motionJerk: 0
+        rootDrift: 0
+        groundPenetration: 0
+        normalizedFootSkatingDistance: 0
+        normalizedMotionJerk: 0
+        normalizedRootDrift: 0
+        normalizedGroundPenetration: 0
+        compositeScore: 0
+        qualityRank: 0
+      pathEditLockY: 1
+      pathEditKeys: []
+      postProcessingEnabled: 0
+      referenceClipAssetPath: 
+      referenceSourceClipAssetPath: 
+      referenceSourceLastWriteTicks: 0
+      processedClipAssetPath: 
+      postProcessedSourceLastWriteTicks: 0
+      postProcessedAtUtc: 
+      postProcessSettings:
+        enableRootSmoothing: 1
+        rootSmoothingWindow: 2
+        rootSmoothingBlend: 0.45
+        useGaussianSmoothing: 1
+        enableMotionSmoothing: 1
+        motionSmoothingWindow: 2
+        motionSmoothingBlend: 0.25
+        enableContactLocking: 1
+        contactLockFeet: 1
+        contactLockHands: 0
+        contactVelocityThreshold: 0.04
+        contactHeightThreshold: 0.08
+        contactMinDuration: 0.12
+        ikIterations: 6
+        enableGroundEnforcement: 1
+        groundPlaneY: 0
+        maxRootYDropFraction: 0.15
+      reviewedContactWindows: []
+      isEditResult: 0
+      sourceSessionId: 
+      sourceItemId: 
+      sourceClipAssetPath: 
+      editPrompt: 
+      editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
+      isCompositionResult: 1
+      compositionRole: segment
+      compositionSegmentId: 1
+      compositionSegmentType: Interaction
+      compositionSegmentModel: MoMask
+      compositionAnchorStart: 
+      compositionAnchorEnd: 
+      compositionAnchorStay: 
+    - id: a80775dc3303463a85aa696ed3c2fc4b
+      displayName: motiongen_20260423_183417_seg03
+      clipName: motiongen_20260423_183417_seg03
+      externalBvhPath: L:\Coding\University\Dissertation\Dissertation Plugin Playground\MotionGenExports\motiongen_20260423_183417_seg03.bvh
+      mirroredBvhAssetPath: Assets/MotionGen/Generated/Mirrored/motiongen_20260423_183417_20260423_173427_854_0ba4/motiongen_20260423_183417_seg03.bvh
+      clipAssetPath: Assets\MotionGen\Generated\Mirrored\motiongen_20260423_183417_20260423_173427_854_0ba4\motiongen_20260423_183417_seg03.anim
+      backendFilename: t2mgpt_generated_exact.bvh
+      metaJson: '{"model": "T2M-GPT", "pipeline": "exact_recover_from_ric_to_momask_bvh",
+        "prompt": "a person does a forward roll", "seed": 1681387047, "requested_fps":
+        20, "native_frame_count": 52, "native_joint_count": 22, "duration_seconds_request":
+        2.0}'
+      resolvedSeed: 1681387047
+      qualityReport:
+        analysed: 0
+        analysedAtUtc: 
+        promptIntent: 0
+        sampledFrameCount: 0
+        footSkatingDistance: 0
+        motionJerk: 0
+        rootDrift: 0
+        groundPenetration: 0
+        normalizedFootSkatingDistance: 0
+        normalizedMotionJerk: 0
+        normalizedRootDrift: 0
+        normalizedGroundPenetration: 0
+        compositeScore: 0
+        qualityRank: 0
+      pathEditLockY: 1
+      pathEditKeys: []
+      postProcessingEnabled: 0
+      referenceClipAssetPath: 
+      referenceSourceClipAssetPath: 
+      referenceSourceLastWriteTicks: 0
+      processedClipAssetPath: 
+      postProcessedSourceLastWriteTicks: 0
+      postProcessedAtUtc: 
+      postProcessSettings:
+        enableRootSmoothing: 1
+        rootSmoothingWindow: 2
+        rootSmoothingBlend: 0.45
+        useGaussianSmoothing: 1
+        enableMotionSmoothing: 1
+        motionSmoothingWindow: 2
+        motionSmoothingBlend: 0.25
+        enableContactLocking: 1
+        contactLockFeet: 1
+        contactLockHands: 0
+        contactVelocityThreshold: 0.04
+        contactHeightThreshold: 0.08
+        contactMinDuration: 0.12
+        ikIterations: 6
+        enableGroundEnforcement: 1
+        groundPlaneY: 0
+        maxRootYDropFraction: 0.15
+      reviewedContactWindows: []
+      isEditResult: 0
+      sourceSessionId: 
+      sourceItemId: 
+      sourceClipAssetPath: 
+      editPrompt: 
+      editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
+      isCompositionResult: 1
+      compositionRole: segment
+      compositionSegmentId: 2
+      compositionSegmentType: Interaction
+      compositionSegmentModel: T2M-GPT
+      compositionAnchorStart: 
+      compositionAnchorEnd: 
+      compositionAnchorStay: 
+  - id: 20260423_173013_133_9ce5
+    generationName: motiongen_20260423_182939
+    prompt: a tired person walks forward slowly
+    exportDirectory: L:\Coding\University\Dissertation\Dissertation Plugin Playground\MotionGenExports
+    mirrorDirectoryAssetPath: Assets/MotionGen/Generated/Mirrored/motiongen_20260423_182939_20260423_173013_133_9ce5
+    createdAtUtc: 2026-04-23T17:30:13.2738088Z
+    versionCount: 3
+    usedRandomSeed: 1
+    baseSeed: 0
+    isCompositionSession: 0
+    compositionSequenceSummary: 
+    compositionStyleContext: 
+    compositionPlanJson: 
+    items:
+    - id: cf5463ca7bcb4e69a7b46f2dbee68e46
+      displayName: motiongen_20260423_182939_v002
+      clipName: motiongen_20260423_182939_v002
+      externalBvhPath: L:\Coding\University\Dissertation\Dissertation Plugin Playground\MotionGenExports\motiongen_20260423_182939_v002.bvh
+      mirroredBvhAssetPath: Assets/MotionGen/Generated/Mirrored/motiongen_20260423_182939_20260423_173013_133_9ce5/motiongen_20260423_182939_v002.bvh
+      clipAssetPath: Assets\MotionGen\Generated\Mirrored\motiongen_20260423_182939_20260423_173013_133_9ce5\motiongen_20260423_182939_v002.anim
+      backendFilename: t2mgpt_generated_exact_v002_s2123878613.bvh
+      metaJson: '{"model": "T2M-GPT", "pipeline": "exact_recover_from_ric_to_momask_bvh",
+        "prompt": "a tired person walks forward slowly", "seed": 2123878613, "requested_fps":
+        20, "native_frame_count": 144, "native_joint_count": 22, "duration_seconds_request":
+        2.0, "batch_index": 1, "batch_count": 3, "resolved_seed": 2123878613, "seed_mode":
+        "random"}'
+      resolvedSeed: 2123878613
+      qualityReport:
+        analysed: 1
+        analysedAtUtc: 2026-04-23T17:30:14.9786408Z
+        promptIntent: 1
+        sampledFrameCount: 144
+        footSkatingDistance: 0.12382671
+        motionJerk: 55.82747
+        rootDrift: 0.030762926
+        groundPenetration: 0.9791667
+        normalizedFootSkatingDistance: 0
+        normalizedMotionJerk: 0
+        normalizedRootDrift: 0
+        normalizedGroundPenetration: 1
+        compositeScore: 0.15
+        qualityRank: 1
+      pathEditLockY: 1
+      pathEditKeys: []
+      postProcessingEnabled: 0
+      referenceClipAssetPath: 
+      referenceSourceClipAssetPath: 
+      referenceSourceLastWriteTicks: 0
+      processedClipAssetPath: 
+      postProcessedSourceLastWriteTicks: 0
+      postProcessedAtUtc: 
+      postProcessSettings:
+        enableRootSmoothing: 1
+        rootSmoothingWindow: 2
+        rootSmoothingBlend: 0.45
+        useGaussianSmoothing: 1
+        enableMotionSmoothing: 1
+        motionSmoothingWindow: 2
+        motionSmoothingBlend: 0.25
+        enableContactLocking: 1
+        contactLockFeet: 1
+        contactLockHands: 0
+        contactVelocityThreshold: 0.04
+        contactHeightThreshold: 0.08
+        contactMinDuration: 0.12
+        ikIterations: 6
+        enableGroundEnforcement: 1
+        groundPlaneY: 0
+        maxRootYDropFraction: 0.15
+      reviewedContactWindows: []
+      isEditResult: 0
+      sourceSessionId: 
+      sourceItemId: 
+      sourceClipAssetPath: 
+      editPrompt: 
+      editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
+      isCompositionResult: 0
+      compositionRole: 
+      compositionSegmentId: -1
+      compositionSegmentType: 
+      compositionSegmentModel: 
+      compositionAnchorStart: 
+      compositionAnchorEnd: 
+      compositionAnchorStay: 
+    - id: a292f614ef5c4a1e9f4c3d55bf4ae976
+      displayName: motiongen_20260423_182939_v001
+      clipName: motiongen_20260423_182939_v001
+      externalBvhPath: L:\Coding\University\Dissertation\Dissertation Plugin Playground\MotionGenExports\motiongen_20260423_182939_v001.bvh
+      mirroredBvhAssetPath: Assets/MotionGen/Generated/Mirrored/motiongen_20260423_182939_20260423_173013_133_9ce5/motiongen_20260423_182939_v001.bvh
+      clipAssetPath: Assets\MotionGen\Generated\Mirrored\motiongen_20260423_182939_20260423_173013_133_9ce5\motiongen_20260423_182939_v001.anim
+      backendFilename: t2mgpt_generated_exact_v001_s89436354.bvh
+      metaJson: '{"model": "T2M-GPT", "pipeline": "exact_recover_from_ric_to_momask_bvh",
+        "prompt": "a tired person walks forward slowly", "seed": 89436354, "requested_fps":
+        20, "native_frame_count": 184, "native_joint_count": 22, "duration_seconds_request":
+        2.0, "batch_index": 0, "batch_count": 3, "resolved_seed": 89436354, "seed_mode":
+        "random"}'
+      resolvedSeed: 89436354
+      qualityReport:
+        analysed: 1
+        analysedAtUtc: 2026-04-23T17:30:14.8194366Z
+        promptIntent: 1
+        sampledFrameCount: 184
+        footSkatingDistance: 0.13836712
+        motionJerk: 70.67462
+        rootDrift: 0.07493163
+        groundPenetration: 0.8586956
+        normalizedFootSkatingDistance: 0.4774176
+        normalizedMotionJerk: 0.914724
+        normalizedRootDrift: 0.46580032
+        normalizedGroundPenetration: 0.57507974
+        compositeScore: 0.59848917
+        qualityRank: 2
+      pathEditLockY: 1
+      pathEditKeys: []
+      postProcessingEnabled: 0
+      referenceClipAssetPath: 
+      referenceSourceClipAssetPath: 
+      referenceSourceLastWriteTicks: 0
+      processedClipAssetPath: 
+      postProcessedSourceLastWriteTicks: 0
+      postProcessedAtUtc: 
+      postProcessSettings:
+        enableRootSmoothing: 1
+        rootSmoothingWindow: 2
+        rootSmoothingBlend: 0.45
+        useGaussianSmoothing: 1
+        enableMotionSmoothing: 1
+        motionSmoothingWindow: 2
+        motionSmoothingBlend: 0.25
+        enableContactLocking: 1
+        contactLockFeet: 1
+        contactLockHands: 0
+        contactVelocityThreshold: 0.04
+        contactHeightThreshold: 0.08
+        contactMinDuration: 0.12
+        ikIterations: 6
+        enableGroundEnforcement: 1
+        groundPlaneY: 0
+        maxRootYDropFraction: 0.15
+      reviewedContactWindows: []
+      isEditResult: 0
+      sourceSessionId: 
+      sourceItemId: 
+      sourceClipAssetPath: 
+      editPrompt: 
+      editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
+      isCompositionResult: 0
+      compositionRole: 
+      compositionSegmentId: -1
+      compositionSegmentType: 
+      compositionSegmentModel: 
+      compositionAnchorStart: 
+      compositionAnchorEnd: 
+      compositionAnchorStay: 
+    - id: f4b4a978f2004521944d0a39678de473
+      displayName: motiongen_20260423_182939_v003
+      clipName: motiongen_20260423_182939_v003
+      externalBvhPath: L:\Coding\University\Dissertation\Dissertation Plugin Playground\MotionGenExports\motiongen_20260423_182939_v003.bvh
+      mirroredBvhAssetPath: Assets/MotionGen/Generated/Mirrored/motiongen_20260423_182939_20260423_173013_133_9ce5/motiongen_20260423_182939_v003.bvh
+      clipAssetPath: Assets\MotionGen\Generated\Mirrored\motiongen_20260423_182939_20260423_173013_133_9ce5\motiongen_20260423_182939_v003.anim
+      backendFilename: t2mgpt_generated_exact_v003_s1008362943.bvh
+      metaJson: '{"model": "T2M-GPT", "pipeline": "exact_recover_from_ric_to_momask_bvh",
+        "prompt": "a tired person walks forward slowly", "seed": 1008362943, "requested_fps":
+        20, "native_frame_count": 184, "native_joint_count": 22, "duration_seconds_request":
+        2.0, "batch_index": 2, "batch_count": 3, "resolved_seed": 1008362943, "seed_mode":
+        "random"}'
+      resolvedSeed: 1008362943
+      qualityReport:
+        analysed: 1
+        analysedAtUtc: 2026-04-23T17:30:15.1823670Z
+        promptIntent: 1
+        sampledFrameCount: 184
+        footSkatingDistance: 0.15428308
+        motionJerk: 72.05876
+        rootDrift: 0.12558618
+        groundPenetration: 0.6956522
+        normalizedFootSkatingDistance: 1
+        normalizedMotionJerk: 1
+        normalizedRootDrift: 1
+        normalizedGroundPenetration: 0
+        compositeScore: 0.85
+        qualityRank: 3
+      pathEditLockY: 1
+      pathEditKeys: []
+      postProcessingEnabled: 0
+      referenceClipAssetPath: 
+      referenceSourceClipAssetPath: 
+      referenceSourceLastWriteTicks: 0
+      processedClipAssetPath: 
+      postProcessedSourceLastWriteTicks: 0
+      postProcessedAtUtc: 
+      postProcessSettings:
+        enableRootSmoothing: 1
+        rootSmoothingWindow: 2
+        rootSmoothingBlend: 0.45
+        useGaussianSmoothing: 1
+        enableMotionSmoothing: 1
+        motionSmoothingWindow: 2
+        motionSmoothingBlend: 0.25
+        enableContactLocking: 1
+        contactLockFeet: 1
+        contactLockHands: 0
+        contactVelocityThreshold: 0.04
+        contactHeightThreshold: 0.08
+        contactMinDuration: 0.12
+        ikIterations: 6
+        enableGroundEnforcement: 1
+        groundPlaneY: 0
+        maxRootYDropFraction: 0.15
+      reviewedContactWindows: []
+      isEditResult: 0
+      sourceSessionId: 
+      sourceItemId: 
+      sourceClipAssetPath: 
+      editPrompt: 
+      editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
+      isCompositionResult: 0
+      compositionRole: 
+      compositionSegmentId: -1
+      compositionSegmentType: 
+      compositionSegmentModel: 
+      compositionAnchorStart: 
+      compositionAnchorEnd: 
+      compositionAnchorStay: 
+  - id: 20260423_172842_963_751b
+    generationName: motiongen_20260423_182830
+    prompt: a tired person walks forward slowly
+    exportDirectory: L:\Coding\University\Dissertation\Dissertation Plugin Playground\MotionGenExports
+    mirrorDirectoryAssetPath: Assets/MotionGen/Generated/Mirrored/motiongen_20260423_182830_20260423_172842_963_751b
+    createdAtUtc: 2026-04-23T17:28:43.0993819Z
+    versionCount: 1
+    usedRandomSeed: 1
+    baseSeed: 0
+    isCompositionSession: 0
+    compositionSequenceSummary: 
+    compositionStyleContext: 
+    compositionPlanJson: 
+    items:
+    - id: e1c2990a17c749d594461a51f262f65e
+      displayName: motiongen_20260423_182830_v001
+      clipName: motiongen_20260423_182830_v001
+      externalBvhPath: L:\Coding\University\Dissertation\Dissertation Plugin Playground\MotionGenExports\motiongen_20260423_182830_v001.bvh
+      mirroredBvhAssetPath: Assets/MotionGen/Generated/Mirrored/motiongen_20260423_182830_20260423_172842_963_751b/motiongen_20260423_182830_v001.bvh
+      clipAssetPath: Assets\MotionGen\Generated\Mirrored\motiongen_20260423_182830_20260423_172842_963_751b\motiongen_20260423_182830_v001.anim
+      backendFilename: t2mgpt_generated_exact_v001_s395949811.bvh
+      metaJson: '{"model": "T2M-GPT", "pipeline": "exact_recover_from_ric_to_momask_bvh",
+        "prompt": "a tired person walks forward slowly", "seed": 395949811, "requested_fps":
+        20, "native_frame_count": 184, "native_joint_count": 22, "duration_seconds_request":
+        2.0, "batch_index": 0, "batch_count": 1, "resolved_seed": 395949811, "seed_mode":
+        "random"}'
+      resolvedSeed: 395949811
+      qualityReport:
+        analysed: 1
+        analysedAtUtc: 2026-04-23T17:28:43.9565549Z
+        promptIntent: 1
+        sampledFrameCount: 184
+        footSkatingDistance: 0.16722967
+        motionJerk: 66.893
+        rootDrift: 0.16523783
+        groundPenetration: 1
+        normalizedFootSkatingDistance: 0
+        normalizedMotionJerk: 0
+        normalizedRootDrift: 0
+        normalizedGroundPenetration: 0
+        compositeScore: 0
+        qualityRank: 1
+      pathEditLockY: 1
+      pathEditKeys: []
+      postProcessingEnabled: 0
+      referenceClipAssetPath: 
+      referenceSourceClipAssetPath: 
+      referenceSourceLastWriteTicks: 0
+      processedClipAssetPath: 
+      postProcessedSourceLastWriteTicks: 0
+      postProcessedAtUtc: 
+      postProcessSettings:
+        enableRootSmoothing: 1
+        rootSmoothingWindow: 2
+        rootSmoothingBlend: 0.45
+        useGaussianSmoothing: 1
+        enableMotionSmoothing: 1
+        motionSmoothingWindow: 2
+        motionSmoothingBlend: 0.25
+        enableContactLocking: 1
+        contactLockFeet: 1
+        contactLockHands: 0
+        contactVelocityThreshold: 0.04
+        contactHeightThreshold: 0.08
+        contactMinDuration: 0.12
+        ikIterations: 6
+        enableGroundEnforcement: 1
+        groundPlaneY: 0
+        maxRootYDropFraction: 0.15
+      reviewedContactWindows: []
+      isEditResult: 0
+      sourceSessionId: 
+      sourceItemId: 
+      sourceClipAssetPath: 
+      editPrompt: 
+      editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
+      isCompositionResult: 0
+      compositionRole: 
+      compositionSegmentId: -1
+      compositionSegmentType: 
+      compositionSegmentModel: 
+      compositionAnchorStart: 
+      compositionAnchorEnd: 
+      compositionAnchorStay: 
+  - id: 20260423_172759_874_65df
+    generationName: motiongen_20260423_182747
+    prompt: a CRAZY CRAZY CRAZY person walks forward slowly
+    exportDirectory: L:\Coding\University\Dissertation\Dissertation Plugin Playground\MotionGenExports
+    mirrorDirectoryAssetPath: Assets/MotionGen/Generated/Mirrored/motiongen_20260423_182747_20260423_172759_874_65df
+    createdAtUtc: 2026-04-23T17:28:00.0232056Z
+    versionCount: 1
+    usedRandomSeed: 1
+    baseSeed: 0
+    isCompositionSession: 0
+    compositionSequenceSummary: 
+    compositionStyleContext: 
+    compositionPlanJson: 
+    items:
+    - id: 9135a506a7e749ae8b8d6002868f06ea
+      displayName: motiongen_20260423_182747_v001
+      clipName: motiongen_20260423_182747_v001
+      externalBvhPath: L:\Coding\University\Dissertation\Dissertation Plugin Playground\MotionGenExports\motiongen_20260423_182747_v001.bvh
+      mirroredBvhAssetPath: Assets/MotionGen/Generated/Mirrored/motiongen_20260423_182747_20260423_172759_874_65df/motiongen_20260423_182747_v001.bvh
+      clipAssetPath: Assets\MotionGen\Generated\Mirrored\motiongen_20260423_182747_20260423_172759_874_65df\motiongen_20260423_182747_v001.anim
+      backendFilename: t2mgpt_generated_exact_v001_s270346451.bvh
+      metaJson: '{"model": "T2M-GPT", "pipeline": "exact_recover_from_ric_to_momask_bvh",
+        "prompt": "a CRAZY CRAZY CRAZY person walks forward slowly", "seed": 270346451,
+        "requested_fps": 20, "native_frame_count": 188, "native_joint_count": 22,
+        "duration_seconds_request": 2.0, "batch_index": 0, "batch_count": 1, "resolved_seed":
+        270346451, "seed_mode": "random"}'
+      resolvedSeed: 270346451
+      qualityReport:
+        analysed: 1
+        analysedAtUtc: 2026-04-23T17:28:00.9065523Z
+        promptIntent: 1
+        sampledFrameCount: 188
+        footSkatingDistance: 0.23703712
+        motionJerk: 107.84049
+        rootDrift: 0.14550717
+        groundPenetration: 0.9893617
+        normalizedFootSkatingDistance: 0
+        normalizedMotionJerk: 0
+        normalizedRootDrift: 0
+        normalizedGroundPenetration: 0
+        compositeScore: 0
+        qualityRank: 1
+      pathEditLockY: 1
+      pathEditKeys: []
+      postProcessingEnabled: 0
+      referenceClipAssetPath: 
+      referenceSourceClipAssetPath: 
+      referenceSourceLastWriteTicks: 0
+      processedClipAssetPath: 
+      postProcessedSourceLastWriteTicks: 0
+      postProcessedAtUtc: 
+      postProcessSettings:
+        enableRootSmoothing: 1
+        rootSmoothingWindow: 2
+        rootSmoothingBlend: 0.45
+        useGaussianSmoothing: 1
+        enableMotionSmoothing: 1
+        motionSmoothingWindow: 2
+        motionSmoothingBlend: 0.25
+        enableContactLocking: 1
+        contactLockFeet: 1
+        contactLockHands: 0
+        contactVelocityThreshold: 0.04
+        contactHeightThreshold: 0.08
+        contactMinDuration: 0.12
+        ikIterations: 6
+        enableGroundEnforcement: 1
+        groundPlaneY: 0
+        maxRootYDropFraction: 0.15
+      reviewedContactWindows: []
+      isEditResult: 0
+      sourceSessionId: 
+      sourceItemId: 
+      sourceClipAssetPath: 
+      editPrompt: 
+      editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
+      isCompositionResult: 0
+      compositionRole: 
+      compositionSegmentId: -1
+      compositionSegmentType: 
+      compositionSegmentModel: 
+      compositionAnchorStart: 
+      compositionAnchorEnd: 
+      compositionAnchorStay: 
+  - id: 20260423_172600_987_774d
+    generationName: motiongen_20260423_182547
+    prompt: a tired person walks forward slowly
+    exportDirectory: L:\Coding\University\Dissertation\Dissertation Plugin Playground\MotionGenExports
+    mirrorDirectoryAssetPath: Assets/MotionGen/Generated/Mirrored/motiongen_20260423_182547_20260423_172600_987_774d
+    createdAtUtc: 2026-04-23T17:26:01.1346017Z
+    versionCount: 1
+    usedRandomSeed: 1
+    baseSeed: 0
+    isCompositionSession: 0
+    compositionSequenceSummary: 
+    compositionStyleContext: 
+    compositionPlanJson: 
+    items:
+    - id: 15991b73eb8d4830a256487c8a627eb3
+      displayName: motiongen_20260423_182547_v001
+      clipName: motiongen_20260423_182547_v001
+      externalBvhPath: L:\Coding\University\Dissertation\Dissertation Plugin Playground\MotionGenExports\motiongen_20260423_182547_v001.bvh
+      mirroredBvhAssetPath: Assets/MotionGen/Generated/Mirrored/motiongen_20260423_182547_20260423_172600_987_774d/motiongen_20260423_182547_v001.bvh
+      clipAssetPath: Assets\MotionGen\Generated\Mirrored\motiongen_20260423_182547_20260423_172600_987_774d\motiongen_20260423_182547_v001.anim
+      backendFilename: t2mgpt_generated_exact_v001_s1531990969.bvh
+      metaJson: '{"model": "T2M-GPT", "pipeline": "exact_recover_from_ric_to_momask_bvh",
+        "prompt": "a tired person walks forward slowly", "seed": 1531990969, "requested_fps":
+        20, "native_frame_count": 184, "native_joint_count": 22, "duration_seconds_request":
+        2.0, "batch_index": 0, "batch_count": 1, "resolved_seed": 1531990969, "seed_mode":
+        "random"}'
+      resolvedSeed: 1531990969
+      qualityReport:
+        analysed: 1
+        analysedAtUtc: 2026-04-23T17:26:02.1336252Z
+        promptIntent: 1
+        sampledFrameCount: 184
+        footSkatingDistance: 0.14698958
+        motionJerk: 58.67089
+        rootDrift: 0.14752614
+        groundPenetration: 1
+        normalizedFootSkatingDistance: 0
+        normalizedMotionJerk: 0
+        normalizedRootDrift: 0
+        normalizedGroundPenetration: 0
+        compositeScore: 0
+        qualityRank: 1
+      pathEditLockY: 1
+      pathEditKeys: []
+      postProcessingEnabled: 0
+      referenceClipAssetPath: 
+      referenceSourceClipAssetPath: 
+      referenceSourceLastWriteTicks: 0
+      processedClipAssetPath: 
+      postProcessedSourceLastWriteTicks: 0
+      postProcessedAtUtc: 
+      postProcessSettings:
+        enableRootSmoothing: 1
+        rootSmoothingWindow: 2
+        rootSmoothingBlend: 0.45
+        useGaussianSmoothing: 1
+        enableMotionSmoothing: 1
+        motionSmoothingWindow: 2
+        motionSmoothingBlend: 0.25
+        enableContactLocking: 1
+        contactLockFeet: 1
+        contactLockHands: 0
+        contactVelocityThreshold: 0.04
+        contactHeightThreshold: 0.08
+        contactMinDuration: 0.12
+        ikIterations: 6
+        enableGroundEnforcement: 1
+        groundPlaneY: 0
+        maxRootYDropFraction: 0.15
+      reviewedContactWindows: []
+      isEditResult: 0
+      sourceSessionId: 
+      sourceItemId: 
+      sourceClipAssetPath: 
+      editPrompt: 
+      editRanges: []
+      isInbetweenResult: 0
+      inbetweenStartSessionId: 
+      inbetweenStartItemId: 
+      inbetweenStartClipAssetPath: 
+      inbetweenEndSessionId: 
+      inbetweenEndItemId: 
+      inbetweenEndClipAssetPath: 
+      inbetweenPrompt: 
+      inbetweenFillDurationSeconds: 0
+      isConcatenationResult: 0
+      isCompositionResult: 0
+      compositionRole: 
+      compositionSegmentId: -1
+      compositionSegmentType: 
+      compositionSegmentModel: 
+      compositionAnchorStart: 
+      compositionAnchorEnd: 
+      compositionAnchorStay: 
   - id: 20260423_163035_907_20ae
     generationName: motiongen_20260423_172957
     prompt: A person walks forward, stops, waves once with their right hand, then

@@ -54,14 +54,14 @@ export const PRE_STUDY_QUESTIONS: QuestionDef[] = [
   },
   {
     id: 'PS6',
-    text: 'How familiar are you with UnityAI or Muse Animate?',
+    text: 'How familiar are you with UnityAI?',
     type: 'radio',
     options: ['Never used', 'Tried once or twice', 'Use occasionally', 'Use regularly'],
     required: true,
   },
   {
     id: 'PS7',
-    text: 'How familiar are you with prompt-based text-to-motion tools?',
+    text: 'How familiar are you with prompt-based text-to-motion tools in general?',
     type: 'radio',
     options: ['Never used', 'Tried once or twice', 'Use occasionally', 'Use regularly'],
     required: true,
@@ -166,7 +166,7 @@ export const OPEN_ENDED_QUESTIONS: QuestionDef[] = [
 export const INTERVIEW_PROMPTS: string[] = [
   'Which step in MotionGen saved you the most time, if any?',
   'Which part of MotionGen felt least predictable or least trustworthy?',
-  'Did the automatic ranking change how you evaluated generated results?',
+  'Did automatic ranking change how you evaluated generated results?',
   'How did MotionGen path editing compare with fitting the UnityAI result into the scene?',
   'How did the nuanced prompt-refinement task feel in MotionGen compared with UnityAI?',
   'Did the compound-prompt task feel more manageable in one workflow than the other?',

@@ -13,7 +13,7 @@ export default function ToolQuestionnairePage() {
   const navigate = useNavigate();
 
   const toolIndex = state.toolOrder.indexOf(tool);
-  const step = toolIndex === 0 ? 11 : state.toolOrder[0] === 'motiongen' ? 22 : 21;
+  const step = toolIndex === 0 ? 11 : 21;
 
   const sus = state[tool].questionnaire.sus;
   const custom = state[tool].questionnaire.custom;
@@ -21,19 +21,9 @@ export default function ToolQuestionnairePage() {
   const handleNext = () => {
     dispatch({ type: 'SET_STEP', step: step + 1 });
     if (toolIndex === 0) {
-      // If this was the MotionGen block, go to MG diagnostic; otherwise go to second tool briefing
-      if (tool === 'motiongen') {
-        navigate('/motiongen-diagnostic');
-      } else {
-        navigate(`/briefing/${state.toolOrder[1]}`);
-      }
+      navigate(`/briefing/${state.toolOrder[1]}`);
     } else {
-      // Second tool done
-      if (tool === 'motiongen') {
-        navigate('/motiongen-diagnostic');
-      } else {
-        navigate('/nasa-tlx');
-      }
+      navigate('/nasa-tlx');
     }
   };
 

@@ -9,6 +9,7 @@ import ToolQuestionnairePage from './pages/ToolQuestionnairePage';
 import MotionGenDiagnosticPage from './pages/MotionGenDiagnosticPage';
 import NasaTlxPage from './pages/NasaTlxPage';
 import DirectComparisonPage from './pages/DirectComparisonPage';
+import SupplementaryMotionGenPage from './pages/SupplementaryMotionGenPage';
 import OpenEndedPage from './pages/OpenEndedPage';
 import InterviewPage from './pages/InterviewPage';
 import CompletionPage from './pages/CompletionPage';
@@ -21,16 +22,19 @@ import ScrollToTop from './components/ScrollToTop';
   2  = Tool A briefing
   3-10 = Tool A Tasks (4 tasks × 2 pages: task + rating)
   11 = Tool A questionnaire
-  12 = MG diagnostic or Tool B briefing (order dependent)
-  13-22 = Tool B block continuation (order dependent)
-  23 = NASA-TLX
-  24 = Direct comparison
-  25 = Open-ended
-  26 = Interview
+  12 = Tool B briefing
+  13-20 = Tool B Tasks (4 tasks × 2 pages: task + rating)
+  21 = Tool B questionnaire
+  22 = NASA-TLX
+  23 = Direct comparison
+  24 = Optional supplementary MotionGen-only tasks
+  25 = MotionGen diagnostic
+  26 = Open-ended
+  27 = Interview
 
   Researcher observations are in a separate panel at /researcher
 */
-export const TOTAL_STEPS = 26;
+export const TOTAL_STEPS = 27;
 
 export default function App() {
   return (
@@ -47,6 +51,7 @@ export default function App() {
           <Route path="/motiongen-diagnostic" element={<MotionGenDiagnosticPage />} />
           <Route path="/nasa-tlx" element={<NasaTlxPage />} />
           <Route path="/direct-comparison" element={<DirectComparisonPage />} />
+          <Route path="/supplementary-motiongen" element={<SupplementaryMotionGenPage />} />
           <Route path="/open-ended" element={<OpenEndedPage />} />
           <Route path="/interview" element={<InterviewPage />} />
           <Route path="/complete" element={<CompletionPage />} />

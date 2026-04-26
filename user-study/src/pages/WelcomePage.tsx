@@ -31,7 +31,7 @@ export default function WelcomePage() {
       <div className="welcome-card">
         <h1>MotionGen vs UnityAI User Study</h1>
         <p className="welcome-subtitle">
-          Comparative study of MotionGen and UnityAI (Muse Animate) animation workflows in Unity
+          Comparative study of MotionGen and UnityAI animation workflows in Unity
         </p>
 
         <div className="form-group">

@@ -12,12 +12,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ee2d314f06d3d0b4bad5a4593ff9d6d0, type: 3}
   m_Name: MotionGenEditorSettings
   m_EditorClassIdentifier: 
-  prompt: walk forward
+  prompt: a tired person limps forward slowly, favoring the left leg, with slumped
+    shoulders
   fps: 20
   durationSeconds: 2
   seedText: 
   generationName: 
-  versionCount: 1
+  versionCount: 3
   model: 0
   serverHost: 127.0.0.1
   serverPort: 50051
@@ -37,8 +38,7 @@ MonoBehaviour:
     weightJerk: 0.25
     weightDrift: 0.25
     weightPenetration: 0.15
-  compositionPrompt: A person walks forward, stops, waves once with their right hand,
-    then does a handstand
+  compositionPrompt: a person walks up to the door and knocks on it
   llmEndpoint: https://api.openai.com/v1/chat/completions
   llmApiKey: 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
   llmModelName: gpt-4o-mini

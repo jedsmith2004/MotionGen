@@ -6,7 +6,7 @@ import { TOTAL_STEPS } from '../App';
 
 const TOOL_DESCRIPTIONS: Record<ToolId, string> = {
   motiongen: 'MotionGen is a Unity Editor workflow for prompt-based motion generation, candidate comparison, ranking, prompt refinement, and scene-fit editing.',
-  unityai: 'UnityAI in this study uses Muse Animate inside the Unity Editor to generate humanoid animation clips from prompts and apply them in Unity.',
+  unityai: 'UnityAI in this study is used inside the Unity Editor to generate humanoid animation clips from prompts and apply them in Unity.',
 };
 
 export default function ToolBriefingPage() {
@@ -17,7 +17,7 @@ export default function ToolBriefingPage() {
 
   const toolIndex = state.toolOrder.indexOf(tool);
   const isFirst = toolIndex === 0;
-  const step = isFirst ? 2 : state.toolOrder[0] === 'motiongen' ? 13 : 12;
+  const step = isFirst ? 2 : 12;
 
   const handleNext = () => {
     dispatch({ type: 'SET_STEP', step: step + 1 });
@@ -54,9 +54,8 @@ export default function ToolBriefingPage() {
         <div className="info-card">
           <h3>Study scope</h3>
           <p>
-            The main study covers 4 shared tasks. If time allows, the researcher may show short
-            MotionGen-only demonstrations of segment regeneration or in-betweening afterwards, but those are not part
-            of the core comparison.
+            The main study covers 4 shared tasks. If time allows, the researcher may run the optional
+            MotionGen-only supplementary tasks afterwards. Those are not part of the core comparison.
           </p>
         </div>
 

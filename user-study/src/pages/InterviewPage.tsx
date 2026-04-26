@@ -7,7 +7,7 @@ import { TOTAL_STEPS } from '../App';
 export default function InterviewPage() {
   const { state, dispatch } = useStudy();
   const navigate = useNavigate();
-  const step = 26;
+  const step = 27;
 
   const handleNext = () => {
     dispatch({ type: 'END_SESSION' });

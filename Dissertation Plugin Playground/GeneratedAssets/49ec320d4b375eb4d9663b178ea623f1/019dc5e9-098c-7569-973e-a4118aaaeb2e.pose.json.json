@@ -1,0 +1,12 @@
+{
+    "asset": "49ec320d4b375eb4d9663b178ea623f1",
+    "fileName": "019dc5e9-098c-7569-973e-a4118aaaeb2e.pose.json",
+    "prompt": "a person walks up to the door and knocks on it",
+    "negativePrompt": "",
+    "model": "9e46c009-67d8-4254-a3a0-32e3168247ee",
+    "modelName": "Text to Motion",
+    "customSeed": 456374320,
+    "w3CTraceId": "a9a6e4bf24b1e0055bdf8a254636f0d9",
+    "feedback": 0,
+    "isTrimmed": false
+}

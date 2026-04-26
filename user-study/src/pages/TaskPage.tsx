@@ -15,7 +15,7 @@ export default function TaskPage() {
   const navigate = useNavigate();
 
   const toolIndex = state.toolOrder.indexOf(tool);
-  const baseStep = toolIndex === 0 ? 3 : state.toolOrder[0] === 'motiongen' ? 14 : 13;
+  const baseStep = toolIndex === 0 ? 3 : 13;
   const step = baseStep + (taskId - 1) * 2;
   const isLastTask = taskId === TASKS[TASKS.length - 1].id;
 
@@ -44,6 +44,13 @@ export default function TaskPage() {
           <p className="task-prompt">{task.prompt}</p>
         </div>
 
+        {task.note && (
+          <div className="info-card">
+            <h3>{task.noteLabel ?? 'Note'}</h3>
+            <p>{task.note}</p>
+          </div>
+        )}
+
         <div className="info-card">
           <h3>Workflow Steps ({TOOL_LABELS[tool]})</h3>
           <ol>
@@ -55,7 +62,7 @@ export default function TaskPage() {
 
         {isLastTask && (
           <div className="info-card">
-            <strong>Final comparative task.</strong> Supplementary MotionGen-only features are handled after the main study block, not here.
+            <strong>Final comparative task.</strong> Any optional MotionGen-only supplementary tasks are handled after the main comparison.
           </div>
         )}
       </div>

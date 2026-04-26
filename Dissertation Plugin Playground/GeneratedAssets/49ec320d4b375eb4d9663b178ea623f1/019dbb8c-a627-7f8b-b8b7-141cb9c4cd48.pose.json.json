@@ -1,0 +1,12 @@
+{
+    "asset": "49ec320d4b375eb4d9663b178ea623f1",
+    "fileName": "019dbb8c-a627-7f8b-b8b7-141cb9c4cd48.pose.json",
+    "prompt": "a tired person limps forward slowly, favoring the left leg, with slumped shoulders",
+    "negativePrompt": "",
+    "model": "9e46c009-67d8-4254-a3a0-32e3168247ee",
+    "modelName": "Text to Motion",
+    "customSeed": 1986917773,
+    "w3CTraceId": "576a503341a69e50ec75f67e2b90072c",
+    "feedback": 0,
+    "isTrimmed": false
+}

@@ -1,0 +1,12 @@
+{
+    "asset": "49ec320d4b375eb4d9663b178ea623f1",
+    "fileName": "019dbb7e-9a70-7178-9c09-b2df170c55da.pose.json",
+    "prompt": "a tired person walks forward slowly",
+    "negativePrompt": "",
+    "model": "9e46c009-67d8-4254-a3a0-32e3168247ee",
+    "modelName": "Text to Motion",
+    "customSeed": 1001229623,
+    "w3CTraceId": "e632eef43eb7e67afd2894fd18c48ab1",
+    "feedback": 0,
+    "isTrimmed": false
+}

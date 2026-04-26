@@ -10,7 +10,7 @@ export default function NasaTlxPage() {
   const { state, dispatch } = useStudy();
   const navigate = useNavigate();
 
-  const step = 23;
+  const step = 22;
 
   const handleNext = () => {
     dispatch({ type: 'SET_STEP', step: step + 1 });

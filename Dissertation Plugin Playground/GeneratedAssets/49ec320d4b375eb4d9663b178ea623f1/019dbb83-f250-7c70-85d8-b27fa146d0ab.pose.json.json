@@ -1,0 +1,12 @@
+{
+    "asset": "49ec320d4b375eb4d9663b178ea623f1",
+    "fileName": "019dbb83-f250-7c70-85d8-b27fa146d0ab.pose.json",
+    "prompt": "a person walks forward, waves with their right hand, then does a forward roll",
+    "negativePrompt": "",
+    "model": "9e46c009-67d8-4254-a3a0-32e3168247ee",
+    "modelName": "Text to Motion",
+    "customSeed": 880300831,
+    "w3CTraceId": "8ee7f6c3dc10789f53f71172fb73c611",
+    "feedback": 0,
+    "isTrimmed": false
+}
