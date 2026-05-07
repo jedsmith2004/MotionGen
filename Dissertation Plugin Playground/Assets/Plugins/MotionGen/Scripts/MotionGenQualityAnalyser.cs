@@ -604,6 +604,7 @@ public static class MotionGenQualityAnalyser
         cloneRoot = UnityEngine.Object.Instantiate(sourceAnimator.gameObject);
         cloneRoot.hideFlags = HideFlags.HideAndDontSave;
         cloneRoot.name = $"{sourceAnimator.gameObject.name}_MotionGenQualityTemp";
+        cloneRoot.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
         cloneAnimator = cloneRoot.GetComponent<Animator>();
         if (cloneAnimator == null || cloneAnimator.avatar == null || !cloneAnimator.isHuman)
         {
@@ -615,6 +616,8 @@ public static class MotionGenQualityAnalyser
 
         cloneAnimator.enabled = true;
         cloneAnimator.applyRootMotion = false;
+        cloneAnimator.Rebind();
+        cloneAnimator.Update(0f);
         return true;
     }
 

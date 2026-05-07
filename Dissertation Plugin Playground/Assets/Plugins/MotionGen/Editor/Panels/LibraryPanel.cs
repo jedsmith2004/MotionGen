@@ -98,6 +98,14 @@ public class LibraryPanel
         UpdateAnalysisActionState();
     }
 
+    public void ExpandSession(string sessionId)
+    {
+        if (string.IsNullOrWhiteSpace(sessionId))
+            return;
+
+        _expandedSessionIds.Add(sessionId);
+    }
+
     private VisualElement CreateSessionHeader(MotionGenGenerationSession session, int visibleCount)
     {
         var isExpanded = _expandedSessionIds.Contains(session.id);
@@ -618,14 +626,41 @@ public class LibraryPanel
         var clipAssetPath = AssetDatabase.GenerateUniqueAssetPath(
             $"{session.mirrorDirectoryAssetPath}/{baseName}.anim");
 
-        if (!MotionGenSpatialComposer.TryConcatenateClipAsset(
-                new[] { startClip, transitionClip, endClip },
-                new[] { 0, Mathf.Max(0, transitionMeta?.start_anchor_frames ?? 0), 0 },
-                new[] { 0, Mathf.Max(0, transitionMeta?.end_anchor_frames ?? 0), 0 },
+        var useInterpolatedBridge = string.IsNullOrWhiteSpace(transitionItem?.inbetweenPrompt)
+            || string.Equals(transitionMeta?.pipeline, "momask_linear_inbetween_bvh", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(transitionMeta?.pipeline, "mdm_linear_inbetween_bvh", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(transitionMeta?.pipeline, "t2m_gpt_linear_inbetween_bvh", StringComparison.OrdinalIgnoreCase);
+
+        AnimationClip concatenatedClip;
+        string concatenateError;
+        bool concatenated;
+
+        if (useInterpolatedBridge)
+        {
+            concatenated = MotionGenSpatialComposer.TryConcatenateInterpolatedInbetweenClipAsset(
+                startClip,
+                endClip,
+                transitionItem?.inbetweenFillDurationSeconds ?? 0.75f,
                 clipAssetPath,
                 _window.Settings.fps,
-                out var concatenatedClip,
-                out var concatenateError))
+                out concatenatedClip,
+                out concatenateError);
+        }
+        else
+        {
+            concatenated = MotionGenSpatialComposer.TryConcatenateAnchoredInbetweenClipAsset(
+                startClip,
+                transitionClip,
+                endClip,
+                Mathf.Max(0, transitionMeta?.start_anchor_frames ?? 0),
+                Mathf.Max(0, transitionMeta?.end_anchor_frames ?? 0),
+                clipAssetPath,
+                _window.Settings.fps,
+                out concatenatedClip,
+                out concatenateError);
+        }
+
+        if (!concatenated)
         {
             error = concatenateError ?? "Clip concatenation failed.";
             return false;

@@ -489,11 +489,7 @@ public class MotionGenWindow : EditorWindow
         AssetDatabase.Refresh();
 
         var savedClip = AssetDatabase.LoadAssetAtPath<AnimationClip>(targetAssetPath);
-        if (savedClip != null)
-        {
-            Selection.activeObject = savedClip;
-            EditorGUIUtility.PingObject(savedClip);
-        }
+        RevealAssetInProjectWindow(savedClip);
 
         message = $"Saved animation copy to {targetAssetPath}.";
         return true;
@@ -1685,6 +1681,7 @@ public class MotionGenWindow : EditorWindow
     public void ExpandAndSelectLatest(MotionGenGenerationSession session)
     {
         if (session?.items == null || session.items.Count == 0) return;
+        _libraryPanel?.ExpandSession(session.id);
         _selectedSessionId = session.id;
         _selectedGenerationItemId = session.items[0].id;
     }
@@ -1696,11 +1693,19 @@ public class MotionGenWindow : EditorWindow
         return createdAtUtc;
     }
 
+    public static void RevealAssetInProjectWindow(UnityEngine.Object asset)
+    {
+        if (asset == null) return;
+
+        EditorUtility.FocusProjectWindow();
+        Selection.activeObject = asset;
+        ProjectWindowUtil.ShowCreatedAsset(asset);
+        EditorGUIUtility.PingObject(asset);
+    }
+
     public void InspectClip(AnimationClip clip)
     {
-        if (clip == null) return;
-        Selection.activeObject = clip;
-        EditorGUIUtility.PingObject(clip);
+        RevealAssetInProjectWindow(clip);
     }
 
     public void OpenAnimationWindow(AnimationClip clip)

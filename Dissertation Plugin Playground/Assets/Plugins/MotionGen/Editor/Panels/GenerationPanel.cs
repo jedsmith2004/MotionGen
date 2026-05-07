@@ -242,6 +242,38 @@ public class GenerationPanel
         return model == MotionModel.Momask || model == MotionModel.Mdm;
     }
 
+    private static bool ModelSupportsInbetween(MotionModel model)
+    {
+        return model == MotionModel.Momask || model == MotionModel.Mdm;
+    }
+
+    private MotionModel ResolvePreferredInbetweenModel()
+    {
+        var selectedModel = _modelPopup != null ? _modelPopup.value : _window.Settings?.model ?? MotionModel.T2MGpt;
+        if (ModelSupportsInbetween(selectedModel)
+            && (_window.InstalledModels.Count == 0 || _window.IsModelInstalled(selectedModel)))
+        {
+            return selectedModel;
+        }
+
+        var fallbackOrder = new[] { MotionModel.Momask, MotionModel.Mdm };
+        foreach (var candidate in fallbackOrder)
+        {
+            if (!ModelSupportsInbetween(candidate))
+                continue;
+            if (_window.InstalledModels.Count > 0 && !_window.IsModelInstalled(candidate))
+                continue;
+
+            if (_modelPopup != null && _modelPopup.value != candidate)
+                _modelPopup.value = candidate;
+            if (_window.Settings != null)
+                _window.Settings.model = candidate;
+            return candidate;
+        }
+
+        return selectedModel;
+    }
+
     private float ResolveRequestedDurationSeconds(MotionGenEditorSettings settings)
     {
         if (settings == null || !ModelSupportsDuration(settings.model))
@@ -319,13 +351,15 @@ public class GenerationPanel
 
         _clearEndpointsBtn?.SetEnabled(startItem != null || endItem != null || startClip != null || endClip != null);
 
-        var momaskAvailable = _window.InstalledModels.Count == 0 || _window.IsModelInstalled(MotionModel.Momask);
+        var selectedModel = ResolvePreferredInbetweenModel();
+        var modelAvailable = _window.InstalledModels.Count == 0 || _window.IsModelInstalled(selectedModel);
         var canGenerate = !_isGeneratingInbetween
             && startClip != null
             && endClip != null
             && _window.SelectedAnimator != null
             && _window.SelectedAnimator.isHuman
-            && momaskAvailable;
+            && ModelSupportsInbetween(selectedModel)
+            && modelAvailable;
         _generateInbetweenBtn?.SetEnabled(canGenerate);
     }
 
@@ -467,12 +501,13 @@ public class GenerationPanel
             _window.TryAutoAnalyseSessionQuality(session, persistHistory: true, out var qualityMessage);
             _window.ExpandAndSelectLatest(session);
 
-            var autoApplyClip = MotionGenWindow.LoadPreferredClip(session.items.FirstOrDefault());
-            if (s.autoApplyOnGenerate && _window.SelectedAnimator != null && autoApplyClip != null)
-                _window.ApplyGeneratedClip(autoApplyClip);
+            var generatedClip = MotionGenWindow.LoadPreferredClip(session.items.FirstOrDefault());
+            if (s.autoApplyOnGenerate && _window.SelectedAnimator != null && generatedClip != null)
+                _window.ApplyGeneratedClip(generatedClip);
 
             _window.RefreshLibrary();
             _window.ShowClipInspector(session.id, session.items[0].id);
+            MotionGenWindow.RevealAssetInProjectWindow(generatedClip);
             var statusMessage = MotionGenWindow.CombineStatusMessage(
                 $"Generated {session.items.Count} {MotionGenWindow.GetMotionModelDisplayName(s.model)} motion(s).",
                 qualityMessage);
@@ -617,18 +652,20 @@ public class GenerationPanel
             return;
         }
 
-        if (_window.InstalledModels.Count > 0 && !_window.IsModelInstalled(MotionModel.Momask))
+        var selectedModel = ResolvePreferredInbetweenModel();
+        if (!ModelSupportsInbetween(selectedModel))
         {
-            SetInbetweenStatus("MoMask must be installed before generating an in-between clip.", "warning");
+            SetInbetweenStatus($"{selectedModel} does not support in-betweening in the current MotionGen workflow.", "warning");
+            return;
+        }
+
+        if (_window.InstalledModels.Count > 0 && !_window.IsModelInstalled(selectedModel))
+        {
+            SetInbetweenStatus($"{selectedModel} must be installed before generating an in-between clip.", "warning");
             return;
         }
 
         var prompt = _inbetweenPromptField?.value?.Trim() ?? "";
-        if (string.IsNullOrWhiteSpace(prompt))
-        {
-            SetInbetweenStatus("Enter a prompt describing the transition motion.", "warning");
-            return;
-        }
 
         var fillDuration = Mathf.Max(0.1f, _inbetweenDurationField?.value ?? 0.75f);
         var variantCount = Mathf.Max(1, _inbetweenVariantsField?.value ?? 1);
@@ -687,6 +724,7 @@ public class GenerationPanel
                 variantCount,
                 useRandomSeed,
                 baseSeed,
+                selectedModel,
                 startPose,
                 endPose);
 
@@ -731,12 +769,13 @@ public class GenerationPanel
             _window.TryAutoAnalyseSessionQuality(session, persistHistory: true, out var qualityMessage);
             _window.ExpandAndSelectLatest(session);
 
-            var autoApplyClip = MotionGenWindow.LoadPreferredClip(session.items.FirstOrDefault());
-            if (_window.Settings.autoApplyOnGenerate && _window.SelectedAnimator != null && autoApplyClip != null)
-                _window.ApplyGeneratedClip(autoApplyClip);
+            var generatedClip = MotionGenWindow.LoadPreferredClip(session.items.FirstOrDefault());
+            if (_window.Settings.autoApplyOnGenerate && _window.SelectedAnimator != null && generatedClip != null)
+                _window.ApplyGeneratedClip(generatedClip);
 
             _window.RefreshLibrary();
             _window.ShowClipInspector(session.id, session.items[0].id);
+            MotionGenWindow.RevealAssetInProjectWindow(generatedClip);
 
             var statusMessage = MotionGenWindow.CombineStatusMessage(
                 $"Generated {session.items.Count} in-between variant(s) with their source clips.",

@@ -240,7 +240,10 @@ def validate_generator(
             empty_reply,
         )
 
-    if require_inbetween and not hasattr(generator, "inbetween_bvh"):
+    if require_inbetween and not (
+        hasattr(generator, "inbetween_bvh")
+        or (hasattr(generator, "edit_joints") and hasattr(generator, "joints_to_bvh"))
+    ):
         return None, reply_error(
             context,
             grpc.StatusCode.INVALID_ARGUMENT,

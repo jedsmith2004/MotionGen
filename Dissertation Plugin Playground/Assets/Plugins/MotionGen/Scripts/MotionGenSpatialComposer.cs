@@ -8,6 +8,7 @@ using UnityEngine;
 public static class MotionGenSpatialComposer
 {
     private const float GapThreshold = 0.15f;
+    private const int InbetweenSeamBlendFrames = 6;
 
     private sealed class SampledFrame
     {
@@ -96,6 +97,108 @@ public static class MotionGenSpatialComposer
         if (clip == null)
         {
             error = $"Failed to save the concatenated clip asset at {clipAssetPath}.";
+            return false;
+        }
+
+        AssetDatabase.SaveAssets();
+        AssetDatabase.Refresh();
+        return true;
+    }
+
+    public static bool TryConcatenateAnchoredInbetweenClipAsset(
+        AnimationClip startClip,
+        AnimationClip transitionClip,
+        AnimationClip endClip,
+        int trimTransitionStartFrames,
+        int trimTransitionEndFrames,
+        string clipAssetPath,
+        int fps,
+        out AnimationClip clip,
+        out string error)
+    {
+        clip = null;
+        error = null;
+
+        if (startClip == null || transitionClip == null || endClip == null)
+        {
+            error = "Start, transition, and end clips are required for in-between concatenation.";
+            return false;
+        }
+
+        var sampleFps = Mathf.Max(1, fps);
+        var startFrames = SampleClip(startClip, sampleFps);
+        var transitionFrames = TrimFrames(SampleClip(transitionClip, sampleFps), trimTransitionStartFrames, trimTransitionEndFrames);
+        var endFrames = SampleClip(endClip, sampleFps);
+
+        if (startFrames.Count == 0 || transitionFrames.Count == 0 || endFrames.Count == 0)
+        {
+            error = "In-between concatenation requires non-empty start, transition, and end clips.";
+            return false;
+        }
+
+        var startEndFrame = startFrames[startFrames.Count - 1];
+        var endStartFrame = endFrames[0];
+        AlignFrames(transitionFrames, startEndFrame.rootPosition, startEndFrame.rootRotation);
+        WarpFramesToFixedEndpoint(transitionFrames, endStartFrame.rootPosition, endStartFrame.rootRotation);
+
+        var composedFrames = new List<SampledFrame>();
+        AppendFrames(composedFrames, startFrames, sampleFps, 0);
+        AppendFramesWithCrossfade(composedFrames, transitionFrames, sampleFps, InbetweenSeamBlendFrames);
+        AppendFramesWithCrossfade(composedFrames, endFrames, sampleFps, InbetweenSeamBlendFrames);
+
+        var composedClip = BuildClip(composedFrames, sampleFps);
+        clip = SaveOrReplaceClip(composedClip, clipAssetPath);
+        if (clip == null)
+        {
+            error = $"Failed to save the concatenated clip asset at {clipAssetPath}.";
+            return false;
+        }
+
+        AssetDatabase.SaveAssets();
+        AssetDatabase.Refresh();
+        return true;
+    }
+
+    public static bool TryConcatenateInterpolatedInbetweenClipAsset(
+        AnimationClip startClip,
+        AnimationClip endClip,
+        float fillDurationSeconds,
+        string clipAssetPath,
+        int fps,
+        out AnimationClip clip,
+        out string error)
+    {
+        clip = null;
+        error = null;
+
+        if (startClip == null || endClip == null)
+        {
+            error = "Start and end clips are required for interpolated in-between concatenation.";
+            return false;
+        }
+
+        var sampleFps = Mathf.Max(1, fps);
+        var startFrames = SampleClip(startClip, sampleFps);
+        var endFrames = SampleClip(endClip, sampleFps);
+        if (startFrames.Count == 0 || endFrames.Count == 0)
+        {
+            error = "Interpolated in-between concatenation requires non-empty start and end clips.";
+            return false;
+        }
+
+        var bridgeFrameCount = Mathf.Max(2, Mathf.RoundToInt(Mathf.Max(0.1f, fillDurationSeconds) * sampleFps));
+        var bridgeFrames = BuildInterpolatedBridgeFrames(startFrames[startFrames.Count - 1], endFrames[0], bridgeFrameCount);
+
+        var composedFrames = new List<SampledFrame>();
+        AppendFrames(composedFrames, startFrames, sampleFps, 0);
+        AppendFramesWithCrossfade(composedFrames, bridgeFrames, sampleFps, InbetweenSeamBlendFrames);
+        AppendFramesWithCrossfade(composedFrames, endFrames, sampleFps, InbetweenSeamBlendFrames);
+
+        var composedClip = BuildClip(composedFrames, sampleFps);
+        clip = SaveOrReplaceClip(composedClip, clipAssetPath);
+        if (clip == null)
+        {
+            error = $"Failed to save the interpolated in-between clip asset at {clipAssetPath}.";
             return false;
         }
 
@@ -511,6 +614,36 @@ public static class MotionGenSpatialComposer
         }
     }
 
+    private static void WarpFramesToFixedEndpoint(List<SampledFrame> frames, Vector3 targetEndPosition, Quaternion targetEndRotation)
+    {
+        if (frames == null || frames.Count == 0)
+            return;
+
+        if (frames.Count == 1)
+        {
+            var onlyFrame = frames[0];
+            onlyFrame.rootPosition = targetEndPosition;
+            onlyFrame.rootRotation = NormalizeQuaternion(targetEndRotation);
+            return;
+        }
+
+        var endFrame = frames[frames.Count - 1];
+        var positionDelta = targetEndPosition - endFrame.rootPosition;
+
+        var currentHeading = ExtractPlanarRotation(endFrame.rootRotation);
+        var targetHeading = ExtractPlanarRotation(targetEndRotation);
+        var rotationDelta = targetHeading * Quaternion.Inverse(currentHeading);
+
+        for (var index = 0; index < frames.Count; index++)
+        {
+            var alpha = index / (float)Mathf.Max(1, frames.Count - 1);
+            var incrementalRotation = Quaternion.Slerp(Quaternion.identity, rotationDelta, alpha);
+            var frame = frames[index];
+            frame.rootPosition += positionDelta * alpha;
+            frame.rootRotation = NormalizeQuaternion(incrementalRotation * frame.rootRotation);
+        }
+    }
+
     private static void AppendFrames(List<SampledFrame> target, List<SampledFrame> segmentFrames, int fps, int transitionFrames)
     {
         var frameDuration = 1f / fps;
@@ -541,6 +674,49 @@ public static class MotionGenSpatialComposer
         }
     }
 
+    private static void AppendFramesWithCrossfade(List<SampledFrame> target, List<SampledFrame> segmentFrames, int fps, int overlapFrames)
+    {
+        if (segmentFrames == null || segmentFrames.Count == 0)
+            return;
+
+        if (target == null || target.Count == 0 || overlapFrames <= 0)
+        {
+            AppendFrames(target, segmentFrames, fps, 0);
+            return;
+        }
+
+        var overlap = Mathf.Min(overlapFrames, target.Count, segmentFrames.Count);
+        if (overlap <= 0)
+        {
+            AppendFrames(target, segmentFrames, fps, 0);
+            return;
+        }
+
+        var preservedCount = Mathf.Max(0, target.Count - overlap);
+        var frameDuration = 1f / fps;
+        var rebuilt = new List<SampledFrame>(preservedCount + overlap + Mathf.Max(0, segmentFrames.Count - overlap));
+
+        for (var index = 0; index < preservedCount; index++)
+            rebuilt.Add(target[index]);
+
+        var currentTime = rebuilt.Count > 0 ? rebuilt[rebuilt.Count - 1].time : -frameDuration;
+        for (var index = 0; index < overlap; index++)
+        {
+            var alpha = overlap == 1 ? 0.5f : index / (float)(overlap - 1);
+            currentTime += frameDuration;
+            rebuilt.Add(BlendFrame(target[preservedCount + index], segmentFrames[index], alpha, currentTime));
+        }
+
+        for (var index = overlap; index < segmentFrames.Count; index++)
+        {
+            currentTime += frameDuration;
+            rebuilt.Add(CloneFrame(segmentFrames[index], currentTime));
+        }
+
+        target.Clear();
+        target.AddRange(rebuilt);
+    }
+
     private static SampledFrame CloneFrame(SampledFrame source, float time)
     {
         return new SampledFrame
@@ -565,6 +741,18 @@ public static class MotionGenSpatialComposer
             rootRotation = Quaternion.Slerp(fromFrame.rootRotation, toFrame.rootRotation, alpha),
             muscles = blendedMuscles,
         };
+    }
+
+    private static List<SampledFrame> BuildInterpolatedBridgeFrames(SampledFrame startFrame, SampledFrame endFrame, int frameCount)
+    {
+        var bridgeFrames = new List<SampledFrame>(Mathf.Max(0, frameCount));
+        for (var index = 0; index < frameCount; index++)
+        {
+            var alpha = (index + 1f) / (frameCount + 1f);
+            bridgeFrames.Add(BlendFrame(startFrame, endFrame, alpha, 0f));
+        }
+
+        return bridgeFrames;
     }
 
     private static AnimationClip BuildClip(List<SampledFrame> frames, int fps)

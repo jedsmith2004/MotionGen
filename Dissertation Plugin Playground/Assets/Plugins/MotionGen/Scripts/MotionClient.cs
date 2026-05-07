@@ -111,6 +111,7 @@ public class MotionClient : IDisposable
         int count,
         bool useRandomSeed,
         int seed,
+        MotionModel model,
         MotionJointSequence startPose,
         MotionJointSequence endPose)
     {
@@ -123,7 +124,7 @@ public class MotionClient : IDisposable
             UseRandomSeed = useRandomSeed,
             Seed = seed,
             Format = MotionFormat.Bvh,
-            Model = MotionModel.Momask,
+            Model = model,
             StartPose = startPose,
             EndPose = endPose,
         };

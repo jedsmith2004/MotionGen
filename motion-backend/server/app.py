@@ -300,7 +300,7 @@ class MotionService(motion_pb2_grpc.MotionServiceServicer):
             return error_reply
 
         try:
-            prompt = _validate_prompt(request.prompt)
+            prompt = _normalize_optional_text(request.prompt, field_name="prompt")
             start_joints, start_fps = _parse_joint_sequence(
                 request.start_pose,
                 field_name="start_pose",
@@ -319,7 +319,9 @@ class MotionService(motion_pb2_grpc.MotionServiceServicer):
                 max_value=_MAX_INBETWEEN_DURATION_SECONDS,
             )
             seed = _validate_seed(request.seed, field_name="seed")
-            data, filename, meta = generator.inbetween_bvh(
+            data, filename, meta = _generate_inbetween_bvh(
+                generator=generator,
+                model=request.model,
                 prompt=prompt,
                 fps=fps,
                 fill_duration_seconds=fill_duration_seconds,
@@ -350,7 +352,7 @@ class MotionService(motion_pb2_grpc.MotionServiceServicer):
             return error_reply
 
         try:
-            prompt = _validate_prompt(request.prompt)
+            prompt = _normalize_optional_text(request.prompt, field_name="prompt")
             start_joints, start_fps = _parse_joint_sequence(
                 request.start_pose,
                 field_name="start_pose",
@@ -376,7 +378,9 @@ class MotionService(motion_pb2_grpc.MotionServiceServicer):
 
             for index in range(count):
                 resolved_seed = _resolve_seed(index, base_seed, use_random_seed, rng)
-                data, filename, meta = generator.inbetween_bvh(
+                data, filename, meta = _generate_inbetween_bvh(
+                    generator=generator,
+                    model=request.model,
                     prompt=prompt,
                     fps=fps,
                     fill_duration_seconds=fill_duration_seconds,
@@ -656,6 +660,95 @@ def _build_linear_transition(start_pose: np.ndarray, end_pose: np.ndarray, frame
     for alpha in alphas:
         blended.append((start_pose * (1.0 - alpha)) + (end_pose * alpha))
     return np.asarray(blended, dtype=np.float32)
+
+
+def _generate_inbetween_bvh(generator, model: int, prompt: str, fps: int, fill_duration_seconds: float, seed: int, start_joints: np.ndarray, end_joints: np.ndarray):
+    source_fps = max(1, int(fps or 20))
+    left_count = min(8, int(start_joints.shape[0]))
+    right_count = min(8, int(end_joints.shape[0]))
+    if left_count <= 0 or right_count <= 0:
+        raise RuntimeError("In-between generation requires at least one frame for both endpoints.")
+
+    left_anchor = np.asarray(start_joints[-left_count:], dtype=np.float32)
+    right_anchor = np.asarray(end_joints[:right_count], dtype=np.float32)
+    requested_fill_frames = max(4, int(round(max(fill_duration_seconds, 0.1) * source_fps)))
+    fill_frame_count = max(4, (requested_fill_frames // 4) * 4)
+    fill_frames = _build_linear_transition(left_anchor[-1], right_anchor[0], fill_frame_count)
+
+    if not prompt:
+        joints = np.concatenate([left_anchor, fill_frames, right_anchor], axis=0)
+        filename = f"{_model_name(model).lower()}_inbetween.bvh"
+        data = generator.joints_to_bvh(joints, fps=source_fps, filename=filename)
+        meta = json.dumps(
+            {
+                "model": _model_name(model),
+                "pipeline": f"{_model_name(model).lower()}_linear_inbetween_bvh",
+                "prompt": prompt,
+                "seed": seed,
+                "requested_fps": source_fps,
+                "native_fps": source_fps,
+                "native_frame_count": int(joints.shape[0]),
+                "native_joint_count": int(joints.shape[1]),
+                "fill_duration_seconds_request": float(fill_duration_seconds),
+                "fill_frame_count": int(fill_frame_count),
+                "start_anchor_frames": int(left_count),
+                "end_anchor_frames": int(right_count),
+                "source_start_frame_count": int(start_joints.shape[0]),
+                "source_end_frame_count": int(end_joints.shape[0]),
+                "conditioning": "linear",
+            }
+        )
+        return data, filename, meta
+
+    if hasattr(generator, "inbetween_bvh"):
+        return generator.inbetween_bvh(
+            prompt=prompt,
+            fps=fps,
+            fill_duration_seconds=fill_duration_seconds,
+            seed=seed,
+            start_joints=start_joints,
+            end_joints=end_joints,
+        )
+
+    if not hasattr(generator, "edit_joints") or not hasattr(generator, "joints_to_bvh"):
+        raise RuntimeError(f"Model {_model_name(model)} does not support in-between generation.")
+
+    source = np.concatenate([left_anchor, fill_frames, right_anchor], axis=0)
+
+    edited, _ = generator.edit_joints(
+        prompt=prompt,
+        seed=seed,
+        source_joints=source,
+        source_fps=source_fps,
+        edit_ranges=[(left_count / float(source_fps), (left_count + fill_frame_count) / float(source_fps))],
+    )
+    if edited.shape[0] != source.shape[0]:
+        raise RuntimeError(
+            f"Model {_model_name(model)} returned {edited.shape[0]} frames for an in-between source of {source.shape[0]} frames."
+        )
+
+    filename = f"{_model_name(model).lower()}_inbetween.bvh"
+    data = generator.joints_to_bvh(edited, fps=source_fps, filename=filename)
+    meta = json.dumps(
+        {
+            "model": _model_name(model),
+            "pipeline": f"{_model_name(model).lower()}_edit_inbetween_bvh",
+            "prompt": prompt,
+            "seed": seed,
+            "requested_fps": source_fps,
+            "native_fps": source_fps,
+            "native_frame_count": int(edited.shape[0]),
+            "native_joint_count": int(edited.shape[1]),
+            "fill_duration_seconds_request": float(fill_duration_seconds),
+            "fill_frame_count": int(fill_frame_count),
+            "start_anchor_frames": int(left_count),
+            "end_anchor_frames": int(right_count),
+            "source_start_frame_count": int(start_joints.shape[0]),
+            "source_end_frame_count": int(end_joints.shape[0]),
+            "conditioning": "prompted" if prompt else "unconditional",
+        }
+    )
+    return data, filename, meta
 
 
 def _refine_transition_with_edit(generator, prompt: str, fps: int, base_seed: int, left_anchor: np.ndarray, fill_frames: np.ndarray, right_anchor: np.ndarray):

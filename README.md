@@ -1,4 +1,4 @@
-# Smart Motion Editing — AI-Generated Animation in Unity
+# Beyond Simple Prompts: Controllable and Interactive 3D Human Motion Generation in Unity
 
 A dissertation project that brings **text-to-motion generation** into the Unity Editor. Enter a prompt such as *"a person walks forward"*, generate one or more motion variants from the backend, convert them into Humanoid `.anim` clips, preview them on a selected character, and optionally refine root translation with a path-edit bake workflow.
 
