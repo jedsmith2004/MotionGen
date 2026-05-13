@@ -14,14 +14,14 @@ export function sessionToCsv(session: StudySession): string {
     values.push(v == null ? '' : String(v));
   };
 
-  // ── Participant info ──
+  // Participant info
   add('participantId', session.participantId);
   add('participantName', session.participantName);
   add('toolOrder', session.toolOrder.join(' → '));
   add('sessionStartTime', session.sessionStartTime);
   add('sessionEndTime', session.sessionEndTime);
 
-  // ── Pre-study ──
+  // Pre-study
   add('PS1', session.preStudy.PS1);
   add('PS2', session.preStudy.PS2);
   add('PS3', session.preStudy.PS3);
@@ -31,7 +31,7 @@ export function sessionToCsv(session: StudySession): string {
   add('PS7', session.preStudy.PS7);
   add('PS8', session.preStudy.PS8);
 
-  // ── Per-tool data ──
+  // Per-tool data
   const tools: ToolId[] = ['motiongen', 'unityai'];
   for (const tool of tools) {
     const prefix = tool === 'motiongen' ? 'MG' : 'UA';
@@ -66,13 +66,13 @@ export function sessionToCsv(session: StudySession): string {
     }
   }
 
-  // ── MotionGen diagnostic ──
+  // MotionGen diagnostic
   for (let i = 1; i <= 7; i++) {
     const key = `MG${i}` as keyof typeof session.motiongenDiagnostic;
     add(`DIAG_MG${i}`, session.motiongenDiagnostic[key]);
   }
 
-  // ── NASA-TLX ──
+  // NASA-TLX
   for (const tool of tools) {
     const prefix = tool === 'motiongen' ? 'MG' : 'UA';
     const tlx = session.nasaTlx[tool];
@@ -84,19 +84,19 @@ export function sessionToCsv(session: StudySession): string {
     add(`${prefix}_TLX_frustration`, tlx.frustration);
   }
 
-  // ── Direct comparison ──
+  // Direct comparison
   for (let i = 1; i <= 8; i++) {
     const key = `DC${i}` as keyof typeof session.directComparison;
     add(`DC${i}`, session.directComparison[key]);
   }
 
-  // ── Open-ended ──
+  // Open-ended
   for (let i = 1; i <= 6; i++) {
     const key = `OQ${i}` as keyof typeof session.openEnded;
     add(`OQ${i}`, session.openEnded[key]);
   }
 
-  // ── Interview notes ──
+  // Interview notes
   add('interviewNotes', session.interviewNotes);
 
   const escape = (v: string) => {
@@ -130,7 +130,7 @@ export function appendToCsv(existingCsv: string | null, session: StudySession): 
   if (!existingCsv) {
     return headers + '\n' + row;
   }
-  // Existing CSV already has headers — just append the row
+  // Existing CSV already has headers - just append the row
   return existingCsv.trimEnd() + '\n' + row;
 }
 

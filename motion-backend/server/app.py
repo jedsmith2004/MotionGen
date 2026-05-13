@@ -803,7 +803,7 @@ def serve(port: int = 50051):
     server.wait_for_termination()
 
 
-if __name__ == "__main__":
+def main() -> None:
     port_text = os.getenv("MOTIONGEN_BACKEND_PORT", "50051")
     try:
         serve(int(port_text))
@@ -812,3 +812,7 @@ if __name__ == "__main__":
     except RuntimeError as ex:
         print(f"[MotionGen] {ex}")
         raise SystemExit(1)
+
+
+if __name__ == "__main__":
+    main()

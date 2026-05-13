@@ -1,0 +1,79 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements">
+    <ui:ScrollView class="mg-generation mg-scroll">
+        <!-- Mode toggle -->
+        <ui:VisualElement class="mg-generation__mode-toggle">
+            <ui:Button name="gen__mode-simple" text="Generation" class="mg-generation__mode-btn mg-generation__mode-btn--active" />
+            <ui:Button name="gen__mode-compose" text="Composition" class="mg-generation__mode-btn" />
+            <ui:Button name="gen__mode-inbetween" text="In-Between" class="mg-generation__mode-btn" />
+        </ui:VisualElement>
+
+        <!-- Simple generation form -->
+        <ui:VisualElement name="gen__simple-form">
+            <ui:TextField name="gen__prompt" label="Prompt" multiline="true" class="mg-prompt-field mg-field" />
+
+            <ui:VisualElement class="mg-generation__params">
+                <ui:VisualElement name="gen__model-container" class="mg-field" />
+                <ui:FloatField name="gen__duration" label="Duration (s)" value="2.0" class="mg-field" />
+                <ui:IntegerField name="gen__versions" label="Versions" value="1" class="mg-field" />
+                <ui:TextField name="gen__seed" label="Seed" class="mg-field" />
+            </ui:VisualElement>
+
+            <!-- Export path -->
+            <ui:VisualElement class="mg-row mg-field">
+                <ui:TextField name="gen__export-path" label="Export Path" style="flex-grow: 1;" />
+                <ui:Button name="gen__browse-btn" text="Browse" class="mg-btn" />
+            </ui:VisualElement>
+
+            <!-- Advanced section -->
+            <ui:Foldout name="gen__advanced" text="Advanced" value="false" class="mg-foldout">
+                <ui:Toggle name="gen__auto-apply" label="Auto-apply on generate" value="true" />
+                <ui:Toggle name="gen__auto-decompose" label="Auto-decompose prompt into segments" value="false" tooltip="Locally split the prompt by delimiters (then, followed by, etc.) into composition segments before generating" />
+                <ui:TextField name="gen__name" label="Generation Name" class="mg-field" />
+            </ui:Foldout>
+
+            <!-- Generate button -->
+            <ui:Button name="gen__generate-btn" text="▶ Generate" class="mg-btn-primary" />
+
+            <!-- Status / progress -->
+            <ui:Label name="gen__status" class="mg-status mg-hidden" />
+        </ui:VisualElement>
+
+        <!-- Composition form (hidden by default, shown when Composition mode active) -->
+        <ui:VisualElement name="gen__compose-form" class="mg-hidden" />
+
+        <!-- In-Between form (hidden by default, shown when In-Between mode active) -->
+        <ui:VisualElement name="gen__inbetween-form" class="mg-hidden">
+            <ui:Label text="Generate transitions between two clips using start and end anchors." class="mg-status mg-status--info" style="margin-bottom: 8px;" />
+
+            <!-- Endpoint display -->
+            <ui:VisualElement style="flex-direction: row; margin-bottom: 8px;">
+                <ui:VisualElement name="gen__inbetween-start-box" style="flex-grow: 1; margin-right: 4px; padding: 6px; border-width: 1px; border-color: rgba(255,255,255,0.08);">
+                    <ui:Label text="Start Clip" style="-unity-font-style: bold; margin-bottom: 2px;" />
+                    <ui:Label name="gen__inbetween-start-label" text="Drop a clip here" />
+                </ui:VisualElement>
+                <ui:VisualElement name="gen__inbetween-end-box" style="flex-grow: 1; padding: 6px; border-width: 1px; border-color: rgba(255,255,255,0.08);">
+                    <ui:Label text="End Clip" style="-unity-font-style: bold; margin-bottom: 2px;" />
+                    <ui:Label name="gen__inbetween-end-label" text="Drop a clip here" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <ui:Button name="gen__inbetween-clear-btn" text="Clear Pair" class="mg-btn" style="margin-bottom: 8px;" />
+
+            <!-- Generation params -->
+            <ui:TextField name="gen__inbetween-prompt" label="Fill Prompt" multiline="true" class="mg-prompt-field mg-field" />
+            <ui:VisualElement name="gen__inbetween-model-container" class="mg-field" />
+
+            <ui:VisualElement class="mg-generation__params">
+                <ui:FloatField name="gen__inbetween-duration" label="Fill Duration (s)" value="0.75" class="mg-field" />
+                <ui:IntegerField name="gen__inbetween-variants" label="Variants" value="1" class="mg-field" />
+                <ui:TextField name="gen__inbetween-seed" label="Seed" class="mg-field" />
+            </ui:VisualElement>
+
+            <ui:VisualElement style="flex-direction: row; align-items: center; margin-top: 4px;">
+                <ui:Button name="gen__inbetween-generate-btn" text="▶ Generate In-Between" class="mg-btn-primary" />
+            </ui:VisualElement>
+
+            <ui:Label name="gen__inbetween-status" class="mg-status mg-hidden" />
+        </ui:VisualElement>
+    </ui:ScrollView>
+</ui:UXML>

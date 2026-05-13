@@ -31,7 +31,7 @@ export default function TaskPage() {
       step={step}
       totalSteps={TOTAL_STEPS}
       onNext={handleNext}
-      nextLabel="Task Complete — Rate"
+      nextLabel="Task Complete - Rate"
     >
       <div className="task-info">
         <div className="info-card">

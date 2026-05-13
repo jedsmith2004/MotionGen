@@ -1,0 +1,5 @@
+config,config_label,preload_model,enable_cache,trial_count,startup_mean_seconds,startup_stdev_seconds,first_request_mean_seconds,first_request_stdev_seconds,first_end_to_end_mean_seconds,first_end_to_end_stdev_seconds,steady_request_mean_seconds,steady_request_stdev_seconds,steady_end_to_end_mean_seconds,steady_end_to_end_stdev_seconds,first_to_steady_end_to_end_ratio
+no_optimisations,No optimisations,False,False,2,15.945343,6.071584,132.183951,1.206326,148.129295,7.27791,130.648999,4.188788,130.648999,4.188788,1.133796
+preload_only,Preload only,True,False,2,5.784368,1.065656,127.952225,7.263986,127.952225,7.263986,123.212438,6.535997,123.212438,6.535997,1.038468
+kv_cache_only,KV cache only,False,True,2,5.804299,1.053443,128.370407,4.395261,134.174707,5.448704,60.528716,3.894954,60.528716,3.894954,2.216712
+preload_and_kv_cache,Preload + KV cache,True,True,2,5.035684,0.014195,124.469528,6.761938,124.469528,6.761938,60.902427,3.551971,60.902427,3.551971,2.043753

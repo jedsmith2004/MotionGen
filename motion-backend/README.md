@@ -1,28 +1,103 @@
-# Motion Backend
+# MotionGen Backend
 
-This backend exposes the MotionGen gRPC service used by the Unity editor.
+The MotionGen backend is a local gRPC service that generates, edits, and stitches BVH motion clips for the Unity editor tools. It supports T2M-GPT, MoMask, and MDM through a single protobuf contract in `protos/motion.proto`.
 
-Supported generation models:
+## Requirements
 
-- `T2M_GPT`
-- `MOMASK`
-- `MDM`
+- Python 3.10 or newer
+- Windows or Linux
+- CUDA-capable GPU recommended for practical generation times
+- Git with submodule support
 
-Supported workflows:
+## Clone the repository
 
-- BVH generation via `Generate` and `GenerateBatch`
-- Text-guided BVH editing via `Edit` and `EditBatch` on `MOMASK`
-- In-betweening via `Inbetween` and `InbetweenBatch` on `MDM`
-- Multi-segment composition via `Compose` (segment generation plus stitched backend preview)
+Clone the repo with its model submodules:
 
-The shared protobuf contract lives in `protos/motion.proto` and the Python server entrypoint is `server/app.py`.
+```powershell
+git clone --recurse-submodules <repo-url> motiongen
+cd motiongen/motion-backend
+```
 
-## Notes
+If you already cloned without submodules:
 
-- The active MotionGen pipeline accepts only `BVH` output.
-- `Ping` reports backend version plus CUDA availability.
-- `Generate` and `GenerateBatch` route to `T2M_GPT`, `MOMASK`, or `MDM`.
-- `Edit` and `EditBatch` require a 22-joint source motion payload and currently target `MOMASK`.
-- `Inbetween` and `InbetweenBatch` currently target `MDM` and require a 22-joint source payload plus one or more edit windows.
-- `Compose` returns the generated segment BVHs plus a stitched backend BVH preview assembled from the same segment joints.
-- `server/mdm_bvh.py` contains the MDM generation and in-between implementation.
+```powershell
+git submodule update --init --recursive
+```
+
+## Create an environment
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+python -m pip install -e .
+```
+
+If you prefer the older requirements flow, `env/requirements.txt` is still present, but `pip install -e .` is the supported path for this repo layout.
+
+## Download checkpoints
+
+The backend does not ship model weights. Use the manifest-driven model manager to inspect status and install the models you need:
+
+```powershell
+python scripts/model_manager.py status --manifest packaging/backend_manifest.json
+python scripts/model_manager.py install --manifest packaging/backend_manifest.json --model t2m_gpt
+```
+
+Repeat the install command for any additional models you want available.
+
+## Configure local overrides
+
+Copy `.env.example` to `.env` only if you need to override defaults:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Checkpoint paths in the example file already point at the checked-out submodule layout.
+
+## Start the server
+
+From `motion-backend/`:
+
+```powershell
+python -m server
+```
+
+Or use the Windows helper:
+
+```powershell
+./scripts/start_local_backend.ps1
+```
+
+By default the server listens on `localhost:50051`.
+
+## Health check
+
+With the server running, verify connectivity with:
+
+```powershell
+python tests/test_ping.py
+```
+
+For a generation smoke test:
+
+```powershell
+python -m pytest tests/test_generate.py -q
+```
+
+## Troubleshooting
+
+- If startup fails on port `50051`, set `MOTIONGEN_BACKEND_PORT` in `.env` to a free port.
+- If generation fails immediately, run `python scripts/model_manager.py status --manifest packaging/backend_manifest.json` and confirm required checkpoints are installed.
+- If CUDA runs out of memory, lower requested duration or batch count, or switch to a lighter model.
+- If MoMask or MDM fail to load, confirm their submodules are present and the checkpoint paths in `.env` point at real files.
+
+## Repository layout
+
+- `server/`: gRPC service implementation and model adapters
+- `scripts/`: user-facing helper scripts
+- `tests/`: smoke checks for a running backend
+- `tools/`: developer-only utilities
+- `protos/`: protobuf contract
+- `proto-gen/`: regeneration helpers for protobuf stubs

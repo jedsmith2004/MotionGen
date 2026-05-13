@@ -30,9 +30,6 @@ export default function WelcomePage() {
     <div className="welcome-page">
       <div className="welcome-card">
         <h1>MotionGen vs UnityAI User Study</h1>
-        <p className="welcome-subtitle">
-          Comparative study of MotionGen and UnityAI animation workflows in Unity
-        </p>
 
         <div className="form-group">
           <label htmlFor="participant-id">Participant ID</label>
@@ -43,7 +40,7 @@ export default function WelcomePage() {
             value={pid}
             onChange={(e) => setPid(e.target.value)}
           />
-          <span className="form-hint">Use odd IDs for MotionGen-first, even for UnityAI-first (counterbalancing)</span>
+          <span className="form-hint">odd IDs = MotionGen-first, even = UnityAI-first (counterbalancing)</span>
         </div>
 
         <div className="form-group">
@@ -95,7 +92,6 @@ export default function WelcomePage() {
         >
           Open Researcher Observation Panel
         </button>
-        <p className="form-hint" style={{ marginTop: '0.25rem' }}>Opens in a new tab — not visible to participants</p>
       </div>
     </div>
   );

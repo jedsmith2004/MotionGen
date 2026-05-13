@@ -9,6 +9,7 @@ $backendRoot = Resolve-Path (Join-Path $scriptDir "..")
 
 if ([string]::IsNullOrWhiteSpace($PythonExe)) {
     $pythonCandidates = @(
+        (Join-Path $backendRoot ".venv\Scripts\python.exe"),
         (Join-Path $backendRoot "env\.venv\Scripts\python.exe"),
         (Join-Path $backendRoot "venv\Scripts\python.exe")
     )
@@ -21,7 +22,7 @@ if ([string]::IsNullOrWhiteSpace($PythonExe)) {
     }
 }
 
-$entrypoint = Join-Path $backendRoot "server\app.py"
+$entrypoint = Join-Path $backendRoot "server\__main__.py"
 if (-not (Test-Path $entrypoint)) {
     throw "Backend entrypoint not found: $entrypoint"
 }
@@ -29,4 +30,4 @@ if (-not (Test-Path $entrypoint)) {
 Set-Location $backendRoot
 $env:MOTIONGEN_BACKEND_PORT = "$Port"
 Write-Host "[MotionGen] Starting backend with $PythonExe on port $Port"
-& $PythonExe $entrypoint
+& $PythonExe -m server

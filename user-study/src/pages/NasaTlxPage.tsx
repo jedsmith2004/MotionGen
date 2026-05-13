@@ -53,7 +53,7 @@ export default function NasaTlxPage() {
                     }
                   />
                   <span className="tlx-endpoint">{dim.highLabel}</span>
-                  <span className="tlx-value">{val ?? '—'}</span>
+                  <span className="tlx-value">{val ?? '-'}</span>
                 </div>
               </div>
             );

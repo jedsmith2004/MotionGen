@@ -41,7 +41,7 @@ export default function TaskRatingPage() {
   return (
     <PageShell
       title={`Task ${taskId} Rating`}
-      subtitle={`${task.title} — ${TOOL_LABELS[tool]}`}
+      subtitle={`${task.title} - ${TOOL_LABELS[tool]}`}
       step={step}
       totalSteps={TOTAL_STEPS}
       onNext={handleNext}

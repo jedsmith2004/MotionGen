@@ -8,7 +8,7 @@ import {
 } from '../utils/researcherStorage';
 import './ResearcherPanel.css';
 
-// ─── Per-task observation card ──────────────────────────────────────
+// Per-task observation card
 
 interface CardProps {
   tool: ToolId;
@@ -109,7 +109,7 @@ function TaskObservationCard({ tool, task, data, onUpdate }: CardProps) {
   );
 }
 
-// ─── Main panel ─────────────────────────────────────────────────────
+// Main panel
 
 export default function ResearcherPanel() {
   const [{ store: initialStore, selectedId: initialSelectedId }] = useState(createInitialResearcherPanelState);
@@ -118,14 +118,14 @@ export default function ResearcherPanel() {
   const [newPid, setNewPid] = useState('');
   const [newOrder, setNewOrder] = useState<'mg-first' | 'ua-first'>('mg-first');
 
-  // ── Persist on every change ──
+  // Persist on every change
   useEffect(() => {
     if (Object.keys(store).length > 0) {
       saveResearcherStore(store);
     }
   }, [store]);
 
-  // ── Add participant ──
+  // Add participant
   const handleAddParticipant = () => {
     const pid = newPid.trim();
     if (!pid) return;
@@ -142,7 +142,7 @@ export default function ResearcherPanel() {
     setNewPid('');
   };
 
-  // ── Observation update ──
+  // Observation update
   const updateObservation = useCallback(
     (tool: ToolId, taskId: number, patch: Partial<ResearcherObservation>) => {
       setStore((prev) => {
@@ -166,7 +166,7 @@ export default function ResearcherPanel() {
     [selectedId],
   );
 
-  // ── CSV download ──
+  // CSV download
   const handleDownloadAll = () => {
     const csv = researcherStoreToCsv(store);
     if (!csv) return;
@@ -193,7 +193,7 @@ export default function ResearcherPanel() {
     URL.revokeObjectURL(url);
   };
 
-  // ── Derived ──
+  // Derived
   const participantIds = Object.keys(store);
   const selectedData = store[selectedId] || null;
 
@@ -205,7 +205,7 @@ export default function ResearcherPanel() {
           This panel is independent from the participant's survey. Data is saved in its own storage.
         </p>
 
-        {/* ── Add new participant ── */}
+        {/* Add new participant */}
         <div className="rp-add-row">
           <input
             type="text"
@@ -232,7 +232,7 @@ export default function ResearcherPanel() {
           </button>
         </div>
 
-        {/* ── Participant list ── */}
+        {/* Participant list */}
         {participantIds.length > 0 && (
           <div className="rp-participant-list">
             {participantIds.map((pid) => (
@@ -247,7 +247,7 @@ export default function ResearcherPanel() {
           </div>
         )}
 
-        {/* ── CSV controls ── */}
+        {/* CSV controls */}
         <div className="rp-csv-row">
           <button className="btn btn-sm btn-secondary" onClick={handleDownloadAll}
             disabled={participantIds.length === 0}>
@@ -265,7 +265,7 @@ export default function ResearcherPanel() {
       {selectedData ? (
         <>
           <div className="rp-selected-info">
-            Viewing: <strong>{selectedId}</strong> &mdash;
+            Viewing: <strong>{selectedId}</strong> -
             {' '}{TOOL_LABELS[selectedData.toolOrder[0]]} first, then {TOOL_LABELS[selectedData.toolOrder[1]]}
           </div>
           {selectedData.toolOrder.map((tool) => (

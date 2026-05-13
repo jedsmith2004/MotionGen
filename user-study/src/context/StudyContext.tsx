@@ -4,7 +4,7 @@ import { createEmptySession } from '../types/study';
 import { saveSession, loadSession } from '../utils/storage';
 import { StudyContext, type StudyAction } from './studyContextShared';
 
-// ─── Actions ────────────────────────────────────────────────────────
+// Actions
 
 function reducer(state: StudySession, action: StudyAction): StudySession {
   switch (action.type) {

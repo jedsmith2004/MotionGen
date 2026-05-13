@@ -1,0 +1,19 @@
+{
+  "name": "com.jedsmith.motiongen",
+  "version": "0.1.0",
+  "displayName": "MotionGen",
+  "description": "Text-to-motion generation and editing tools inside the Unity Editor, backed by a local gRPC inference server.",
+  "unity": "2022.3",
+  "license": "MIT",
+  "dependencies": {
+    "com.unity.timeline": "1.7.0"
+  },
+  "samples": [
+    {
+      "displayName": "MotionGen Playground",
+      "description": "Minimal scene wired up to the MotionGen window.",
+      "path": "Samples~/MotionGenPlaygroundScene"
+    }
+  ],
+  "keywords": ["motion", "animation", "ml", "text-to-motion"]
+}

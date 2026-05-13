@@ -1,4 +1,4 @@
-// ─── Tool identifiers ───────────────────────────────────────────────
+// Tool identifiers
 export type ToolId = 'motiongen' | 'unityai';
 
 export const TOOL_LABELS: Record<ToolId, string> = {
@@ -6,7 +6,7 @@ export const TOOL_LABELS: Record<ToolId, string> = {
   unityai: 'UnityAI',
 };
 
-// ─── Question response types ────────────────────────────────────────
+// Question response types
 export type LikertValue = 1 | 2 | 3 | 4 | 5 | 6 | 7 | null;
 export type SusValue = 1 | 2 | 3 | 4 | 5 | null;
 
@@ -142,7 +142,7 @@ export interface StudySession {
   currentStep: number;
 }
 
-// ─── Defaults ───────────────────────────────────────────────────────
+// Defaults
 
 export function createEmptyTaskData(): TaskData {
   return {

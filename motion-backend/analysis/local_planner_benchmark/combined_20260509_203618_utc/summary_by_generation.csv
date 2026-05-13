@@ -1,0 +1,13 @@
+config,config_label,generation_index,sample_count,request_only_mean_seconds,request_only_stdev_seconds,end_to_end_mean_seconds,end_to_end_stdev_seconds,attempts_mean,max_tokens_mean,segments_mean,transitions_mean,prompt_tokens_mean,completion_tokens_mean,total_tokens_mean
+no_optimisations,No optimisations,1,2,132.183951,1.206326,148.129295,7.27791,1.0,896.0,7.0,6.0,2812.0,788.0,3600.0
+no_optimisations,No optimisations,2,2,132.299765,3.822699,132.299765,3.822699,1.0,896.0,7.0,6.0,2812.0,802.5,3614.5
+no_optimisations,No optimisations,3,2,128.998234,5.208138,128.998234,5.208138,1.0,896.0,7.0,5.0,2812.0,765.0,3577.0
+preload_only,Preload only,1,2,127.952225,7.263986,127.952225,7.263986,1.0,896.0,7.0,5.0,2812.0,750.0,3562.0
+preload_only,Preload only,2,2,124.129405,1.796875,124.129405,1.796875,1.0,896.0,7.0,4.0,2812.0,712.5,3524.5
+preload_only,Preload only,3,2,122.295471,11.025683,122.295471,11.025683,1.0,896.0,7.0,5.0,2812.0,750.5,3562.5
+kv_cache_only,KV cache only,1,2,128.370407,4.395261,134.174707,5.448704,1.0,896.0,7.0,5.0,2812.0,749.5,3561.5
+kv_cache_only,KV cache only,2,2,59.165494,2.190514,59.165494,2.190514,1.0,896.0,7.0,4.0,2812.0,697.5,3509.5
+kv_cache_only,KV cache only,3,2,61.891939,5.768895,61.891939,5.768895,1.0,896.0,7.0,5.0,2812.0,735.5,3547.5
+preload_and_kv_cache,Preload + KV cache,1,2,124.469528,6.761938,124.469528,6.761938,1.0,896.0,7.0,5.0,2812.0,750.0,3562.0
+preload_and_kv_cache,Preload + KV cache,2,2,58.446522,1.27502,58.446522,1.27502,1.0,896.0,7.0,4.0,2812.0,696.0,3508.0
+preload_and_kv_cache,Preload + KV cache,3,2,63.358331,3.478209,63.358331,3.478209,1.0,896.0,7.0,5.0,2812.0,735.0,3547.0

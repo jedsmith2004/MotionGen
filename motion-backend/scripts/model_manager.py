@@ -558,7 +558,7 @@ def _repair_git_submodule(backend_root: Path, model: Dict[str, Any]) -> None:
         )
         print("Submodule restored.", flush=True)
     except (FileNotFoundError, subprocess.TimeoutExpired, OSError):
-        pass  # git not available or timed out — skip silently
+        pass  # git not available or timed out - skip silently
 
 
 def main() -> int:

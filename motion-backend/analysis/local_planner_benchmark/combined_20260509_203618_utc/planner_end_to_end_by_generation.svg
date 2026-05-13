@@ -1,0 +1,52 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='960' height='560' viewBox='0 0 960 560'>
+<rect width='100%' height='100%' fill='#fffdf8' />
+<text x='480.0' y='34' text-anchor='middle' font-family='Segoe UI, Arial, sans-serif' font-size='24' fill='#1f1f1f'>End-to-end decomposition latency by generation</text>
+<line x1='90' y1='480.00' x2='930' y2='480.00' stroke='#ddd6c8' stroke-width='1' />
+<text x='78' y='484.00' text-anchor='end' font-family='Segoe UI, Arial, sans-serif' font-size='13' fill='#4a4a4a'>0.0</text>
+<line x1='90' y1='354.19' x2='930' y2='354.19' stroke='#ddd6c8' stroke-width='1' />
+<text x='78' y='358.19' text-anchor='end' font-family='Segoe UI, Arial, sans-serif' font-size='13' fill='#4a4a4a'>50.0</text>
+<line x1='90' y1='228.38' x2='930' y2='228.38' stroke='#ddd6c8' stroke-width='1' />
+<text x='78' y='232.38' text-anchor='end' font-family='Segoe UI, Arial, sans-serif' font-size='13' fill='#4a4a4a'>100.0</text>
+<line x1='90' y1='102.57' x2='930' y2='102.57' stroke='#ddd6c8' stroke-width='1' />
+<text x='78' y='106.57' text-anchor='end' font-family='Segoe UI, Arial, sans-serif' font-size='13' fill='#4a4a4a'>150.0</text>
+<line x1='90' y1='-23.25' x2='930' y2='-23.25' stroke='#ddd6c8' stroke-width='1' />
+<text x='78' y='-19.25' text-anchor='end' font-family='Segoe UI, Arial, sans-serif' font-size='13' fill='#4a4a4a'>200.0</text>
+<line x1='90.00' y1='70' x2='90.00' y2='480' stroke='#f0ece2' stroke-width='1' />
+<text x='90.00' y='504' text-anchor='middle' font-family='Segoe UI, Arial, sans-serif' font-size='13' fill='#4a4a4a'>1</text>
+<line x1='510.00' y1='70' x2='510.00' y2='480' stroke='#f0ece2' stroke-width='1' />
+<text x='510.00' y='504' text-anchor='middle' font-family='Segoe UI, Arial, sans-serif' font-size='13' fill='#4a4a4a'>2</text>
+<line x1='930.00' y1='70' x2='930.00' y2='480' stroke='#f0ece2' stroke-width='1' />
+<text x='930.00' y='504' text-anchor='middle' font-family='Segoe UI, Arial, sans-serif' font-size='13' fill='#4a4a4a'>3</text>
+<line x1='90' y1='480' x2='930' y2='480' stroke='#333' stroke-width='1.5' />
+<line x1='90' y1='70' x2='90' y2='480' stroke='#333' stroke-width='1.5' />
+<line x1='90' y1='532' x2='116' y2='532' stroke='#8c2d04' stroke-width='4' />
+<circle cx='103' cy='532' r='4' fill='#8c2d04' />
+<text x='126' y='537' font-family='Segoe UI, Arial, sans-serif' font-size='13' fill='#2e2e2e'>No optimisations</text>
+<line x1='310' y1='532' x2='336' y2='532' stroke='#1b6ca8' stroke-width='4' />
+<circle cx='323' cy='532' r='4' fill='#1b6ca8' />
+<text x='346' y='537' font-family='Segoe UI, Arial, sans-serif' font-size='13' fill='#2e2e2e'>Preload only</text>
+<line x1='530' y1='532' x2='556' y2='532' stroke='#2b9348' stroke-width='4' />
+<circle cx='543' cy='532' r='4' fill='#2b9348' />
+<text x='566' y='537' font-family='Segoe UI, Arial, sans-serif' font-size='13' fill='#2e2e2e'>KV cache only</text>
+<line x1='750' y1='532' x2='776' y2='532' stroke='#7b2cbf' stroke-width='4' />
+<circle cx='763' cy='532' r='4' fill='#7b2cbf' />
+<text x='786' y='537' font-family='Segoe UI, Arial, sans-serif' font-size='13' fill='#2e2e2e'>Preload + KV cache</text>
+<text x='480.0' y='548' text-anchor='middle' font-family='Segoe UI, Arial, sans-serif' font-size='15' fill='#2e2e2e'>Generation index within trial</text>
+<text x='24' y='280.0' text-anchor='middle' font-family='Segoe UI, Arial, sans-serif' font-size='15' fill='#2e2e2e' transform='rotate(-90 24 280.0)'>Seconds</text>
+<polyline fill='none' stroke='#8c2d04' stroke-width='3.5' points='90.00,107.27 510.00,147.10 930.00,155.41' />
+<circle cx='90.00' cy='107.27' r='5' fill='#8c2d04' stroke='#fffdf8' stroke-width='2' />
+<circle cx='510.00' cy='147.10' r='5' fill='#8c2d04' stroke='#fffdf8' stroke-width='2' />
+<circle cx='930.00' cy='155.41' r='5' fill='#8c2d04' stroke='#fffdf8' stroke-width='2' />
+<polyline fill='none' stroke='#1b6ca8' stroke-width='3.5' points='90.00,158.04 510.00,167.66 930.00,172.28' />
+<circle cx='90.00' cy='158.04' r='5' fill='#1b6ca8' stroke='#fffdf8' stroke-width='2' />
+<circle cx='510.00' cy='167.66' r='5' fill='#1b6ca8' stroke='#fffdf8' stroke-width='2' />
+<circle cx='930.00' cy='172.28' r='5' fill='#1b6ca8' stroke='#fffdf8' stroke-width='2' />
+<polyline fill='none' stroke='#2b9348' stroke-width='3.5' points='90.00,142.39 510.00,331.13 930.00,324.27' />
+<circle cx='90.00' cy='142.39' r='5' fill='#2b9348' stroke='#fffdf8' stroke-width='2' />
+<circle cx='510.00' cy='331.13' r='5' fill='#2b9348' stroke='#fffdf8' stroke-width='2' />
+<circle cx='930.00' cy='324.27' r='5' fill='#2b9348' stroke='#fffdf8' stroke-width='2' />
+<polyline fill='none' stroke='#7b2cbf' stroke-width='3.5' points='90.00,166.81 510.00,332.94 930.00,320.58' />
+<circle cx='90.00' cy='166.81' r='5' fill='#7b2cbf' stroke='#fffdf8' stroke-width='2' />
+<circle cx='510.00' cy='332.94' r='5' fill='#7b2cbf' stroke='#fffdf8' stroke-width='2' />
+<circle cx='930.00' cy='320.58' r='5' fill='#7b2cbf' stroke='#fffdf8' stroke-width='2' />
+</svg>

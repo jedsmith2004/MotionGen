@@ -65,7 +65,7 @@ function migrateParticipantData(raw: unknown, fallbackId: string): ResearcherPar
   };
 }
 
-// ─── Persistence ────────────────────────────────────────────────────
+// Persistence
 
 export function loadResearcherStore(): Record<string, ResearcherParticipantData> {
   try {
@@ -92,7 +92,7 @@ export function saveResearcherStore(store: Record<string, ResearcherParticipantD
   }
 }
 
-// ─── CSV export ─────────────────────────────────────────────────────
+// CSV export
 
 export function researcherStoreToCsv(store: Record<string, ResearcherParticipantData>): string {
   const entries = Object.values(store).filter((p) => p.participantId);

@@ -42,7 +42,7 @@ export default function CompletionPage() {
             className={`btn btn-large ${showConfirm ? 'btn-danger' : 'btn-secondary'}`}
             onClick={handleNewSession}
           >
-            {showConfirm ? 'Confirm — Clear Data & Start New' : 'Start New Participant'}
+            {showConfirm ? 'Confirm - Clear Data & Start New' : 'Start New Participant'}
           </button>
 
           {showConfirm && (

@@ -31,7 +31,7 @@ export default function ToolBriefingPage() {
       step={step}
       totalSteps={TOTAL_STEPS}
       onNext={handleNext}
-      nextLabel="Ready — Begin Tasks"
+      nextLabel="Ready - Begin Tasks"
       hideBack={isFirst}
     >
       <div className="briefing-content">
@@ -45,7 +45,7 @@ export default function ToolBriefingPage() {
           <ul>
             <li>You will complete <strong>4 comparative tasks</strong> with this tool.</li>
             <li>After each task, you will rate your experience with a few quick questions.</li>
-            <li>Please <strong>think aloud</strong> as you work — describe what you're doing and why.</li>
+            <li>Please <strong>think aloud</strong> as you work - describe what you're doing and why.</li>
             <li>You may ask for help at any time. Help requests are recorded but not judged.</li>
             <li>There is no time pressure, but please work at a natural pace.</li>
           </ul>
@@ -60,7 +60,7 @@ export default function ToolBriefingPage() {
         </div>
 
         <p className="briefing-note">
-          Press <strong>"Ready — Begin Tasks"</strong> when the demo is complete and the participant is ready.
+          Press <strong>"Ready - Begin Tasks"</strong> when the demo is complete and the participant is ready.
         </p>
       </div>
     </PageShell>

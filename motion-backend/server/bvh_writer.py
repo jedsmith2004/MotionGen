@@ -11,9 +11,7 @@ from __future__ import annotations
 import numpy as np
 from typing import List, Tuple
 
-# ──────────────────────────────────────────────────────────────────────
 # Skeleton definition
-# ──────────────────────────────────────────────────────────────────────
 # Joint order matches T2M-GPT / HumanML3D exactly.
 JOINT_NAMES: List[str] = [
     "Pelvis",       # 0
@@ -73,9 +71,7 @@ for _i, _p in enumerate(PARENTS):
         CHILDREN[_p].append(_i)
 
 
-# ──────────────────────────────────────────────────────────────────────
 # Rotation math helpers
-# ──────────────────────────────────────────────────────────────────────
 
 def rotmat_to_euler_zyx(R: np.ndarray) -> np.ndarray:
     """Convert a batch of 3×3 rotation matrices to ZYX-intrinsic Euler angles (degrees).
@@ -94,7 +90,7 @@ def rotmat_to_euler_zyx(R: np.ndarray) -> np.ndarray:
 
     Returns
     -------
-    np.ndarray, shape (..., 3) — angles in degrees, order [Z, Y, X].
+    np.ndarray, shape (..., 3) - angles in degrees, order [Z, Y, X].
     """
     # sin(y) = -R[2,0]  for  R = Rz·Ry·Rx
     sy = np.clip(-R[..., 2, 0], -1.0, 1.0)
@@ -112,9 +108,7 @@ def rotmat_to_euler_zyx(R: np.ndarray) -> np.ndarray:
     return np.degrees(np.stack([z, y, x], axis=-1))
 
 
-# ──────────────────────────────────────────────────────────────────────
 # Compute rest-pose offsets from the first frame's world positions
-# ──────────────────────────────────────────────────────────────────────
 
 def compute_offsets(world_positions_frame0: np.ndarray) -> np.ndarray:
     """Compute BVH OFFSET for each joint from a single frame of world positions.
@@ -125,7 +119,7 @@ def compute_offsets(world_positions_frame0: np.ndarray) -> np.ndarray:
 
     Returns
     -------
-    offsets : (22, 3) — each joint's offset from its parent (root offset = root pos).
+    offsets : (22, 3) - each joint's offset from its parent (root offset = root pos).
     """
     offsets = np.zeros((22, 3), dtype=np.float64)
     offsets[0] = world_positions_frame0[0]  # root offset = its initial position
@@ -134,9 +128,7 @@ def compute_offsets(world_positions_frame0: np.ndarray) -> np.ndarray:
     return offsets
 
 
-# ──────────────────────────────────────────────────────────────────────
 # Build the HIERARCHY string
-# ──────────────────────────────────────────────────────────────────────
 
 def _hierarchy_recursive(joint_idx: int, offsets: np.ndarray, depth: int) -> str:
     indent = "\t" * depth
@@ -165,7 +157,7 @@ def _hierarchy_recursive(joint_idx: int, offsets: np.ndarray, depth: int) -> str
         for child in children:
             lines.append(_hierarchy_recursive(child, offsets, depth + 1))
     else:
-        # Leaf joint — add an End Site.
+        # Leaf joint - add an End Site.
         lines.append(f"{indent}\tEnd Site")
         lines.append(f"{indent}\t{{")
         lines.append(f"{indent}\t\tOFFSET 0.000000 0.000000 0.000000")
@@ -179,9 +171,7 @@ def build_hierarchy(offsets: np.ndarray) -> str:
     return _hierarchy_recursive(0, offsets, 0)
 
 
-# ──────────────────────────────────────────────────────────────────────
 # Build the MOTION block
-# ──────────────────────────────────────────────────────────────────────
 
 def _dfs_order() -> List[int]:
     """Return joint indices in the DFS order that matches the HIERARCHY."""
@@ -208,13 +198,13 @@ def build_motion(
 
     Parameters
     ----------
-    root_positions : (T, 3) — root world position per frame.
-    local_eulers_zyx : (T, 22, 3) — local Euler angles in degrees (Z, Y, X order) per joint per frame.
+    root_positions : (T, 3) - root world position per frame.
+    local_eulers_zyx : (T, 22, 3) - local Euler angles in degrees (Z, Y, X order) per joint per frame.
     fps : float
 
     Returns
     -------
-    str — the MOTION block.
+    str - the MOTION block.
     """
     n_frames = len(root_positions)
     frame_time = 1.0 / max(1.0, fps)
@@ -244,9 +234,7 @@ def build_motion(
     return "\n".join(lines)
 
 
-# ──────────────────────────────────────────────────────────────────────
 # Full BVH assembly
-# ──────────────────────────────────────────────────────────────────────
 
 def write_bvh(
     root_positions: np.ndarray,
@@ -259,13 +247,13 @@ def write_bvh(
     Parameters
     ----------
     root_positions : (T, 3)
-    local_rotmats : (T, 22, 3, 3) — per-joint local rotation matrices.
-    offsets : (22, 3) — precomputed BVH OFFSET per joint (T-pose direction × bone length).
+    local_rotmats : (T, 22, 3, 3) - per-joint local rotation matrices.
+    offsets : (22, 3) - precomputed BVH OFFSET per joint (T-pose direction × bone length).
     fps : float
 
     Returns
     -------
-    str — complete BVH file content.
+    str - complete BVH file content.
     """
     hierarchy = build_hierarchy(offsets)
     eulers = rotmat_to_euler_zyx(local_rotmats)  # (T, 22, 3)

@@ -1,0 +1,1 @@
+"""MotionGen backend server package."""

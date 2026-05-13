@@ -8,7 +8,7 @@ export interface QuestionDef {
   required?: boolean;
 }
 
-// ─── 10.1 Pre-Study ─────────────────────────────────────────────────
+// 10.1 Pre-study
 
 export const PRE_STUDY_QUESTIONS: QuestionDef[] = [
   {
@@ -74,7 +74,7 @@ export const PRE_STUDY_QUESTIONS: QuestionDef[] = [
   },
 ];
 
-// ─── 10.2 Task-Level Quick Ratings ──────────────────────────────────
+// 10.2 Task-level quick ratings
 
 export const TASK_RATING_SHARED: QuestionDef[] = [
   { id: 'TQ1', text: 'I am satisfied with the final result for this task.', type: 'likert7', required: true },
@@ -88,7 +88,7 @@ export const TASK_SPECIFIC_QUESTIONS: Record<number, QuestionDef> = {
   4: { id: 'TQ3', text: 'It was easy to express the intended nuance in the prompt.', type: 'likert7', required: true },
 };
 
-// ─── 10.3 SUS (5-point) ─────────────────────────────────────────────
+// 10.3 SUS (5-point)
 
 export const SUS_QUESTIONS: QuestionDef[] = [
   { id: 'SUS1', text: 'I think that I would like to use this system frequently.', type: 'likert5' },
@@ -103,7 +103,7 @@ export const SUS_QUESTIONS: QuestionDef[] = [
   { id: 'SUS10', text: 'I needed to learn a lot of things before I could get going with this system.', type: 'likert5' },
 ];
 
-// ─── 10.3 Custom shared per-tool items (7-point) ────────────────────
+// 10.3 Custom shared per-tool items (7-point)
 
 export const CUSTOM_TOOL_QUESTIONS: QuestionDef[] = [
   { id: 'PT1', text: 'I could get from prompt to a usable animation quickly.', type: 'likert7' },
@@ -114,7 +114,7 @@ export const CUSTOM_TOOL_QUESTIONS: QuestionDef[] = [
   { id: 'PT6', text: 'I would consider using this workflow in a real Unity project.', type: 'likert7' },
 ];
 
-// ─── 10.4 MotionGen-only diagnostic (7-point + N/A) ─────────────────
+// 10.4 MotionGen-only diagnostic (7-point + N/A)
 
 export const MOTIONGEN_DIAGNOSTIC_QUESTIONS: QuestionDef[] = [
   { id: 'MG1', text: 'Automatic ranking helped me shortlist promising clips quickly.', type: 'likert7' },
@@ -126,7 +126,7 @@ export const MOTIONGEN_DIAGNOSTIC_QUESTIONS: QuestionDef[] = [
   { id: 'MG7', text: 'MotionGen offered useful workflow support beyond what I could do with UnityAI.', type: 'likert7' },
 ];
 
-// ─── 10.5 Direct Comparison (7-point: 1=UnityAI, 7=MotionGen) ──
+// 10.5 Direct comparison (7-point: 1=UnityAI, 7=MotionGen)
 
 export const DIRECT_COMPARISON_QUESTIONS: QuestionDef[] = [
   { id: 'DC1', text: 'Which workflow was faster for getting to a first usable clip?', type: 'comparison7' },
@@ -139,7 +139,7 @@ export const DIRECT_COMPARISON_QUESTIONS: QuestionDef[] = [
   { id: 'DC8', text: 'Which workflow would you prefer to use in your own Unity projects?', type: 'comparison7' },
 ];
 
-// ─── 10.6 NASA-TLX dimensions ────────────────────────────────────────
+// 10.6 NASA-TLX dimensions
 
 export const NASA_TLX_DIMENSIONS = [
   { id: 'mentalDemand', label: 'Mental Demand', lowLabel: 'Very Low', highLabel: 'Very High', description: 'How mentally demanding was the task?' },
@@ -150,7 +150,7 @@ export const NASA_TLX_DIMENSIONS = [
   { id: 'frustration', label: 'Frustration', lowLabel: 'Very Low', highLabel: 'Very High', description: 'How insecure, discouraged, irritated, stressed, and annoyed were you?' },
 ] as const;
 
-// ─── 10.7 Open-ended questions ───────────────────────────────────────
+// 10.7 Open-ended questions
 
 export const OPEN_ENDED_QUESTIONS: QuestionDef[] = [
   { id: 'OQ1', text: 'What part of MotionGen most improved your workflow compared with UnityAI?', type: 'text' },
@@ -161,7 +161,7 @@ export const OPEN_ENDED_QUESTIONS: QuestionDef[] = [
   { id: 'OQ6', text: 'Any other comments about either workflow?', type: 'text' },
 ];
 
-// ─── 10.8 Semi-structured interview prompts ──────────────────────────
+// 10.8 Semi-structured interview prompts
 
 export const INTERVIEW_PROMPTS: string[] = [
   'Which step in MotionGen saved you the most time, if any?',

@@ -36,7 +36,7 @@ export default function ResearcherObservationPage() {
   return (
     <PageShell
       title={`Task ${taskId}: Researcher Observations`}
-      subtitle={`${task.title} — ${TOOL_LABELS[tool]}`}
+      subtitle={`${task.title} - ${TOOL_LABELS[tool]}`}
       step={step}
       totalSteps={TOTAL_STEPS}
       onNext={handleNext}
