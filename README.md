@@ -31,10 +31,6 @@ git submodule update --init --recursive
 3. Open `Window > MotionGen` in Unity.
 4. Enter a prompt and generate a clip.
 
-## Submission note
-
-For an offline dissertation submission bundle, zip a clone that already has the submodules checked out. This repository includes the Unity/package/backend code, the user-study app source, blank participant-facing ethics forms, and the consolidated local-planner benchmark result artefacts. The dissertation report, sensitive participant data, filled consent forms, recordings, and planning/review documents are intentionally excluded. Model checkpoints are not stored in this repository; use the backend manifest tooling in `motion-backend/` to download them after unpacking.
-
 ## License
 
 This repository is distributed under the MIT license. See `LICENSE` for details.
