@@ -6,8 +6,6 @@ MotionGen is a Unity editor workflow for generating, editing, composing, and pos
 
 - `unity-package-motiongen/`: Unity Package Manager package for the editor tooling
 - `motion-backend/`: local gRPC backend and model management scripts
-- `user-study/`: participant-study web app source and analysis scripts (sensitive outputs excluded)
-- `ethics/`: blank participant-facing study forms only
 
 ## Clone
 
